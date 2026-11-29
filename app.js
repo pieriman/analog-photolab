@@ -1,5 +1,5 @@
 /* =========================================================
-   ANALOG PHOTOLAB v3.0 — APP.JS
+   ANALOG PHOTOLAB v3.1 — APP.JS
    ========================================================= */
 
 function onId(id, event, handler) {
@@ -661,7 +661,7 @@ onId("exportBackupBtn", "click", async () => {
     }
 
     const backupPayload = {
-        app: "AnalogPhotoLab", version: "3.0", exportedAt: new Date().toISOString(),
+        app: "AnalogPhotoLab", version: "3.1", exportedAt: new Date().toISOString(),
         films, rolls: serRolls, vintageRolls: serVRolls, polaroidShots: serPShots
     };
     const blob = new Blob([JSON.stringify(backupPayload)], { type: "application/json" });
@@ -1619,6 +1619,8 @@ function isAtAppRoot() {
         return el && el.classList.contains("open");
     });
     if (anyModalOpen) return false;
+    const polTray = document.getElementById("polaroidDevTray");
+    if (polTray && polTray.classList.contains("open")) return false;
     const home = document.getElementById("view-home");
     return !!(home && home.classList.contains("active"));
 }
@@ -1721,6 +1723,7 @@ async function navigateBackOneStep() {
         return;
     }
     if (isViewActive("view-polaroid-gallery")) {
+        if (typeof stopGalleryDevTicker === "function") stopGalleryDevTicker();
         if (typeof polaroidGalleryOrigin !== "undefined" && polaroidGalleryOrigin === "view-polaroid") {
             enterPolaroidMode();
         } else {
@@ -1731,6 +1734,13 @@ async function navigateBackOneStep() {
         return;
     }
     if (isViewActive("view-polaroid")) {
+        const tray = document.getElementById("polaroidDevTray");
+        if (tray && tray.classList.contains("open")) {
+            const closeBtn = document.getElementById("polaroidCloseTrayBtn");
+            if (closeBtn) closeBtn.click();
+            else tray.classList.remove("open");
+            return;
+        }
         if (typeof polaroidCapturing !== "undefined" && polaroidCapturing) return;
         stopCamera();
         if (typeof polSaveQueue !== "undefined") {
