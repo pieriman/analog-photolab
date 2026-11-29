@@ -5,13 +5,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="color-scheme" content="dark" />
-  <title>Analog PhotoLab v1.6 — Pellicole, Polaroid &amp; Usa &amp; Getta</title>
+  <title>Analog PhotoLab v3.0 — Pellicole, Polaroid &amp; Usa &amp; Getta</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Gloria+Hallelujah&family=Homemade+Apple&family=Indie+Flower&family=Kalam:wght@400;700&family=Nothing+You+Could+Do&family=Patrick+Hand&family=Permanent+Marker&family=Reenie+Beanie&family=Shadows+Into+Light&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Gloria+Hallelujah&family=Homemade+Apple&family=Indie+Flower&family=Kalam:wght@400;700&family=Nothing+You+Could+Do&family=Patrick+Hand&family=Permanent+Marker&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Reenie+Beanie&family=Shadows+Into+Light&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.6" />
+  <link rel="stylesheet" href="style.css?v=3.0" />
 </head>
 
 <body>
@@ -20,76 +20,136 @@
   <div id="frontScreenFlash"></div>
 
   <!-- =========================================================
-       VIEW 0: HOME INIZIALE A 3 PERCORSI
+       VIEW 0: HOME — LO SCAFFALE DELLE MACCHINE (FLAT POP)
        ========================================================= -->
   <div id="view-home" class="view active">
-    <header>
-      <div class="brand">
-        <h1>Analog PhotoLab v1.1</h1>
-        <span>Simulazione Pellicole • Polaroid • Usa &amp; Getta</span>
+    <header class="home-pop-header">
+      <div class="home-brand-wrap">
+        <div class="home-brand-dots">
+          <span style="background:#e63946;"></span>
+          <span style="background:#f4b400;"></span>
+          <span style="background:#2a9d8f;"></span>
+        </div>
+        <div>
+          <h1>Analog Lab</h1>
+          <span>Scegli la tua fotocamera</span>
+        </div>
       </div>
-      <div style="display:flex; gap:6px;">
-        <button class="btn" id="openDiagBtn" title="Test Fotocamera, Risoluzione e Memoria">Test &amp; Info</button>
-        <button class="btn btn-gold-outline" id="openLabFromLoadBtn">Lab Pellicole</button>
+      <div class="home-header-actions">
+        <button type="button" class="pop-pill-btn" id="openDiagBtn">Info &amp; Test</button>
+        <button type="button" class="pop-icon-btn" id="openSettingsBtn" title="Memoria, Backup &amp; Lab Pellicole"
+          aria-label="Impostazioni">⚙️</button>
+      </div>
+    </header>
+
+    <div class="scroll-body home-shelf-body">
+      <div class="home-paths-grid">
+
+        <!-- 1. POLAROID -->
+        <div class="shelf-card shelf-polaroid" id="pathPolaroidBtn" role="button" tabindex="0">
+          <div class="shelf-rainbow"></div>
+          <div class="shelf-card-main">
+            <div class="shelf-cam-illus illus-polaroid" aria-hidden="true">
+              <div class="illus-lens">
+                <div class="illus-lens-inner"></div>
+              </div>
+              <div class="illus-red-btn"></div>
+            </div>
+            <div class="shelf-info">
+              <div class="shelf-title-row">
+                <strong>Polaroid</strong>
+                <span class="shelf-badge" id="homePolaroidStatusBadge">0 scatti</span>
+              </div>
+              <small>Scatto istantaneo con sviluppo dal vivo, dedica scritta a mano, sticker e WhatsApp.</small>
+              <div class="shelf-foot">
+                <span class="shelf-cta">Scatta ora →</span>
+                <button type="button" class="shelf-sub-btn" id="homePolaroidGalleryBtn">Galleria (0)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. USA & GETTA -->
+        <div class="shelf-card shelf-disposable" id="pathDisposableBtn" role="button" tabindex="0">
+          <div class="shelf-card-main">
+            <div class="shelf-cam-illus illus-disposable" aria-hidden="true">
+              <div class="illus-disp-flash"></div>
+              <div class="illus-disp-vf"></div>
+              <div class="illus-disp-lens"></div>
+              <div class="illus-disp-wheel"></div>
+            </div>
+            <div class="shelf-info">
+              <div class="shelf-title-row">
+                <strong>Usa &amp; Getta</strong>
+                <span class="shelf-badge" id="homeDisposableStatusBadge">Pronto</span>
+              </div>
+              <small>Rullini automatici per ogni epoca (dagli anni '40 ai 2000), rotella meccanica e light
+                leaks.</small>
+              <div class="shelf-foot">
+                <span class="shelf-cta" id="homeDisposableCta">Carica Usa &amp; Getta →</span>
+                <button type="button" class="shelf-sub-btn" id="homeDisposableArchiveBtn">Archivio (0)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. SIMULAZIONE PELLICOLE 35MM -->
+        <div class="shelf-card shelf-slr" id="pathRollsBtn" role="button" tabindex="0">
+          <div class="shelf-slr-topplate"></div>
+          <div class="shelf-card-main">
+            <div class="shelf-cam-illus illus-slr" aria-hidden="true">
+              <div class="illus-slr-prism"></div>
+              <div class="illus-slr-lens">
+                <div class="illus-slr-glass"></div>
+              </div>
+            </div>
+            <div class="shelf-info">
+              <div class="shelf-title-row">
+                <strong>Pellicole 35mm</strong>
+                <span class="shelf-badge" id="homeRollsStatusBadge">Pronto</span>
+              </div>
+              <small>Rullini classici, controllo manuale M/Av/Tv, Camera Oscura e stampa all'Ingranditore.</small>
+              <div class="shelf-foot">
+                <span class="shelf-cta" id="homeRollsCta">Apri 35mm →</span>
+                <button type="button" class="shelf-sub-btn" id="homeRollsArchiveBtn">Archivio (0)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Barra discreta Gestione Memoria & Backup sempre raggiungibile dalla Home -->
+      <button type="button" class="home-storage-strip" id="homeStorageQuickBtn">
+        <span>💾 Memoria &amp; Backup</span>
+        <strong id="homeStorageQuickVal">0.0 MB • Gestisci ⚙️</strong>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL IMPOSTAZIONI: GESTIONE MEMORIA, BACKUP & LAB PELLICOLE -->
+  <div id="settingsModal" class="full-modal">
+    <header>
+      <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+        <button class="btn back-nav-btn" id="closeSettingsModalBtn">← Indietro</button>
+        <div class="brand" style="min-width:0;">
+          <h1>Impostazioni &amp; Memoria</h1>
+          <span>Backup, pulizia spazio e Lab Emulsioni</span>
+        </div>
       </div>
     </header>
 
     <div class="scroll-body">
-      <div class="home-paths-grid">
-        <!-- PERCORSO 1: SIMULAZIONE PELLICOLE (DIDATTICA) -->
-        <div class="path-card" id="pathRollsBtn" role="button" tabindex="0">
-          <div class="path-card-top">
-            <span class="path-icon">🎞️</span>
-            <span class="path-badge" id="homeRollsStatusBadge">Pronto</span>
-          </div>
-          <div class="path-card-body">
-            <strong>Simulazione Pellicole (Didattica)</strong>
-            <small>Rullini 35mm meccanici, leva caricamento, esposimetro M, Camera Oscura con negativi sul tavolo
-              luminoso e Ingranditore con Provino a Scalare.</small>
-          </div>
-          <div class="path-card-foot">
-            <span class="path-cta" id="homeRollsCta">Apri Simulazione →</span>
-            <button type="button" class="btn path-sub-btn" id="homeRollsArchiveBtn">Archivio (0)</button>
-          </div>
+      <div class="card">
+        <div class="card-title">
+          <span>Laboratorio Pellicole 35mm</span>
         </div>
-
-        <!-- PERCORSO 2: POLAROID (PIENA RISOLUZIONE) -->
-        <div class="path-card polaroid-accent" id="pathPolaroidBtn" role="button" tabindex="0">
-          <div class="polaroid-rainbow-bar"></div>
-          <div class="path-card-top">
-            <span class="path-icon">📷</span>
-            <span class="path-badge" id="homePolaroidStatusBadge">0 scatti</span>
-          </div>
-          <div class="path-card-body">
-            <strong>Polaroid Istantanea</strong>
-            <small>Scatto singolo a piena risoluzione nativa del sensore con sviluppo chimico dal vivo e 6 pellicole
-              istantanee fedeli.</small>
-          </div>
-          <div class="path-card-foot">
-            <span class="path-cta">Scatta Polaroid →</span>
-            <button type="button" class="btn path-sub-btn" id="homePolaroidGalleryBtn">Galleria (0)</button>
-          </div>
-        </div>
-
-        <!-- PERCORSO 3: USA & GETTA (LUDICA ISPIRATA A HUJI) -->
-        <div class="path-card disposable-accent" id="pathDisposableBtn" role="button" tabindex="0">
-          <div class="path-card-top">
-            <span class="path-icon">⚡</span>
-            <span class="path-badge" id="homeDisposableStatusBadge">Pronto</span>
-          </div>
-          <div class="path-card-body">
-            <strong>Usa &amp; Getta (Stile Huji)</strong>
-            <small>Rotella zigrinata da girare, condensatore flash, rullini automatici per decadi con aberrazioni e
-              light leaks modificabili anche dopo lo scatto.</small>
-          </div>
-          <div class="path-card-foot">
-            <span class="path-cta" id="homeDisposableCta">Apri Usa &amp; Getta →</span>
-            <button type="button" class="btn path-sub-btn" id="homeDisposableArchiveBtn">Archivio (0)</button>
-          </div>
-        </div>
+        <p style="font-size:11.5px; color:var(--muted); line-height:1.4;">
+          Crea o personalizza le emulsioni della fotocamera 35mm (ISO, contrasto, grana, halation).
+        </p>
+        <button class="btn btn-gold" id="openLabFromLoadBtn">Apri Lab Pellicole</button>
       </div>
 
-      <!-- GESTIONE MEMORIA, BACKUP & PULIZIA FILE TEMPORANEI -->
       <div class="card" id="storageCard">
         <div class="card-title">
           <span>Gestione Memoria &amp; Backup</span>
@@ -379,18 +439,31 @@
   </div>
 
   <!-- =========================================================
-       VIEW 2P: FOTOCAMERA POLAROID ISTANTANEA (PIENA RISOLUZIONE)
+       VIEW 2P: POLAROID ONESTEP FLAT-TACTILE (PIENA RISOLUZIONE)
        ========================================================= -->
   <div id="view-polaroid" class="view">
-    <div class="pol-top-bar">
-      <button type="button" class="btn pol-btn-light back-nav-btn" id="polaroidExitBtn">← Home</button>
-      <div class="pol-spec-pill" id="polaroidSpecBadge">88.5×107.5mm • FULL RES</div>
-      <button type="button" class="btn btn-gold" id="polaroidOpenGalleryBtn" style="padding:6px 10px;">Galleria
-        (0)</button>
-    </div>
-    <div class="polaroid-rainbow-bar thick"></div>
+    <div class="pol-onestep-head">
+      <div class="pol-head-left">
+        <button type="button" class="pol-round-ctrl" id="polaroidExitBtn" aria-label="Torna alla Home">←</button>
+        <div class="pol-stock-pill-mini" id="polaroidVfStockTag">COLOR 600</div>
+      </div>
 
-    <div class="pol-stage">
+      <div class="pol-head-rainbow" aria-hidden="true">
+        <span style="background:#e63946;"></span>
+        <span style="background:#f4a261;"></span>
+        <span style="background:#e9c46a;"></span>
+        <span style="background:#2a9d8f;"></span>
+        <span style="background:#457b9d;"></span>
+      </div>
+
+      <div class="pol-head-right">
+        <div class="pol-counter-mech" id="polaroidCounterDigit" title="Scatti in galleria">00</div>
+        <button type="button" class="pol-pill-ctrl" id="polaroidFlashBtn">⚡ OFF</button>
+        <button type="button" class="pol-round-ctrl" id="polaroidSwitchCamBtn" aria-label="Gira Camera">↻</button>
+      </div>
+    </div>
+
+    <div class="pol-onestep-stage">
       <div class="pol-body-shell">
         <div class="pol-viewfinder-wrap">
           <div class="pol-viewfinder" id="polaroidVfFrame">
@@ -403,67 +476,101 @@
             </div>
             <div class="pol-round-mask" id="polaroidRoundMask"></div>
             <button type="button" class="vf-thirds-btn" id="polaroidThirdsToggleBtn">⊞ 3×3</button>
-            <div class="pol-vf-stock-tag" id="polaroidVfStockTag">COLOR 600 • LUCIDA</div>
+
+            <!-- Controllo rapido L/D (Chiaro/Scuro) integrato nel mirino -->
+            <div class="pol-vf-ld-pill" title="Chiaro / Scuro">
+              <span>L/D</span>
+              <button type="button" id="polaroidLdMinus">−</button>
+              <strong id="polaroidLdVal">0.0</strong>
+              <button type="button" id="polaroidLdPlus">+</button>
+            </div>
+
             <div id="polaroidCurtain"></div>
             <div id="polaroidFallbackMsg" class="pol-fallback-msg">
               <strong style="color:#fff;">Mirino Live non attivo</strong>
-              <span>Tocca <b>📷 Carica Foto</b> in basso per sviluppare subito una Polaroid alla massima
-                risoluzione!</span>
+              <span>Tocca il pulsante a <b>4 pallini colorati</b> in basso a sinistra per caricare una foto dalla
+                galleria!</span>
             </div>
           </div>
         </div>
 
+        <!-- Fessura fisica nera da cui esce la Polaroid -->
         <div class="pol-ejection-slot">
           <div class="pol-slot-lip"></div>
-          <div class="pol-tray" id="polaroidDevTray">
-            <div class="pol-card-ejecting" id="polaroidEjectCard">
-              <div class="pol-card-inner" id="polaroidEjectFrame">
-                <canvas id="polaroidLiveCanvas"></canvas>
-                <div class="pol-card-chin" id="polaroidEjectChin">SVILUPPO CHIMICO...</div>
-              </div>
-              <div class="pol-dev-bar-row">
-                <span id="polaroidDevStatusTxt">Sviluppo in corso... 0%</span>
-                <div style="display:flex; gap:5px;">
-                  <button type="button" class="btn" id="polaroidSkipDevBtn"
-                    style="padding:4px 8px; font-size:10px;">Completa</button>
-                  <button type="button" class="btn btn-gold" id="polaroidOpenEjectedBtn"
-                    style="padding:4px 8px; font-size:10px; display:none;">Dedica / Sticker</button>
-                  <button type="button" class="btn btn-whatsapp" id="polaroidEjectWhatsappBtn"
-                    style="padding:4px 8px; font-size:10px; display:none;">WhatsApp</button>
-                </div>
-              </div>
+        </div>
+      </div>
+
+      <!-- Tray di espulsione centrato con sviluppo interattivo (sventola col dito!) -->
+      <div class="pol-tray" id="polaroidDevTray">
+        <div class="pol-card-ejecting" id="polaroidEjectCard">
+          <div class="pol-card-inner" id="polaroidEjectFrame">
+            <canvas id="polaroidLiveCanvas"></canvas>
+            <div class="pol-card-chin" id="polaroidEjectChin">SVILUPPO CHIMICO...</div>
+          </div>
+          <div class="pol-dev-bar-row">
+            <span id="polaroidDevStatusTxt">👋 Sventola col dito per rivelare... 0%</span>
+            <div class="pol-dev-actions">
+              <button type="button" class="btn" id="polaroidSkipDevBtn"
+                style="padding:5px 9px; font-size:10.5px;">Completa</button>
+              <button type="button" class="btn btn-gold" id="polaroidOpenEjectedBtn"
+                style="padding:5px 10px; font-size:10.5px; display:none;">Dedica / Sticker</button>
+              <button type="button" class="btn btn-whatsapp" id="polaroidEjectWhatsappBtn"
+                style="padding:5px 10px; font-size:10.5px; display:none;">WhatsApp</button>
+              <button type="button" class="btn" id="polaroidCloseTrayBtn" style="padding:5px 8px; font-size:10.5px;"
+                title="Chiudi e scatta ancora">✕</button>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="pol-deck">
+    <!-- Deck inferiore scolpito stile OneStep -->
+    <div class="pol-onestep-deck">
+      <button type="button" class="pol-pack-trigger" id="polaroidPackBtn" aria-label="Scegli Pellicola e Cornice">
+        <div class="pol-4dots">
+          <span style="background:#e63946;"></span>
+          <span style="background:#f4b400;"></span>
+          <span style="background:#2a9d8f;"></span>
+          <span style="background:#18181b;"></span>
+        </div>
+        <small>Pellicola</small>
+      </button>
+
+      <div class="pol-shutter-collar">
+        <button type="button" class="pol-red-shutter" id="polaroidShutterBtn" aria-label="Scatta Polaroid"></button>
+      </div>
+
+      <button type="button" class="pol-pocket-btn" id="polaroidOpenGalleryBtn" aria-label="Apri Galleria Polaroid">
+        <div class="pol-pocket-frame">
+          <img id="polaroidPocketThumb" alt="" style="display:none;" />
+          <span class="pol-pocket-empty-ico" id="polaroidPocketEmptyIco">🖼️</span>
+        </div>
+        <span class="pol-pocket-badge" id="polaroidPocketBadge">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL CASSETTO PELLICOLA, CORNICE & CARICA FOTO POLAROID -->
+  <div id="polaroidPackModal" class="vf-modal-overlay" style="z-index:55; position:fixed;">
+    <div class="pol-pack-sheet">
+      <div class="pol-pack-sheet-head">
+        <div>
+          <strong>Pellicola &amp; Cornice</strong>
+          <small id="polaroidSpecBadge">88.5×107.5mm</small>
+        </div>
+        <button type="button" class="pop-round-close" id="polaroidPackCloseBtn">✕</button>
+      </div>
+
+      <span class="pol-pack-label">EMULSIONE ISTANTANEA</span>
       <div class="pol-stock-strip" id="polaroidStockStrip"></div>
 
-      <div class="pol-options-row">
-        <div class="pol-frame-strip" id="polaroidFrameStrip"></div>
-        <div class="pol-ld-box" title="Compensazione Chiaro / Scuro">
-          <span>L/D</span>
-          <button type="button" class="pol-ld-btn" id="polaroidLdMinus">−</button>
-          <strong id="polaroidLdVal">0</strong>
-          <button type="button" class="pol-ld-btn" id="polaroidLdPlus">+</button>
-        </div>
-        <button type="button" class="pol-flash-pill" id="polaroidFlashBtn">⚡ OFF</button>
-      </div>
+      <span class="pol-pack-label">COLORE CORNICE</span>
+      <div class="pol-frame-strip" id="polaroidFrameStrip"></div>
 
-      <div class="pol-shoot-dock">
-        <label class="pol-action-btn">
-          📷 Carica Foto
-          <input type="file" id="polaroidGalleryInput" accept="image/*" />
-        </label>
-
-        <button type="button" class="pol-red-shutter" id="polaroidShutterBtn" aria-label="Scatta Polaroid"></button>
-
-        <button type="button" class="pol-action-btn secondary" id="polaroidSwitchCamBtn">
-          ↻ Gira Cam
-        </button>
-      </div>
+      <label class="pol-upload-full-btn">
+        📷 Carica una foto dalla Galleria
+        <input type="file" id="polaroidGalleryInput" accept="image/*" />
+      </label>
     </div>
   </div>
 
@@ -1457,32 +1564,48 @@
 
     <div class="scroll-body">
       <div class="lab-section">
-        <h3>Stato Dispositivo &amp; Browser</h3>
-        <div class="diag-grid">
-          <div class="diag-stat"><small>Contesto Sicuro (HTTPS)</small><strong id="diagHttps">—</strong></div>
-          <div class="diag-stat"><small>Fotocamere Rilevate</small><strong id="diagCams">—</strong></div>
-          <div class="diag-stat"><small>Max Texture WebGL</small><strong id="diagWebgl">—</strong></div>
-          <div class="diag-stat"><small>Memoria Storage Usata</small><strong id="diagMem">—</strong></div>
+        <h3>Cos'è Analog Lab — Le 3 Fotocamere</h3>
+        <p style="font-size:11.5px; color:#d6cfc2; line-height:1.48;">
+          <b>Analog Lab</b> trasforma il tuo smartphone in tre diverse fotocamere analogiche reali, ciascuna con la sua
+          resa ottica e chimica dedicata alla massima risoluzione del sensore:
+        </p>
+        <div class="diag-modes-list">
+          <div><b>📷 Polaroid:</b> scatto singolo istantaneo con 6 pellicole classiche, sviluppo chimico dal vivo,
+            dedica scritta a mano con 10 font, sticker personalizzati e condivisione rapida su WhatsApp (come Foto o
+            Documento senza compressione).</div>
+          <div><b>⚡ Usa &amp; Getta:</b> fotocamera compatta con rotella da girare e condensatore flash; rullini per
+            ogni decade (dagli anni '40 ai 2000) con light leaks, bloom e aberrazioni regolabili anche dopo lo scatto.
+          </div>
+          <div><b>🎞️ Pellicole 35mm:</b> simulazione meccanica completa (leva caricamento, modalità M/Av/Tv/Auto,
+            riavvolgimento, sviluppo in Camera Oscura con negativi sul tavolo luminoso e stampa all'Ingranditore).</div>
         </div>
       </div>
-
-      <div class="lab-section">
-        <h3>Test Risoluzione Sensore &amp; Benchmark Render</h3>
-        <p style="font-size:11px; color:var(--muted); line-height:1.4;">
-          Verifica la risoluzione reale concessa dal sensore e misura la velocità di sviluppo WebGL a piena risoluzione.
-        </p>
-        <div class="diag-grid">
-          <div class="diag-stat"><small>Risoluzione Sensore Live</small><strong id="diagSensorRes">Non testato</strong>
-          </div>
-          <div class="diag-stat"><small>Tempo Sviluppo GPU</small><strong id="diagGpuTime">Non testato</strong></div>
-        </div>
-        <button class="btn btn-gold" id="runDiagTestBtn" style="padding:11px;">Avvia Test Fotocamera &amp; GPU</button>
-        <div id="diagLog"
-          style="font-family:monospace; font-size:10.5px; color:#8ee09a; background:var(--bg); padding:8px; border-radius:6px; border:1px solid var(--border); min-height:54px;">
-          Pronto per il test diagnostico.
-        </div>
+      <h3>Stato Dispositivo &amp; Browser</h3>
+      <div class="diag-grid">
+        <div class="diag-stat"><small>Contesto Sicuro (HTTPS)</small><strong id="diagHttps">—</strong></div>
+        <div class="diag-stat"><small>Fotocamere Rilevate</small><strong id="diagCams">—</strong></div>
+        <div class="diag-stat"><small>Max Texture WebGL</small><strong id="diagWebgl">—</strong></div>
+        <div class="diag-stat"><small>Memoria Storage Usata</small><strong id="diagMem">—</strong></div>
       </div>
     </div>
+
+    <div class="lab-section">
+      <h3>Test Risoluzione Sensore &amp; Benchmark Render</h3>
+      <p style="font-size:11px; color:var(--muted); line-height:1.4;">
+        Verifica la risoluzione reale concessa dal sensore e misura la velocità di sviluppo WebGL a piena risoluzione.
+      </p>
+      <div class="diag-grid">
+        <div class="diag-stat"><small>Risoluzione Sensore Live</small><strong id="diagSensorRes">Non testato</strong>
+        </div>
+        <div class="diag-stat"><small>Tempo Sviluppo GPU</small><strong id="diagGpuTime">Non testato</strong></div>
+      </div>
+      <button class="btn btn-gold" id="runDiagTestBtn" style="padding:11px;">Avvia Test Fotocamera &amp; GPU</button>
+      <div id="diagLog"
+        style="font-family:monospace; font-size:10.5px; color:#8ee09a; background:var(--bg); padding:8px; border-radius:6px; border:1px solid var(--border); min-height:54px;">
+        Pronto per il test diagnostico.
+      </div>
+    </div>
+  </div>
   </div>
 
   <!-- SHADERS WEBGL -->
@@ -1989,9 +2112,9 @@
     }
   </script>
 
-  <script src="polaroid.js?v=1.6"></script>
-  <script src="vintage-presets.js?v=1.6"></script>
-  <script src="app.js?v=1.6"></script>
+  <script src="polaroid.js?v=3.0"></script>
+  <script src="vintage-presets.js?v=3.0"></script>
+  <script src="app.js?v=3.0"></script>
 
 </body>
 

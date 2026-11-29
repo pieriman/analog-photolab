@@ -1,5 +1,5 @@
 /* =========================================================
-   ANALOG PHOTOLAB v1.0.10 — APP.JS (LED FLASH FIX + SAFE HOME NAV)
+   ANALOG PHOTOLAB v3.0 — APP.JS
    ========================================================= */
 
 function onId(id, event, handler) {
@@ -542,7 +542,9 @@ async function refreshStorageSummary() {
     const mb = (bytes / (1024 * 1024)).toFixed(1);
     const badge = document.getElementById("storageUsageBadge");
     const breakdown = document.getElementById("storageBreakdown");
+    const quickVal = document.getElementById("homeStorageQuickVal");
     if (badge) badge.textContent = `${mb} MB`;
+    if (quickVal) quickVal.textContent = `${mb} MB • Gestisci ⚙️`;
     if (breakdown) {
         breakdown.textContent = `${rolls.length} rullini pellicola • ${pShots.length} Polaroid • ${vRolls.length} Usa & Getta • ${totalFrames} scatti totali (★ ${starredCount}, ✓ ${savedCount})`;
     }
@@ -659,7 +661,7 @@ onId("exportBackupBtn", "click", async () => {
     }
 
     const backupPayload = {
-        app: "AnalogPhotoLab", version: "1.0", exportedAt: new Date().toISOString(),
+        app: "AnalogPhotoLab", version: "3.0", exportedAt: new Date().toISOString(),
         films, rolls: serRolls, vintageRolls: serVRolls, polaroidShots: serPShots
     };
     const blob = new Blob([JSON.stringify(backupPayload)], { type: "application/json" });
@@ -1592,7 +1594,7 @@ document.querySelectorAll("#camModeSelector .mode-pill").forEach(pill => {
 });
 
 /* =========================================================
-   6. NAVIGAZIONE HOME 3 PERCORSI, TASTO INDIETRO SMARTPHONE & ARCHIVIO
+   6. NAVIGAZIONE HOME 3 PERCORSI, TASTO INDIETRO SMARTPHONE & IMPOSTAZIONI
    ========================================================= */
 let selectedLoadFilmId = films[0].id;
 let selectedExposures = 12;
@@ -1602,11 +1604,20 @@ let facingMode = "environment";
 let isHandlingPopstate = false;
 
 function isAtAppRoot() {
-    const anyModalOpen = ["printModal", "negativeModal", "polaroidDetailModal", "vintageDetailModal", "labModal", "diagModal"]
-        .some(id => {
-            const el = document.getElementById(id);
-            return el && el.classList.contains("open");
-        });
+    const anyModalOpen = [
+        "printModal",
+        "negativeModal",
+        "polaroidShareModal",
+        "polaroidDetailModal",
+        "polaroidPackModal",
+        "settingsModal",
+        "vintageDetailModal",
+        "labModal",
+        "diagModal"
+    ].some(id => {
+        const el = document.getElementById(id);
+        return el && el.classList.contains("open");
+    });
     if (anyModalOpen) return false;
     const home = document.getElementById("view-home");
     return !!(home && home.classList.contains("active"));
@@ -1652,8 +1663,17 @@ async function navigateBackOneStep() {
         closeNegativeModal();
         return;
     }
+    if (isModalOpen("polaroidShareModal")) {
+        if (typeof closePolaroidShareModal === "function") closePolaroidShareModal();
+        else document.getElementById("polaroidShareModal").classList.remove("open");
+        return;
+    }
     if (isModalOpen("polaroidDetailModal")) {
-        if (typeof closePolaroidDetailModal === "function") closePolaroidDetailModal();
+        if (typeof closePolaroidDetailModal === "function") await closePolaroidDetailModal();
+        return;
+    }
+    if (isModalOpen("polaroidPackModal")) {
+        document.getElementById("polaroidPackModal").classList.remove("open");
         return;
     }
     if (isModalOpen("vintageDetailModal")) {
@@ -1666,6 +1686,10 @@ async function navigateBackOneStep() {
     }
     if (isModalOpen("diagModal")) {
         closeDiagModal();
+        return;
+    }
+    if (isModalOpen("settingsModal")) {
+        document.getElementById("settingsModal").classList.remove("open");
         return;
     }
 
@@ -1774,24 +1798,24 @@ async function refreshHomeStatus() {
     if (rCard && rBadge && rCta) {
         rCard.classList.toggle("has-active-roll", !!(activeRoll || rewoundRoll));
         if (activeRoll) {
-            rBadge.className = "path-badge live";
-            rBadge.textContent = `● Rullino attivo: ${String(activeRoll.frames.length).padStart(2, "0")}/${activeRoll.capacity}`;
+            rBadge.classList.add("live");
+            rBadge.textContent = `● ${String(activeRoll.frames.length).padStart(2, "0")}/${activeRoll.capacity}`;
             rCta.textContent = `Riprendi ${activeRoll.film.name} →`;
         } else if (rewoundRoll) {
-            rBadge.className = "path-badge live";
-            rBadge.textContent = "● In Camera Oscura";
+            rBadge.classList.add("live");
+            rBadge.textContent = "● Camera Oscura";
             rCta.textContent = "Sviluppa Rullino →";
         } else {
-            rBadge.className = "path-badge";
-            rBadge.textContent = "Nessun rullino attivo";
-            rCta.textContent = "Carica Pellicola →";
+            rBadge.classList.remove("live");
+            rBadge.textContent = "Pronto";
+            rCta.textContent = "Apri 35mm →";
         }
     }
     if (rArchBtn) rArchBtn.textContent = `Archivio (${devRolls.length})`;
 
     const pBadge = document.getElementById("homePolaroidStatusBadge");
     const pGalBtn = document.getElementById("homePolaroidGalleryBtn");
-    if (pBadge) pBadge.textContent = `${pShots.length} ${pShots.length === 1 ? "istantanea" : "istantanee"}`;
+    if (pBadge) pBadge.textContent = `${pShots.length} ${pShots.length === 1 ? "scatto" : "scatti"}`;
     if (pGalBtn) pGalBtn.textContent = `Galleria (${pShots.length})`;
 
     const activeV = vRolls.find(r => r.status === "shooting");
@@ -1804,17 +1828,31 @@ async function refreshHomeStatus() {
     if (dCard && dBadge && dCta) {
         dCard.classList.toggle("has-active-roll", !!activeV);
         if (activeV) {
-            dBadge.className = "path-badge live";
-            dBadge.textContent = `● Rullino attivo: ${String(activeV.frames.length).padStart(2, "0")}/${activeV.capacity}`;
+            dBadge.classList.add("live");
+            dBadge.textContent = `● ${String(activeV.frames.length).padStart(2, "0")}/${activeV.capacity}`;
             dCta.textContent = "Riprendi Usa & Getta →";
         } else {
-            dBadge.className = "path-badge";
+            dBadge.classList.remove("live");
             dBadge.textContent = "Pronto";
             dCta.textContent = "Carica Usa & Getta →";
         }
     }
     if (dArchBtn) dArchBtn.textContent = `Archivio (${devVRolls.length})`;
 }
+
+async function openSettingsModal() {
+    await refreshStorageSummary();
+    const m = document.getElementById("settingsModal");
+    if (m) m.classList.add("open");
+    ensureBackGuard();
+}
+
+onId("openSettingsBtn", "click", openSettingsModal);
+onId("homeStorageQuickBtn", "click", openSettingsModal);
+onId("closeSettingsModalBtn", "click", () => {
+    const m = document.getElementById("settingsModal");
+    if (m) m.classList.remove("open");
+});
 
 async function enterRollsSection() {
     await Promise.race([rollSaveQueue.catch(() => { }), new Promise(r => setTimeout(r, 1500))]);
@@ -2233,7 +2271,6 @@ async function stopTorchAndResetStream(track, restartStreamFn, mySession) {
         await setTrackTorch(track, false);
     }
 
-    // Scollega prima i <video> sink, poi ferma la traccia per spegnere fisicamente il LED e resettare l'HAL Android
     stopActiveMediaTracks();
     if (track && track.readyState !== "ended") {
         try { track.stop(); } catch (e) { }
@@ -2286,7 +2323,6 @@ async function captureFrameWithSyncedFlash(video, targetRatio, opts = {}) {
     }
 
     if (mirror) {
-        // Camera frontale: pre-flash schermo per illuminare davvero il volto
         const frontFlash = document.getElementById("frontScreenFlash");
         if (frontFlash) frontFlash.classList.add("lit");
         try {
@@ -2301,7 +2337,6 @@ async function captureFrameWithSyncedFlash(video, targetRatio, opts = {}) {
         }
     }
 
-    // Camera posteriore: lampo LED fisico sincronizzato ai frame video reali
     const track = mediaStream && mediaStream.getVideoTracks ? mediaStream.getVideoTracks()[0] : null;
     const hasTorch = hardwareFlashSupport.hasTorch || await checkTrackSupportsTorch(track);
 
@@ -2337,7 +2372,6 @@ async function captureFrameWithSyncedFlash(video, targetRatio, opts = {}) {
     }
 
     if (mySession !== cameraSessionSeq) return { canvas: null, hardwareFlashFired: false };
-    // Fallback dispositivi senza LED (iPhone Safari / desktop)
     if (onShutterFire) onShutterFire();
     triggerFlashStrobeVisual(70);
     blinkCurtain(curtainMinMs);
