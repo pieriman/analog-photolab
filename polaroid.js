@@ -1,5 +1,6 @@
 /* =========================================================
-   POLAROID.JS — v1.0.10 (LED FLASH FIX + SAFE DB)
+   POLAROID.JS — v2.0 (10 GOOGLE FONTS, STICKER REALISTICI,
+   GALLERIA ANALOGICA + TWEMOJI HD, WHATSAPP FOTO / DOCUMENTO PDF)
    ========================================================= */
 
 const POLAROID_STOCKS = [
@@ -168,10 +169,116 @@ const POLAROID_STOCKS = [
 ];
 
 const POLAROID_FRAMES = [
-    { id: "classic-white", name: "Bianca Classica", bg: "#f6f4ee", text: "#38342d", innerBorder: "rgba(0,0,0,0.16)" },
-    { id: "matte-ivory", name: "Avorio Vintage", bg: "#ede2cb", text: "#4f4638", innerBorder: "rgba(65,50,25,0.22)" },
-    { id: "black-frame", name: "Black Edition", bg: "#17171a", text: "#d6d0c4", innerBorder: "rgba(255,255,255,0.14)" },
+    { id: "classic-white", name: "Bianca Classica", bg: "#f6f4ee", text: "#26231e", innerBorder: "rgba(0,0,0,0.16)" },
+    { id: "matte-ivory", name: "Avorio Vintage", bg: "#ede2cb", text: "#3f3628", innerBorder: "rgba(65,50,25,0.22)" },
+    { id: "black-frame", name: "Black Edition", bg: "#17171a", text: "#ede7da", innerBorder: "rgba(255,255,255,0.14)" },
     { id: "gold-frame", name: "Metallic Gold", bg: "#c8a962", text: "#261d0a", innerBorder: "rgba(38,29,10,0.26)" }
+];
+
+/* 10 GOOGLE FONTS HANDWRITING */
+const POLAROID_FONTS = [
+    { id: "caveat", name: "Caveat", label: "Pennarello", css: '"Caveat", cursive', weight: "600", sizeMul: 1.15 },
+    { id: "permanent-marker", name: "Marker", label: "Sharpie", css: '"Permanent Marker", cursive', weight: "400", sizeMul: 0.90 },
+    { id: "shadows-into-light", name: "Shadows", label: "Diario", css: '"Shadows Into Light", cursive', weight: "400", sizeMul: 1.00 },
+    { id: "indie-flower", name: "Indie", label: "Morbido", css: '"Indie Flower", cursive', weight: "400", sizeMul: 0.98 },
+    { id: "patrick-hand", name: "Patrick", label: "Ordinato", css: '"Patrick Hand", cursive', weight: "400", sizeMul: 1.02 },
+    { id: "kalam", name: "Kalam", label: "Biro", css: '"Kalam", cursive', weight: "700", sizeMul: 0.96 },
+    { id: "homemade-apple", name: "Apple", label: "Stilografica", css: '"Homemade Apple", cursive', weight: "400", sizeMul: 0.78 },
+    { id: "dancing-script", name: "Dancing", label: "Elegante", css: '"Dancing Script", cursive', weight: "600", sizeMul: 1.08 },
+    { id: "pacifico", name: "Pacifico", label: "Retro '60", css: '"Pacifico", cursive', weight: "400", sizeMul: 0.88 },
+    { id: "architects-daughter", name: "Architect", label: "Taccuino", css: '"Architects Daughter", cursive', weight: "400", sizeMul: 0.90 }
+];
+
+const POLAROID_INK_COLORS = [
+    { id: "auto", name: "Auto", hex: null },
+    { id: "black", name: "Nero", hex: "#201e1a" },
+    { id: "blue", name: "Blu Biro", hex: "#1b4494" },
+    { id: "red", name: "Rosso", hex: "#b82520" },
+    { id: "gold", name: "Oro", hex: "#d6a43e" },
+    { id: "white", name: "Bianco", hex: "#f5f2ea" }
+];
+
+/* GALLERIA STICKER ANALOGICI VECTOR SVG (100% OFFLINE) */
+const ANALOG_SVG_STICKERS = [
+    {
+        id: "washi-kraft",
+        label: "Washi Kraft",
+        defaultBorder: false,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 64"><path d="M8 10 L172 8 L166 22 L173 36 L167 54 L9 56 L14 40 L6 24 Z" fill="rgba(205,168,118,0.86)" stroke="rgba(140,104,58,0.35)" stroke-width="1.5"/><path d="M18 18 L156 17 M20 32 L154 31 M16 46 L158 45" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" stroke-dasharray="6 4"/></svg>`
+    },
+    {
+        id: "washi-stripes",
+        label: "Washi Righe",
+        defaultBorder: false,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 64"><defs><pattern id="st" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><rect width="8" height="16" fill="#e65f52"/><rect x="8" width="8" height="16" fill="#f7eedc"/></pattern></defs><path d="M6 12 L174 10 L169 27 L174 41 L169 54 L8 55 L13 38 L5 24 Z" fill="url(#st)" opacity="0.88"/></svg>`
+    },
+    {
+        id: "washi-mint",
+        label: "Washi Menta",
+        defaultBorder: false,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 64"><path d="M8 11 L171 9 L166 25 L173 40 L166 54 L9 55 L14 39 L7 25 Z" fill="rgba(128,196,174,0.86)"/><circle cx="42" cy="32" r="4" fill="#fff" opacity="0.55"/><circle cx="76" cy="32" r="4" fill="#fff" opacity="0.55"/><circle cx="110" cy="32" r="4" fill="#fff" opacity="0.55"/><circle cx="144" cy="32" r="4" fill="#fff" opacity="0.55"/></svg>`
+    },
+    {
+        id: "stamp-instant",
+        label: "INSTANT",
+        defaultBorder: true,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 80"><rect x="8" y="14" width="144" height="52" rx="8" fill="#d94e3f" stroke="#8a2419" stroke-width="3"/><rect x="14" y="20" width="132" height="40" rx="4" fill="none" stroke="#fff4e6" stroke-width="2" stroke-dasharray="5 3"/><text x="80" y="48" text-anchor="middle" font-family="monospace" font-weight="900" font-size="24" fill="#fffaf0" letter-spacing="2">INSTANT</text></svg>`
+    },
+    {
+        id: "stamp-memories",
+        label: "MEMORIES",
+        defaultBorder: true,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><circle cx="80" cy="45" r="38" fill="#2c5e8a" stroke="#183a59" stroke-width="3"/><circle cx="80" cy="45" r="31" fill="none" stroke="#f5efe0" stroke-width="1.8" stroke-dasharray="4 3"/><text x="80" y="41" text-anchor="middle" font-family="monospace" font-weight="900" font-size="11" fill="#ffd98e">MEMORIES</text><text x="80" y="57" text-anchor="middle" font-family="monospace" font-weight="800" font-size="10" fill="#ffffff">★ ANALOG ★</text></svg>`
+    },
+    {
+        id: "badge-35mm",
+        label: "600 FILM",
+        defaultBorder: true,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 90"><rect x="10" y="15" width="130" height="60" rx="10" fill="#1b1b20" stroke="#e0a13c" stroke-width="3"/><rect x="16" y="21" width="118" height="10" fill="#e63946"/><rect x="16" y="31" width="118" height="8" fill="#f4a261"/><text x="75" y="61" text-anchor="middle" font-family="monospace" font-weight="900" font-size="21" fill="#ffffff">POLAROID</text></svg>`
+    },
+    {
+        id: "doodle-heart",
+        label: "Cuore Penna",
+        defaultBorder: true,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><path d="M60 98 C25 74 14 50 22 32 C30 16 50 18 60 34 C70 18 90 16 98 32 C106 50 95 74 60 98 Z" fill="#e84855" stroke="#9e1c28" stroke-width="4" stroke-linejoin="round"/><path d="M35 36 C38 28 46 27 50 31" fill="none" stroke="#ffd2d6" stroke-width="4" stroke-linecap="round"/></svg>`
+    },
+    {
+        id: "doodle-star",
+        label: "Stella",
+        defaultBorder: true,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><polygon points="60,12 73,42 106,45 81,67 88,99 60,82 32,99 39,67 14,45 47,42" fill="#f4b942" stroke="#b57a14" stroke-width="4" stroke-linejoin="round"/></svg>`
+    },
+    {
+        id: "doodle-sparkles",
+        label: "Sparkles",
+        defaultBorder: true,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><path d="M52 16 Q54 48 86 50 Q54 52 52 84 Q50 52 18 50 Q50 48 52 16 Z" fill="#ffd15c" stroke="#c98b18" stroke-width="3"/><path d="M90 66 Q91 82 107 83 Q91 84 90 100 Q89 84 73 83 Q89 82 90 66 Z" fill="#ffe48f" stroke="#c98b18" stroke-width="2.5"/></svg>`
+    },
+    {
+        id: "doodle-arrow",
+        label: "Freccia",
+        defaultBorder: true,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 90"><path d="M16 64 Q56 18 112 36" fill="none" stroke="#ff6242" stroke-width="8" stroke-linecap="round"/><path d="M95 20 L118 37 L93 51" fill="none" stroke="#ff6242" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    },
+    {
+        id: "paperclip",
+        label: "Graffetta",
+        defaultBorder: false,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 130"><path d="M36 28 L36 92 A14 14 0 0 0 64 92 L64 24 A20 20 0 0 0 24 24 L24 88 A24 24 0 0 0 72 88 L72 34" fill="none" stroke="#c9ced6" stroke-width="7" stroke-linecap="round"/><path d="M36 28 L36 92 A14 14 0 0 0 64 92 L64 24 A20 20 0 0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/></svg>`
+    },
+    {
+        id: "stamp-love",
+        label: "LOVE",
+        defaultBorder: true,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 80"><rect x="10" y="14" width="130" height="52" rx="26" fill="#ff5c77" stroke="#b52641" stroke-width="3"/><text x="75" y="49" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="25" fill="#ffffff" letter-spacing="3">♥ LOVE</text></svg>`
+    }
+];
+
+const STICKER_CATEGORIES = [
+    { id: "analog", name: "Analog & Washi", type: "analog" },
+    { id: "love", name: "Amore", emojis: ["❤️", "💖", "🫶", "💋", "✨", "🔥", "🥹", "😍", "💐", "🌹", "💌", "🦋"] },
+    { id: "travel", name: "Viaggi & Foto", emojis: ["📸", "✈️", "🌴", "🌊", "☀️", "🗺️", "🛵", "⛺", "🏔️", "🌅", "🏖️", "🧭"] },
+    { id: "party", name: "Feste & Cibo", emojis: ["🥂", "🎂", "🎉", "🎵", "🪩", "🕶️", "🍕", "☕", "🍦", "🍓", "🐾", "⭐"] }
 ];
 
 let selectedPolaroidStockId = localStorage.getItem("analog_photolab_pol_stock") || "color-600";
@@ -182,6 +289,15 @@ let polaroidCapturing = false;
 let polaroidGalleryOrigin = "view-polaroid";
 let memoryPolaroidShots = [];
 let activePolaroidDetailId = null;
+
+let activeDetailInnerImg = null;
+let activeStickerCatId = "analog";
+let defaultStickerWhiteBorder = true;
+let selectedStickerId = null;
+let stickerSpriteCache = new Map();
+let twemojiImgCache = new Map();
+let analogSvgImgCache = new Map();
+let polEditSaveTimer = null;
 
 let livePolAnimId = null;
 let livePolActiveShot = null;
@@ -200,13 +316,17 @@ function getPolaroidFrameStyle(id = selectedPolaroidFrameId) {
     return POLAROID_FRAMES.find(f => f.id === id) || POLAROID_FRAMES[0];
 }
 
-function computePolaroidSheetGeometry(srcImgW, srcImgH, stock) {
+function getPolaroidFont(id = "caveat") {
+    return POLAROID_FONTS.find(f => f.id === id) || POLAROID_FONTS[0];
+}
+
+function computePolaroidSheetGeometry(srcImgW, srcImgH, stock, maxSideOverride = null) {
     const imgFracW = 1 - 2 * stock.padSideFrac;
     let totalW = Math.round(srcImgW / imgFracW);
     let totalH = Math.round(totalW / stock.totalRatio);
 
-    const MAX_SIDE = 3600;
-    const MAX_AREA = 11000000;
+    const MAX_SIDE = maxSideOverride || 3600;
+    const MAX_AREA = maxSideOverride ? (maxSideOverride * maxSideOverride) : 11000000;
     if (totalH > MAX_SIDE) {
         totalH = MAX_SIDE;
         totalW = Math.round(totalH * stock.totalRatio);
@@ -224,134 +344,161 @@ function computePolaroidSheetGeometry(srcImgW, srcImgH, stock) {
     return { totalW, totalH, imgW, imgH, padSide, padTop };
 }
 
-function savePolaroidShotToDB(shot) {
-    const idx = memoryPolaroidShots.findIndex(s => s.id === shot.id);
-    if (idx >= 0) memoryPolaroidShots[idx] = shot;
-    else memoryPolaroidShots.unshift(shot);
-
-    if (!db || !db.objectStoreNames.contains("polaroidShots")) return Promise.resolve();
-    return new Promise((resolve) => {
-        let settled = false;
-        const done = () => { if (!settled) { settled = true; resolve(); } };
-        const timer = setTimeout(done, 2500);
-        try {
-            const tx = db.transaction("polaroidShots", "readwrite");
-            tx.objectStore("polaroidShots").put(shot);
-            tx.oncomplete = () => { clearTimeout(timer); done(); };
-            tx.onerror = () => { clearTimeout(timer); done(); };
-            tx.onabort = () => { clearTimeout(timer); done(); };
-        } catch (e) {
-            clearTimeout(timer);
-            done();
-        }
-    });
+/* =========================================================
+   STICKER LOADER (OFFLINE SVG + TWEMOJI HD CON FALLBACK)
+   ========================================================= */
+function emojiToTwemojiCode(emoji) {
+    const cps = Array.from(emoji).map(c => c.codePointAt(0).toString(16));
+    const hasZwj = cps.includes("200d");
+    const filtered = hasZwj ? cps : cps.filter(cp => cp !== "fe0f");
+    return filtered.join("-");
 }
 
-function getAllPolaroidShotsFromDB() {
-    if (!db || !db.objectStoreNames.contains("polaroidShots")) {
-        return Promise.resolve([...memoryPolaroidShots]);
+function loadTwemojiImage(emoji) {
+    if (twemojiImgCache.has(emoji)) return twemojiImgCache.get(emoji);
+    const code = emojiToTwemojiCode(emoji);
+    const url = `https://cdn.jsdelivr.net/gh/jdecked/twemoji@latest/assets/svg/${code}.svg`;
+    const p = new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        const timer = setTimeout(() => resolve(null), 2200);
+        img.onload = () => { clearTimeout(timer); resolve(img); };
+        img.onerror = () => { clearTimeout(timer); resolve(null); };
+        img.src = url;
+    });
+    twemojiImgCache.set(emoji, p);
+    return p;
+}
+
+function loadAnalogSvgImage(svgId) {
+    if (analogSvgImgCache.has(svgId)) return analogSvgImgCache.get(svgId);
+    const item = ANALOG_SVG_STICKERS.find(s => s.id === svgId);
+    if (!item) return Promise.resolve(null);
+    const p = new Promise((resolve) => {
+        const blob = new Blob([item.svg], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+        img.src = url;
+    });
+    analogSvgImgCache.set(svgId, p);
+    return p;
+}
+
+async function getStickerSpriteCanvas(sticker) {
+    const key = `${sticker.type}:${sticker.value}:${sticker.whiteBorder ? "B1" : "B0"}`;
+    if (stickerSpriteCache.has(key)) return stickerSpriteCache.get(key);
+
+    const SIZE = 256;
+    const PAD = 30;
+    const innerSize = SIZE - PAD * 2;
+
+    const iconCanvas = document.createElement("canvas");
+    iconCanvas.width = SIZE;
+    iconCanvas.height = SIZE;
+    const iCtx = iconCanvas.getContext("2d");
+
+    let loadedImg = null;
+    if (sticker.type === "analog") {
+        loadedImg = await loadAnalogSvgImage(sticker.value);
+    } else {
+        loadedImg = await loadTwemojiImage(sticker.value);
     }
-    return new Promise((resolve) => {
-        try {
-            const tx = db.transaction("polaroidShots", "readonly");
-            const req = tx.objectStore("polaroidShots").getAll();
-            req.onsuccess = () => resolve(req.result || []);
-            req.onerror = () => resolve([...memoryPolaroidShots]);
-        } catch (e) {
-            resolve([...memoryPolaroidShots]);
+
+    if (loadedImg) {
+        const iw = loadedImg.naturalWidth || loadedImg.width || innerSize;
+        const ih = loadedImg.naturalHeight || loadedImg.height || innerSize;
+        const sc = Math.min(innerSize / iw, innerSize / ih);
+        const dw = iw * sc;
+        const dh = ih * sc;
+        iCtx.drawImage(loadedImg, (SIZE - dw) / 2, (SIZE - dh) / 2, dw, dh);
+    } else if (sticker.type === "emoji") {
+        iCtx.font = `${Math.round(innerSize * 0.82)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+        iCtx.textAlign = "center";
+        iCtx.textBaseline = "middle";
+        iCtx.fillText(sticker.value, SIZE / 2, SIZE / 2 + 4);
+    }
+
+    const outCanvas = document.createElement("canvas");
+    outCanvas.width = SIZE;
+    outCanvas.height = SIZE;
+    const oCtx = outCanvas.getContext("2d");
+
+    if (sticker.whiteBorder) {
+        const borderMask = document.createElement("canvas");
+        borderMask.width = SIZE;
+        borderMask.height = SIZE;
+        const bCtx = borderMask.getContext("2d");
+
+        const rOuter = 16;
+        const rInner = 8;
+        const steps = 16;
+        for (let i = 0; i < steps; i++) {
+            const ang = (i / steps) * Math.PI * 2;
+            bCtx.drawImage(iconCanvas, Math.cos(ang) * rOuter, Math.sin(ang) * rOuter);
+            bCtx.drawImage(iconCanvas, Math.cos(ang) * rInner, Math.sin(ang) * rInner);
         }
-    });
+        bCtx.drawImage(iconCanvas, 0, 0);
+        bCtx.globalCompositeOperation = "source-in";
+        bCtx.fillStyle = "#fcfbf7";
+        bCtx.fillRect(0, 0, SIZE, SIZE);
+
+        // Sottile bordino di spessore carta fustellata
+        oCtx.save();
+        oCtx.shadowColor = "rgba(0,0,0,0.18)";
+        oCtx.shadowBlur = 3;
+        oCtx.drawImage(borderMask, 0, 0);
+        oCtx.restore();
+    }
+
+    // Grafica principale
+    oCtx.drawImage(iconCanvas, 0, 0);
+
+    // Leggero riflesso lucido diagonale da adesivo in vinile
+    if (sticker.type !== "analog" || !String(sticker.value).startsWith("washi-")) {
+        const gloss = oCtx.createLinearGradient(0, 0, SIZE, SIZE);
+        gloss.addColorStop(0.0, "rgba(255,255,255,0.22)");
+        gloss.addColorStop(0.38, "rgba(255,255,255,0.03)");
+        gloss.addColorStop(0.55, "rgba(255,255,255,0.0)");
+        gloss.addColorStop(1.0, "rgba(0,0,0,0.08)");
+        oCtx.save();
+        oCtx.globalCompositeOperation = "source-atop";
+        oCtx.fillStyle = gloss;
+        oCtx.fillRect(0, 0, SIZE, SIZE);
+        oCtx.restore();
+    }
+
+    stickerSpriteCache.set(key, outCanvas);
+    return outCanvas;
 }
 
-function deletePolaroidShotFromDB(id) {
-    memoryPolaroidShots = memoryPolaroidShots.filter(s => s.id !== id);
-    if (!db || !db.objectStoreNames.contains("polaroidShots")) return Promise.resolve();
-    return new Promise((resolve) => {
-        let settled = false;
-        const done = () => { if (!settled) { settled = true; resolve(); } };
-        const timer = setTimeout(done, 2000);
-        try {
-            const tx = db.transaction("polaroidShots", "readwrite");
-            tx.objectStore("polaroidShots").delete(id);
-            tx.oncomplete = () => { clearTimeout(timer); done(); };
-            tx.onerror = () => { clearTimeout(timer); done(); };
-            tx.onabort = () => { clearTimeout(timer); done(); };
-        } catch (e) {
-            clearTimeout(timer);
-            done();
-        }
-    });
-}
-
-function playPolaroidEjectSound(withFlash = false) {
+/* =========================================================
+   FONT LOADER & RENDERING FOGLIO POLAROID (DEDICA + STICKER)
+   ========================================================= */
+async function ensureFontLoadedForCanvas(fontObj, pxSize) {
+    if (!document.fonts || typeof document.fonts.load !== "function") return;
     try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-
-        const clickOsc = ctx.createOscillator();
-        const clickGain = ctx.createGain();
-        clickOsc.type = "triangle";
-        clickOsc.frequency.setValueAtTime(1150, now);
-        clickOsc.frequency.exponentialRampToValueAtTime(240, now + 0.04);
-        clickGain.gain.setValueAtTime(0.42, now);
-        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-        clickOsc.connect(clickGain); clickGain.connect(ctx.destination);
-        clickOsc.start(now); clickOsc.stop(now + 0.05);
-
-        if (withFlash) {
-            const fOsc = ctx.createOscillator();
-            const fGain = ctx.createGain();
-            fOsc.type = "sine";
-            fOsc.frequency.setValueAtTime(3100, now);
-            fOsc.frequency.exponentialRampToValueAtTime(700, now + 0.032);
-            fGain.gain.setValueAtTime(0.24, now);
-            fGain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
-            fOsc.connect(fGain); fGain.connect(ctx.destination);
-            fOsc.start(now); fOsc.stop(now + 0.04);
-        }
-
-        const motorOsc = ctx.createOscillator();
-        const lfoOsc = ctx.createOscillator();
-        const lfoGain = ctx.createGain();
-        const motorGain = ctx.createGain();
-
-        motorOsc.type = "sawtooth";
-        motorOsc.frequency.setValueAtTime(145, now + 0.08);
-        motorOsc.frequency.linearRampToValueAtTime(175, now + 0.35);
-        motorOsc.frequency.linearRampToValueAtTime(135, now + 0.78);
-
-        lfoOsc.type = "sine";
-        lfoOsc.frequency.setValueAtTime(34, now + 0.08);
-        lfoGain.gain.setValueAtTime(28, now + 0.08);
-        lfoOsc.connect(lfoGain);
-        lfoGain.connect(motorOsc.frequency);
-
-        const bp = ctx.createBiquadFilter();
-        bp.type = "bandpass";
-        bp.frequency.value = 540;
-        bp.Q.value = 1.4;
-
-        motorGain.gain.setValueAtTime(0.001, now + 0.07);
-        motorGain.gain.linearRampToValueAtTime(0.24, now + 0.14);
-        motorGain.gain.setValueAtTime(0.22, now + 0.65);
-        motorGain.gain.exponentialRampToValueAtTime(0.001, now + 0.80);
-
-        motorOsc.connect(bp);
-        bp.connect(motorGain);
-        motorGain.connect(ctx.destination);
-
-        motorOsc.start(now + 0.08);
-        lfoOsc.start(now + 0.08);
-        motorOsc.stop(now + 0.82);
-        lfoOsc.stop(now + 0.82);
+        await Promise.race([
+            document.fonts.load(`${fontObj.weight} ${Math.max(24, Math.round(pxSize))}px "${fontObj.name === "Marker" ? "Permanent Marker" : fontObj.css.split('"')[1]}"`),
+            new Promise(r => setTimeout(r, 1200))
+        ]);
     } catch (e) { }
 }
 
-async function renderPolaroidFinalSheetBlob(innerImgOrCanvas, stock, frameStyle, caption = "") {
+async function renderPolaroidSheetCanvas(innerImgOrCanvas, stock, frameStyle, opts = {}) {
+    const {
+        caption = "",
+        fontId = "caveat",
+        inkColor = null,
+        stickers = [],
+        maxSideOverride = null,
+        selectedStickerIdForUi = null
+    } = opts;
+
     const srcW = innerImgOrCanvas.naturalWidth || innerImgOrCanvas.width;
     const srcH = innerImgOrCanvas.naturalHeight || innerImgOrCanvas.height;
-    const geo = computePolaroidSheetGeometry(srcW, srcH, stock);
+    const geo = computePolaroidSheetGeometry(srcW, srcH, stock, maxSideOverride);
 
     const outCanvas = document.createElement("canvas");
     outCanvas.width = geo.totalW;
@@ -363,7 +510,7 @@ async function renderPolaroidFinalSheetBlob(innerImgOrCanvas, stock, frameStyle,
 
     if (frameStyle.id === "matte-ivory" || frameStyle.id === "classic-white") {
         ctx.fillStyle = frameStyle.id === "matte-ivory" ? "rgba(120, 95, 50, 0.025)" : "rgba(0,0,0,0.012)";
-        for (let i = 0; i < 900; i++) {
+        for (let i = 0; i < 800; i++) {
             ctx.fillRect(Math.random() * geo.totalW, Math.random() * geo.totalH, 2, 2);
         }
     } else if (frameStyle.id === "gold-frame") {
@@ -429,23 +576,245 @@ async function renderPolaroidFinalSheetBlob(innerImgOrCanvas, stock, frameStyle,
     ctx.restore();
 
     if (caption && caption.trim()) {
+        const fontObj = getPolaroidFont(fontId);
         const chinTop = y + h;
         const chinH = geo.totalH - chinTop;
-        const fontSize = Math.round(geo.totalW * 0.044);
+        const baseFontSize = geo.totalW * 0.056 * (fontObj.sizeMul || 1.0);
+        await ensureFontLoadedForCanvas(fontObj, baseFontSize);
+
         ctx.save();
-        ctx.fillStyle = frameStyle.text;
-        ctx.font = `italic 600 ${fontSize}px "Bradley Hand", "Segoe Script", "Marker Felt", cursive, sans-serif`;
+        ctx.fillStyle = inkColor || frameStyle.text;
+        ctx.font = `${fontObj.weight} ${Math.round(baseFontSize)}px ${fontObj.css}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(caption.trim(), geo.totalW / 2, chinTop + chinH * 0.48, geo.imgW);
+        ctx.fillText(caption.trim(), geo.totalW / 2, chinTop + chinH * 0.48, geo.imgW * 0.96);
         ctx.restore();
     }
 
-    const outBlob = await canvasToBlob(outCanvas, "image/jpeg", 0.92);
-    const finalW = outCanvas.width;
-    const finalH = outCanvas.height;
-    outCanvas.width = 0; outCanvas.height = 0;
-    return { blob: outBlob, width: finalW, height: finalH };
+    if (Array.isArray(stickers) && stickers.length > 0) {
+        for (const st of stickers) {
+            const sprite = await getStickerSpriteCanvas(st);
+            const stSize = geo.totalW * 0.22 * (st.scale || 1.0);
+            const sx = st.x * geo.totalW;
+            const sy = st.y * geo.totalH;
+            const rot = ((st.rotation || 0) * Math.PI) / 180;
+
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(rot);
+            ctx.shadowColor = "rgba(0, 0, 0, 0.34)";
+            ctx.shadowBlur = Math.max(3, geo.totalW * 0.011);
+            ctx.shadowOffsetX = Math.max(1, geo.totalW * 0.003);
+            ctx.shadowOffsetY = Math.max(2, geo.totalW * 0.006);
+            ctx.drawImage(sprite, -stSize / 2, -stSize / 2, stSize, stSize);
+            ctx.restore();
+
+            if (selectedStickerIdForUi && st.id === selectedStickerIdForUi) {
+                ctx.save();
+                ctx.translate(sx, sy);
+                ctx.rotate(rot);
+                ctx.strokeStyle = "#e0a13c";
+                ctx.lineWidth = Math.max(2, geo.totalW * 0.004);
+                ctx.setLineDash([8, 6]);
+                ctx.strokeRect(-stSize * 0.46, -stSize * 0.46, stSize * 0.92, stSize * 0.92);
+                ctx.restore();
+            }
+        }
+    }
+
+    return { canvas: outCanvas, width: geo.totalW, height: geo.totalH };
+}
+
+async function renderPolaroidFinalSheetBlob(innerImgOrCanvas, stock, frameStyle, captionOrOpts = "") {
+    const opts = typeof captionOrOpts === "string"
+        ? { caption: captionOrOpts }
+        : (captionOrOpts || {});
+    const res = await renderPolaroidSheetCanvas(innerImgOrCanvas, stock, frameStyle, opts);
+    const outBlob = await canvasToBlob(res.canvas, "image/jpeg", 0.95);
+    res.canvas.width = 0;
+    res.canvas.height = 0;
+    return { blob: outBlob, width: res.width, height: res.height };
+}
+
+/* =========================================================
+   GENERATORE PDF ZERO-DIPENDENZE (STREAM JPEG NATIVO 100%)
+   ========================================================= */
+async function buildSingleImagePdfBlob(jpegBlob, imgW, imgH) {
+    const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
+    const ptW = +(Math.max(100, (imgW * 72) / 300)).toFixed(2);
+    const ptH = +(Math.max(100, (imgH * 72) / 300)).toFixed(2);
+    const enc = new TextEncoder();
+
+    const chunks = [];
+    let byteLen = 0;
+    const offsets = [0];
+
+    const pushBytes = (u8) => {
+        chunks.push(u8);
+        byteLen += u8.length;
+    };
+    const pushStr = (s) => pushBytes(enc.encode(s));
+
+    pushStr("%PDF-1.4\n");
+    pushBytes(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+
+    offsets.push(byteLen);
+    pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+    offsets.push(byteLen);
+    pushStr("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+
+    offsets.push(byteLen);
+    pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${ptW} ${ptH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+
+    offsets.push(byteLen);
+    pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);
+    pushBytes(jpegBytes);
+    pushStr("\nendstream\nendobj\n");
+
+    const contentStream = `q\n${ptW} 0 0 ${ptH} 0 0 cm\n/Im0 Do\nQ\n`;
+    offsets.push(byteLen);
+    pushStr(`5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
+
+    const xrefStart = byteLen;
+    let xref = `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+    for (let i = 1; i < offsets.length; i++) {
+        xref += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+    }
+    xref += `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+    pushStr(xref);
+
+    return new Blob(chunks, { type: "application/pdf" });
+}
+
+/* =========================================================
+   PERSISTENZA INDEXED-DB
+   ========================================================= */
+function savePolaroidShotToDB(shot) {
+    const idx = memoryPolaroidShots.findIndex(s => s.id === shot.id);
+    if (idx >= 0) memoryPolaroidShots[idx] = shot;
+    else memoryPolaroidShots.unshift(shot);
+
+    if (!db || !db.objectStoreNames.contains("polaroidShots")) return Promise.resolve();
+    return new Promise((resolve) => {
+        let settled = false;
+        const done = () => { if (!settled) { settled = true; resolve(); } };
+        const timer = setTimeout(done, 2500);
+        try {
+            const tx = db.transaction("polaroidShots", "readwrite");
+            tx.objectStore("polaroidShots").put(shot);
+            tx.oncomplete = () => { clearTimeout(timer); done(); };
+            tx.onerror = () => { clearTimeout(timer); done(); };
+            tx.onabort = () => { clearTimeout(timer); done(); };
+        } catch (e) {
+            clearTimeout(timer);
+            done();
+        }
+    });
+}
+
+function getAllPolaroidShotsFromDB() {
+    if (!db || !db.objectStoreNames.contains("polaroidShots")) {
+        return Promise.resolve([...memoryPolaroidShots]);
+    }
+    return new Promise((resolve) => {
+        try {
+            const tx = db.transaction("polaroidShots", "readonly");
+            const req = tx.objectStore("polaroidShots").getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve([...memoryPolaroidShots]);
+        } catch (e) {
+            resolve([...memoryPolaroidShots]);
+        }
+    });
+}
+
+function deletePolaroidShotFromDB(id) {
+    memoryPolaroidShots = memoryPolaroidShots.filter(s => s.id !== id);
+    if (!db || !db.objectStoreNames.contains("polaroidShots")) return Promise.resolve();
+    return new Promise((resolve) => {
+        let settled = false;
+        const done = () => { if (!settled) { settled = true; resolve(); } };
+        const timer = setTimeout(done, 2000);
+        try {
+            const tx = db.transaction("polaroidShots", "readwrite");
+            tx.objectStore("polaroidShots").delete(id);
+            tx.oncomplete = () => { clearTimeout(timer); done(); };
+            tx.onerror = () => { clearTimeout(timer); done(); };
+            tx.onabort = () => { clearTimeout(timer); done(); };
+        } catch (e) {
+            clearTimeout(timer);
+            done();
+        }
+    });
+}
+
+/* =========================================================
+   SUONI & FOTOCAMERA POLAROID
+   ========================================================= */
+function playPolaroidEjectSound(withFlash = false) {
+    try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const clickOsc = ctx.createOscillator();
+        const clickGain = ctx.createGain();
+        clickOsc.type = "triangle";
+        clickOsc.frequency.setValueAtTime(1150, now);
+        clickOsc.frequency.exponentialRampToValueAtTime(240, now + 0.04);
+        clickGain.gain.setValueAtTime(0.42, now);
+        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        clickOsc.connect(clickGain); clickGain.connect(ctx.destination);
+        clickOsc.start(now); clickOsc.stop(now + 0.05);
+
+        if (withFlash) {
+            const fOsc = ctx.createOscillator();
+            const fGain = ctx.createGain();
+            fOsc.type = "sine";
+            fOsc.frequency.setValueAtTime(3100, now);
+            fOsc.frequency.exponentialRampToValueAtTime(700, now + 0.032);
+            fGain.gain.setValueAtTime(0.24, now);
+            fGain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+            fOsc.connect(fGain); fGain.connect(ctx.destination);
+            fOsc.start(now); fOsc.stop(now + 0.04);
+        }
+
+        const motorOsc = ctx.createOscillator();
+        const lfoOsc = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        const motorGain = ctx.createGain();
+
+        motorOsc.type = "sawtooth";
+        motorOsc.frequency.setValueAtTime(145, now + 0.08);
+        motorOsc.frequency.linearRampToValueAtTime(175, now + 0.35);
+        motorOsc.frequency.linearRampToValueAtTime(135, now + 0.78);
+
+        lfoOsc.type = "sine";
+        lfoOsc.frequency.setValueAtTime(34, now + 0.08);
+        lfoGain.gain.setValueAtTime(28, now + 0.08);
+        lfoOsc.connect(lfoGain);
+        lfoGain.connect(motorOsc.frequency);
+
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = 540;
+        bp.Q.value = 1.4;
+
+        motorGain.gain.setValueAtTime(0.001, now + 0.07);
+        motorGain.gain.linearRampToValueAtTime(0.24, now + 0.14);
+        motorGain.gain.setValueAtTime(0.22, now + 0.65);
+        motorGain.gain.exponentialRampToValueAtTime(0.001, now + 0.80);
+
+        motorOsc.connect(bp);
+        bp.connect(motorGain);
+        motorGain.connect(ctx.destination);
+
+        motorOsc.start(now + 0.08);
+        lfoOsc.start(now + 0.08);
+        motorOsc.stop(now + 0.82);
+        lfoOsc.stop(now + 0.82);
+    } catch (e) { }
 }
 
 async function refreshPolaroidGalleryBadge() {
@@ -573,8 +942,7 @@ function buildPolaroidFastPreview(sourceCanvas, stock) {
     const h = Math.round(w / stock.imgRatio);
     pCanvas.width = w;
     pCanvas.height = h;
-    const pCtx = pCanvas.getContext("2d");
-    pCtx.drawImage(sourceCanvas, 0, 0, w, h);
+    pCanvas.getContext("2d").drawImage(sourceCanvas, 0, 0, w, h);
     return pCanvas;
 }
 
@@ -592,12 +960,14 @@ function startLivePolaroidDevelopment(initialShot, previewImgOrCanvas, stock, fr
     const statusTxt = document.getElementById("polaroidDevStatusTxt");
     const skipBtn = document.getElementById("polaroidSkipDevBtn");
     const openBtn = document.getElementById("polaroidOpenEjectedBtn");
+    const waBtn = document.getElementById("polaroidEjectWhatsappBtn");
 
     cardFrame.style.background = frameStyle.bg;
     chin.style.color = frameStyle.text;
     chin.textContent = "SVILUPPO CHIMICO...";
     skipBtn.style.display = "inline-flex";
     openBtn.style.display = "none";
+    if (waBtn) waBtn.style.display = "none";
 
     canvas.width = 240;
     canvas.height = Math.round(240 / stock.imgRatio);
@@ -621,9 +991,10 @@ function startLivePolaroidDevelopment(initialShot, previewImgOrCanvas, stock, fr
                     activePreview = developedImg;
                     if (devFinished) {
                         drawStage(1);
-                        const resTxt = savedShot.width && savedShot.height ? `${savedShot.width}×${savedShot.height}px` : "Piena Ris.";
+                        const resTxt = savedShot.width && savedShot.height ? `${savedShot.width}×${savedShot.height}px` : "HD";
                         statusTxt.textContent = `Pronta • ${resTxt}`;
                         openBtn.style.display = "inline-flex";
+                        if (waBtn) waBtn.style.display = "inline-flex";
                     }
                 } catch (e) { }
             }
@@ -690,9 +1061,10 @@ function startLivePolaroidDevelopment(initialShot, previewImgOrCanvas, stock, fr
         }
         drawStage(1);
         const s = livePolActiveShot;
-        const resTxt = s && s.width && s.height ? `${s.width}×${s.height}px` : "Piena Ris.";
+        const resTxt = s && s.width && s.height ? `${s.width}×${s.height}px` : "HD";
         statusTxt.textContent = `Pronta • ${resTxt}`;
         openBtn.style.display = s ? "inline-flex" : "none";
+        if (waBtn) waBtn.style.display = s ? "inline-flex" : "none";
     }
 
     livePolForceFinish = finishNow;
@@ -759,8 +1131,13 @@ async function processPolaroidInQueue(croppedCanvas, stock, frameStyle, ldEV, us
     innerCanvas.height = innerH;
     innerCanvas.getContext("2d").drawImage(glCanvas, 0, 0, innerW, innerH);
 
-    const innerBlob = await canvasToBlob(innerCanvas, "image/jpeg", 0.92);
-    const sheetResult = await renderPolaroidFinalSheetBlob(innerCanvas, stock, frameStyle, "");
+    const innerBlob = await canvasToBlob(innerCanvas, "image/jpeg", 0.94);
+    const sheetResult = await renderPolaroidFinalSheetBlob(innerCanvas, stock, frameStyle, {
+        caption: "",
+        fontId: "caveat",
+        inkColor: null,
+        stickers: []
+    });
     innerCanvas.width = 0; innerCanvas.height = 0;
 
     const sheetImg = await loadFastThumbnailSource(sheetResult.blob, 360);
@@ -778,6 +1155,9 @@ async function processPolaroidInQueue(croppedCanvas, stock, frameStyle, ldEV, us
         stockId: stock.id,
         frameId: frameStyle.id,
         caption: "",
+        fontId: "caveat",
+        inkColor: null,
+        stickers: [],
         flash: usedFlash,
         starred: false,
         savedLocally: false,
@@ -809,6 +1189,9 @@ function captureAndDevelopPolaroidInstant(croppedCanvas, usedFlash = false, hard
     startLivePolaroidDevelopment(null, previewCanvas, stock, frameStyle, bgJob);
 }
 
+/* =========================================================
+   GALLERIA & EDITOR INTERATTIVO POLAROID (FONT + STICKER)
+   ========================================================= */
 async function updatePolaroidSelectionUI() {
     const shots = await getAllPolaroidShotsFromDB();
     const starCount = shots.filter(s => s.starred).length;
@@ -888,12 +1271,92 @@ async function openPolaroidGallery(origin = null) {
     switchView("view-polaroid-gallery");
 }
 
-async function openPolaroidDetail(shotId) {
-    const shots = await getAllPolaroidShotsFromDB();
-    const shot = shots.find(s => s.id === shotId);
-    if (!shot) return;
-    activePolaroidDetailId = shot.id;
+function ensureShotDefaults(shot) {
+    if (!shot.fontId) shot.fontId = "caveat";
+    if (!Array.isArray(shot.stickers)) shot.stickers = [];
+    if (shot.inkColor === undefined) shot.inkColor = null;
+    return shot;
+}
 
+function layoutPolaroidDetailCanvas(canvas) {
+    const stage = document.getElementById("polaroidDetailStage");
+    if (!stage || !canvas || !canvas.width || !canvas.height) return;
+    const availW = Math.max(80, stage.clientWidth - 24);
+    const availH = Math.max(80, stage.clientHeight - 24);
+    const aspect = canvas.width / canvas.height;
+    let dw = availW;
+    let dh = dw / aspect;
+    if (dh > availH) {
+        dh = availH;
+        dw = dh * aspect;
+    }
+    canvas.style.width = Math.round(dw) + "px";
+    canvas.style.height = Math.round(dh) + "px";
+}
+
+async function refreshPolaroidDetailPreview(shot) {
+    if (!activeDetailInnerImg || !shot) return;
+    ensureShotDefaults(shot);
+    const stock = getPolaroidStock(shot.stockId);
+    const frameStyle = getPolaroidFrameStyle(shot.frameId);
+    const res = await renderPolaroidSheetCanvas(activeDetailInnerImg, stock, frameStyle, {
+        caption: shot.caption || "",
+        fontId: shot.fontId,
+        inkColor: shot.inkColor,
+        stickers: shot.stickers,
+        maxSideOverride: 1050,
+        selectedStickerIdForUi: selectedStickerId
+    });
+
+    const detailCanvas = document.getElementById("polaroidDetailCanvas");
+    if (!detailCanvas) return;
+    detailCanvas.width = res.canvas.width;
+    detailCanvas.height = res.canvas.height;
+    detailCanvas.getContext("2d").drawImage(res.canvas, 0, 0);
+    res.canvas.width = 0; res.canvas.height = 0;
+    layoutPolaroidDetailCanvas(detailCanvas);
+}
+
+async function commitPolaroidEditsToFullRes(shot) {
+    if (!shot || !shot.innerBlob) return shot;
+    ensureShotDefaults(shot);
+    const innerImg = activeDetailInnerImg || await loadImageFromSource(shot.innerBlob);
+    const stock = getPolaroidStock(shot.stockId);
+    const frameStyle = getPolaroidFrameStyle(shot.frameId);
+
+    const sheetRes = await renderPolaroidFinalSheetBlob(innerImg, stock, frameStyle, {
+        caption: shot.caption || "",
+        fontId: shot.fontId,
+        inkColor: shot.inkColor,
+        stickers: shot.stickers
+    });
+    shot.sheetBlob = sheetRes.blob;
+    shot.width = sheetRes.width;
+    shot.height = sheetRes.height;
+
+    const sheetImg = await loadFastThumbnailSource(shot.sheetBlob, 360);
+    const tCanvas = document.createElement("canvas");
+    tCanvas.width = 360;
+    tCanvas.height = Math.round(360 / stock.totalRatio);
+    tCanvas.getContext("2d").drawImage(sheetImg, 0, 0, tCanvas.width, tCanvas.height);
+    if (sheetImg && typeof sheetImg.close === "function") sheetImg.close();
+    shot.thumbBlob = await canvasToBlob(tCanvas, "image/jpeg", 0.82);
+    tCanvas.width = 0; tCanvas.height = 0;
+
+    await savePolaroidShotToDB(shot);
+    await refreshStorageSummary();
+    return shot;
+}
+
+function schedulePolaroidEditSave(shot) {
+    clearTimeout(polEditSaveTimer);
+    polEditSaveTimer = setTimeout(() => {
+        commitPolaroidEditsToFullRes(shot).catch(() => { });
+    }, 350);
+}
+
+function syncPolaroidEditorControlsUI(shot) {
+    ensureShotDefaults(shot);
     const stock = getPolaroidStock(shot.stockId);
     const frameStyle = getPolaroidFrameStyle(shot.frameId);
     document.getElementById("polaroidDetailTitle").textContent = `${stock.name} • ${frameStyle.name}`;
@@ -906,20 +1369,253 @@ async function openPolaroidDetail(shotId) {
 
     document.getElementById("polaroidCaptionInput").value = shot.caption || "";
 
-    const imgEl = document.getElementById("polaroidDetailImg");
-    const srcObj = shot.sheetBlob || shot.thumbBlob;
-    if (srcObj instanceof Blob) {
-        const u = URL.createObjectURL(srcObj);
-        imgEl.onload = () => URL.revokeObjectURL(u);
-        imgEl.src = u;
+    // 10 Google Fonts strip
+    const fStrip = document.getElementById("polaroidFontStrip");
+    if (fStrip) {
+        fStrip.innerHTML = "";
+        POLAROID_FONTS.forEach(f => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "pol-font-pill" + (shot.fontId === f.id ? " active" : "");
+            btn.innerHTML = `<span class="font-sample" style="font-family:${f.css}; font-weight:${f.weight};">${f.name}</span><small>${f.label}</small>`;
+            btn.addEventListener("click", () => {
+                shot.fontId = f.id;
+                syncPolaroidEditorControlsUI(shot);
+                refreshPolaroidDetailPreview(shot);
+                schedulePolaroidEditSave(shot);
+            });
+            fStrip.appendChild(btn);
+        });
     }
 
-    document.getElementById("polaroidDetailModal").classList.add("open");
-    if (typeof ensureBackGuard === "function") ensureBackGuard();
+    // Ink swatches
+    const iRow = document.getElementById("polaroidInkSwatches");
+    if (iRow) {
+        iRow.innerHTML = "";
+        POLAROID_INK_COLORS.forEach(ink => {
+            const dot = document.createElement("button");
+            dot.type = "button";
+            dot.title = ink.name;
+            dot.className = "pol-ink-dot" + (shot.inkColor === ink.hex ? " active" : "");
+            if (ink.hex === null) {
+                dot.style.background = `linear-gradient(135deg, ${frameStyle.text} 50%, #e0a13c 50%)`;
+            } else {
+                dot.style.backgroundColor = ink.hex;
+            }
+            dot.addEventListener("click", () => {
+                shot.inkColor = ink.hex;
+                syncPolaroidEditorControlsUI(shot);
+                refreshPolaroidDetailPreview(shot);
+                schedulePolaroidEditSave(shot);
+            });
+            iRow.appendChild(dot);
+        });
+    }
+
+    // Selected sticker bar
+    const sBar = document.getElementById("polaroidSelectedStickerBar");
+    const activeSt = shot.stickers.find(s => s.id === selectedStickerId);
+    if (sBar) {
+        sBar.style.display = activeSt ? "flex" : "none";
+        if (activeSt) {
+            const bBtn = document.getElementById("polStickerBorderToggleBtn");
+            bBtn.textContent = activeSt.whiteBorder ? "Bordo Bianco: ON" : "Bordo Bianco: OFF";
+            bBtn.classList.toggle("btn-gold-outline", !!activeSt.whiteBorder);
+        }
+    }
+
+    const defBBtn = document.getElementById("polaroidDefaultBorderToggle");
+    if (defBBtn) {
+        defBBtn.textContent = defaultStickerWhiteBorder ? "Bordo Bianco: ON" : "Bordo Bianco: OFF";
+        defBBtn.classList.toggle("btn-gold-outline", defaultStickerWhiteBorder);
+    }
+
+    // Sticker categories & grid
+    const catStrip = document.getElementById("polaroidStickerCatStrip");
+    if (catStrip) {
+        catStrip.innerHTML = "";
+        STICKER_CATEGORIES.forEach(cat => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "pol-cat-pill" + (activeStickerCatId === cat.id ? " active" : "");
+            b.textContent = cat.name;
+            b.addEventListener("click", () => {
+                activeStickerCatId = cat.id;
+                syncPolaroidEditorControlsUI(shot);
+            });
+            catStrip.appendChild(b);
+        });
+    }
+
+    const sGrid = document.getElementById("polaroidStickerGrid");
+    if (sGrid) {
+        sGrid.innerHTML = "";
+        const cat = STICKER_CATEGORIES.find(c => c.id === activeStickerCatId) || STICKER_CATEGORIES[0];
+        if (cat.type === "analog") {
+            ANALOG_SVG_STICKERS.forEach(st => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "pol-sticker-btn";
+                b.title = st.label;
+                b.innerHTML = st.svg;
+                b.addEventListener("click", () => {
+                    const useBorder = st.defaultBorder ? defaultStickerWhiteBorder : false;
+                    addStickerToActiveShot("analog", st.id, useBorder);
+                });
+                sGrid.appendChild(b);
+            });
+        } else {
+            cat.emojis.forEach(em => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "pol-sticker-btn";
+                const code = emojiToTwemojiCode(em);
+                const img = document.createElement("img");
+                img.alt = em;
+                img.src = `https://cdn.jsdelivr.net/gh/jdecked/twemoji@latest/assets/svg/${code}.svg`;
+                img.onerror = () => {
+                    b.innerHTML = `<span>${em}</span>`;
+                };
+                b.appendChild(img);
+                b.addEventListener("click", () => {
+                    addStickerToActiveShot("emoji", em, defaultStickerWhiteBorder);
+                });
+                sGrid.appendChild(b);
+            });
+        }
+    }
 }
 
-function closePolaroidDetailModal() {
+async function addStickerToActiveShot(type, value, whiteBorder) {
+    const shots = await getAllPolaroidShotsFromDB();
+    const shot = shots.find(s => s.id === activePolaroidDetailId);
+    if (!shot) return;
+    ensureShotDefaults(shot);
+
+    const isWashi = type === "analog" && String(value).startsWith("washi-");
+    const newSt = {
+        id: "st-" + Date.now() + "-" + Math.floor(Math.random() * 999),
+        type,
+        value,
+        whiteBorder: !!whiteBorder,
+        x: isWashi ? 0.50 : (0.28 + Math.random() * 0.44),
+        y: isWashi ? 0.08 : (0.24 + Math.random() * 0.46),
+        scale: isWashi ? 1.25 : 1.0,
+        rotation: Math.round((Math.random() - 0.5) * 18)
+    };
+
+    shot.stickers.push(newSt);
+    selectedStickerId = newSt.id;
+    syncPolaroidEditorControlsUI(shot);
+    await refreshPolaroidDetailPreview(shot);
+    schedulePolaroidEditSave(shot);
+}
+
+async function openPolaroidDetail(shotId) {
+    const shots = await getAllPolaroidShotsFromDB();
+    const shot = shots.find(s => s.id === shotId);
+    if (!shot) return;
+    ensureShotDefaults(shot);
+    activePolaroidDetailId = shot.id;
+    selectedStickerId = null;
+
+    if (shot.innerBlob) {
+        activeDetailInnerImg = await loadImageFromSource(shot.innerBlob);
+    } else if (shot.sheetBlob) {
+        activeDetailInnerImg = await loadImageFromSource(shot.sheetBlob);
+    }
+
+    syncPolaroidEditorControlsUI(shot);
+    document.getElementById("polaroidDetailModal").classList.add("open");
+    if (typeof ensureBackGuard === "function") ensureBackGuard();
+    await refreshPolaroidDetailPreview(shot);
+}
+
+async function closePolaroidDetailModal() {
+    clearTimeout(polEditSaveTimer);
+    if (activePolaroidDetailId) {
+        const shots = await getAllPolaroidShotsFromDB();
+        const shot = shots.find(s => s.id === activePolaroidDetailId);
+        if (shot) {
+            await commitPolaroidEditsToFullRes(shot);
+        }
+    }
+    selectedStickerId = null;
     document.getElementById("polaroidDetailModal").classList.remove("open");
+    const galView = document.getElementById("view-polaroid-gallery");
+    if (galView && galView.classList.contains("active")) {
+        openPolaroidGallery();
+    }
+}
+
+/* =========================================================
+   CONDIVISIONE WHATSAPP (FOTO JPG VS DOCUMENTO PDF 100%)
+   ========================================================= */
+let pendingShareShotId = null;
+
+function openPolaroidShareModal(shotId) {
+    pendingShareShotId = shotId;
+    const modal = document.getElementById("polaroidShareModal");
+    if (modal) modal.classList.add("open");
+}
+
+function closePolaroidShareModal() {
+    const modal = document.getElementById("polaroidShareModal");
+    if (modal) modal.classList.remove("open");
+}
+
+async function sharePolaroidWithMode(mode) {
+    const shots = await getAllPolaroidShotsFromDB();
+    const shot = shots.find(s => s.id === pendingShareShotId);
+    if (!shot) return;
+
+    await commitPolaroidEditsToFullRes(shot);
+    const freshShots = await getAllPolaroidShotsFromDB();
+    const freshShot = freshShots.find(s => s.id === shot.id) || shot;
+    if (!freshShot.sheetBlob) return;
+
+    const stock = getPolaroidStock(freshShot.stockId);
+    const baseName = `polaroid-${stock.id}-${Date.now().toString().slice(-4)}`;
+
+    if (mode === "save-jpg") {
+        downloadSingleBlob(freshShot.sheetBlob, `${baseName}.jpg`);
+        freshShot.savedLocally = true;
+        await savePolaroidShotToDB(freshShot);
+        closePolaroidShareModal();
+        refreshPolaroidGalleryBadge().catch(() => { });
+        return;
+    }
+
+    let fileToShare = null;
+    if (mode === "doc-pdf") {
+        const pdfBlob = await buildSingleImagePdfBlob(freshShot.sheetBlob, freshShot.width || 1800, freshShot.height || 2186);
+        fileToShare = new File([pdfBlob], `${baseName}-HD.pdf`, { type: "application/pdf" });
+    } else {
+        fileToShare = new File([freshShot.sheetBlob], `${baseName}.jpg`, { type: "image/jpeg" });
+    }
+
+    closePolaroidShareModal();
+
+    try {
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [fileToShare] })) {
+            // Passiamo solo { files } per compatibilita 100% iOS Safari + WhatsApp + Android Chrome
+            await navigator.share({ files: [fileToShare] });
+            freshShot.savedLocally = true;
+            await savePolaroidShotToDB(freshShot);
+            return;
+        }
+    } catch (err) {
+        if (err && err.name === "AbortError") return;
+    }
+
+    // Fallback Desktop / browser senza Web Share File API
+    downloadSingleBlob(fileToShare, fileToShare.name);
+    freshShot.savedLocally = true;
+    await savePolaroidShotToDB(freshShot);
+    const waText = encodeURIComponent(freshShot.caption ? `📸 ${freshShot.caption}` : "📸 Guarda questa Polaroid!");
+    if (confirm("Il file è stato scaricato sul dispositivo.\nVuoi aprire WhatsApp per allegarlo subito nella chat?")) {
+        window.open(`https://wa.me/?text=${waText}`, "_blank");
+    }
 }
 
 async function exportPolaroidBatch(shotsToExport, zipName) {
@@ -949,6 +1645,9 @@ async function exportPolaroidBatch(shotsToExport, zipName) {
     }
 }
 
+/* =========================================================
+   EVENT LISTENERS POLAROID
+   ========================================================= */
 function initPolaroidEventListeners() {
     updatePolaroidUI();
 
@@ -1027,6 +1726,10 @@ function initPolaroidEventListeners() {
         if (livePolActiveShot) openPolaroidDetail(livePolActiveShot.id);
     });
 
+    pOn("polaroidEjectWhatsappBtn", "click", () => {
+        if (livePolActiveShot) openPolaroidShareModal(livePolActiveShot.id);
+    });
+
     pOn("polaroidShutterBtn", "click", async () => {
         if (polaroidCapturing) return;
         if (isCameraRestarting) {
@@ -1098,70 +1801,187 @@ function initPolaroidEventListeners() {
 
     pOn("polaroidDetailCloseBtn", "click", closePolaroidDetailModal);
 
+    pOn("polaroidDetailWhatsappBtn", "click", () => {
+        if (activePolaroidDetailId) openPolaroidShareModal(activePolaroidDetailId);
+    });
+
+    pOn("polaroidShareCloseBtn", "click", closePolaroidShareModal);
+    pOn("polaroidShareAsPhotoBtn", "click", () => sharePolaroidWithMode("photo-jpg"));
+    pOn("polaroidShareAsDocBtn", "click", () => sharePolaroidWithMode("doc-pdf"));
+    pOn("polaroidShareSaveJpgBtn", "click", () => sharePolaroidWithMode("save-jpg"));
+
+    document.querySelectorAll(".pol-editor-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+            document.querySelectorAll(".pol-editor-tab").forEach(t => t.classList.remove("active"));
+            document.querySelectorAll(".pol-editor-body").forEach(b => b.classList.remove("active"));
+            tab.classList.add("active");
+            const body = document.getElementById(tab.dataset.polTab);
+            if (body) body.classList.add("active");
+        });
+    });
+
     pOn("polaroidDetailStarBtn", "click", async () => {
         const shots = await getAllPolaroidShotsFromDB();
         const shot = shots.find(s => s.id === activePolaroidDetailId);
         if (!shot) return;
         shot.starred = !shot.starred;
         await savePolaroidShotToDB(shot);
-        openPolaroidDetail(shot.id);
-        const galView = document.getElementById("view-polaroid-gallery");
-        if (galView && galView.classList.contains("active")) {
-            openPolaroidGallery();
-        }
+        syncPolaroidEditorControlsUI(shot);
+    });
+
+    pOn("polaroidCaptionInput", "input", async (e) => {
+        const shots = await getAllPolaroidShotsFromDB();
+        const shot = shots.find(s => s.id === activePolaroidDetailId);
+        if (!shot) return;
+        shot.caption = e.target.value || "";
+        await refreshPolaroidDetailPreview(shot);
+        schedulePolaroidEditSave(shot);
     });
 
     pOn("polaroidApplyCaptionBtn", "click", async () => {
         const shots = await getAllPolaroidShotsFromDB();
         const shot = shots.find(s => s.id === activePolaroidDetailId);
-        if (!shot || !shot.innerBlob) return;
-        const caption = document.getElementById("polaroidCaptionInput").value || "";
-        const stock = getPolaroidStock(shot.stockId);
-        const frameStyle = getPolaroidFrameStyle(shot.frameId);
-        const innerImg = await loadImageFromSource(shot.innerBlob);
-
-        shot.caption = caption;
-        const sheetRes = await renderPolaroidFinalSheetBlob(innerImg, stock, frameStyle, caption);
-        shot.sheetBlob = sheetRes.blob;
-        shot.width = sheetRes.width;
-        shot.height = sheetRes.height;
-
-        const sheetImg = await loadFastThumbnailSource(shot.sheetBlob, 360);
-        const tCanvas = document.createElement("canvas");
-        tCanvas.width = 360;
-        tCanvas.height = Math.round(360 / stock.totalRatio);
-        tCanvas.getContext("2d").drawImage(sheetImg, 0, 0, tCanvas.width, tCanvas.height);
-        if (sheetImg && typeof sheetImg.close === "function") sheetImg.close();
-        shot.thumbBlob = await canvasToBlob(tCanvas, "image/jpeg", 0.82);
-        tCanvas.width = 0; tCanvas.height = 0;
-
-        await savePolaroidShotToDB(shot);
-        await refreshStorageSummary();
-        openPolaroidDetail(shot.id);
-        const galView = document.getElementById("view-polaroid-gallery");
-        if (galView && galView.classList.contains("active")) {
-            openPolaroidGallery();
-        }
+        if (!shot) return;
+        shot.caption = document.getElementById("polaroidCaptionInput").value || "";
+        await commitPolaroidEditsToFullRes(shot);
+        await refreshPolaroidDetailPreview(shot);
+        syncPolaroidEditorControlsUI(shot);
     });
+
+    pOn("polaroidDefaultBorderToggle", "click", async () => {
+        defaultStickerWhiteBorder = !defaultStickerWhiteBorder;
+        const shots = await getAllPolaroidShotsFromDB();
+        const shot = shots.find(s => s.id === activePolaroidDetailId);
+        if (shot) syncPolaroidEditorControlsUI(shot);
+    });
+
+    pOn("polaroidAddCustomEmojiBtn", "click", () => {
+        const inp = document.getElementById("polaroidCustomEmojiInput");
+        const val = (inp ? inp.value : "").trim();
+        if (!val) return;
+        const firstGrapheme = Array.from(val).slice(0, 4).join("");
+        addStickerToActiveShot("emoji", firstGrapheme, defaultStickerWhiteBorder);
+        if (inp) inp.value = "";
+    });
+
+    // Controlli sticker selezionato
+    async function mutateSelectedSticker(mutator) {
+        const shots = await getAllPolaroidShotsFromDB();
+        const shot = shots.find(s => s.id === activePolaroidDetailId);
+        if (!shot || !selectedStickerId) return;
+        ensureShotDefaults(shot);
+        const st = shot.stickers.find(s => s.id === selectedStickerId);
+        if (!st) return;
+        mutator(st, shot);
+        syncPolaroidEditorControlsUI(shot);
+        await refreshPolaroidDetailPreview(shot);
+        schedulePolaroidEditSave(shot);
+    }
+
+    pOn("polStickerBorderToggleBtn", "click", () => mutateSelectedSticker((st) => { st.whiteBorder = !st.whiteBorder; }));
+    pOn("polStickerSmallerBtn", "click", () => mutateSelectedSticker((st) => { st.scale = Math.max(0.35, +(st.scale - 0.15).toFixed(2)); }));
+    pOn("polStickerBiggerBtn", "click", () => mutateSelectedSticker((st) => { st.scale = Math.min(2.6, +(st.scale + 0.15).toFixed(2)); }));
+    pOn("polStickerRotLeftBtn", "click", () => mutateSelectedSticker((st) => { st.rotation = (st.rotation || 0) - 12; }));
+    pOn("polStickerRotRightBtn", "click", () => mutateSelectedSticker((st) => { st.rotation = (st.rotation || 0) + 12; }));
+    pOn("polStickerDeleteBtn", "click", () => mutateSelectedSticker((_, shot) => {
+        shot.stickers = shot.stickers.filter(s => s.id !== selectedStickerId);
+        selectedStickerId = null;
+    }));
+
+    // Drag & selezione sticker direttamente sul canvas Polaroid
+    const dCanvas = document.getElementById("polaroidDetailCanvas");
+    let stickerDrag = { active: false, stickerId: null, offsetX: 0, offsetY: 0 };
+
+    if (dCanvas) {
+        dCanvas.addEventListener("pointerdown", async (e) => {
+            const shots = await getAllPolaroidShotsFromDB();
+            const shot = shots.find(s => s.id === activePolaroidDetailId);
+            if (!shot) return;
+            ensureShotDefaults(shot);
+
+            const rect = dCanvas.getBoundingClientRect();
+            const nx = (e.clientX - rect.left) / rect.width;
+            const ny = (e.clientY - rect.top) / rect.height;
+
+            let hit = null;
+            for (let i = shot.stickers.length - 1; i >= 0; i--) {
+                const st = shot.stickers[i];
+                const half = 0.11 * (st.scale || 1.0);
+                if (Math.abs(nx - st.x) <= half && Math.abs(ny - st.y) <= half * 0.9) {
+                    hit = st;
+                    break;
+                }
+            }
+
+            if (hit) {
+                e.preventDefault();
+                selectedStickerId = hit.id;
+                stickerDrag = { active: true, stickerId: hit.id, offsetX: nx - hit.x, offsetY: ny - hit.y };
+                if (dCanvas.setPointerCapture) {
+                    try { dCanvas.setPointerCapture(e.pointerId); } catch (err) { }
+                }
+            } else {
+                selectedStickerId = null;
+                stickerDrag.active = false;
+            }
+            syncPolaroidEditorControlsUI(shot);
+            await refreshPolaroidDetailPreview(shot);
+        });
+
+        dCanvas.addEventListener("pointermove", async (e) => {
+            if (!stickerDrag.active || !stickerDrag.stickerId) return;
+            const shots = await getAllPolaroidShotsFromDB();
+            const shot = shots.find(s => s.id === activePolaroidDetailId);
+            if (!shot) return;
+            const st = shot.stickers.find(s => s.id === stickerDrag.stickerId);
+            if (!st) return;
+
+            const rect = dCanvas.getBoundingClientRect();
+            const nx = (e.clientX - rect.left) / rect.width;
+            const ny = (e.clientY - rect.top) / rect.height;
+            st.x = Math.max(0.05, Math.min(0.95, nx - stickerDrag.offsetX));
+            st.y = Math.max(0.05, Math.min(0.95, ny - stickerDrag.offsetY));
+            await refreshPolaroidDetailPreview(shot);
+        });
+
+        const endStickerDrag = async () => {
+            if (!stickerDrag.active) return;
+            stickerDrag.active = false;
+            const shots = await getAllPolaroidShotsFromDB();
+            const shot = shots.find(s => s.id === activePolaroidDetailId);
+            if (shot) schedulePolaroidEditSave(shot);
+        };
+        dCanvas.addEventListener("pointerup", endStickerDrag);
+        dCanvas.addEventListener("pointercancel", endStickerDrag);
+    }
 
     pOn("polaroidDetailSaveBtn", "click", async () => {
         const shots = await getAllPolaroidShotsFromDB();
         const shot = shots.find(s => s.id === activePolaroidDetailId);
         if (!shot) return;
-        await exportPolaroidBatch([shot], "polaroid-hd.zip");
-        openPolaroidDetail(shot.id);
+        await commitPolaroidEditsToFullRes(shot);
+        const fresh = (await getAllPolaroidShotsFromDB()).find(s => s.id === activePolaroidDetailId) || shot;
+        await exportPolaroidBatch([fresh], "polaroid-hd.zip");
+        syncPolaroidEditorControlsUI(fresh);
     });
 
     pOn("polaroidDeleteShotBtn", "click", async () => {
         if (!activePolaroidDetailId) return;
         if (!confirm("Eliminare questa Polaroid dalla memoria?")) return;
         await deletePolaroidShotFromDB(activePolaroidDetailId);
-        closePolaroidDetailModal();
+        document.getElementById("polaroidDetailModal").classList.remove("open");
         await refreshPolaroidGalleryBadge();
         await refreshStorageSummary();
         const galView = document.getElementById("view-polaroid-gallery");
         if (galView && galView.classList.contains("active")) {
             openPolaroidGallery();
+        }
+    });
+
+    window.addEventListener("resize", () => {
+        const dm = document.getElementById("polaroidDetailModal");
+        if (dm && dm.classList.contains("open")) {
+            layoutPolaroidDetailCanvas(document.getElementById("polaroidDetailCanvas"));
         }
     });
 }

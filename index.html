@@ -6,7 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="color-scheme" content="dark" />
   <title>Analog PhotoLab v1.0 — Pellicole, Polaroid &amp; Usa &amp; Getta</title>
-  <link rel="stylesheet" href="style.css?v=1.1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@600&family=Dancing+Script:wght@600&family=Homemade+Apple&family=Indie+Flower&family=Kalam:wght@400;700&family=Pacifico&family=Patrick+Hand&family=Permanent+Marker&family=Shadows+Into+Light&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=1.2" />
 </head>
 
 <body>
@@ -422,7 +427,9 @@
                   <button type="button" class="btn" id="polaroidSkipDevBtn"
                     style="padding:4px 8px; font-size:10px;">Completa</button>
                   <button type="button" class="btn btn-gold" id="polaroidOpenEjectedBtn"
-                    style="padding:4px 8px; font-size:10px; display:none;">Apri HD</button>
+                    style="padding:4px 8px; font-size:10px; display:none;">Dedica / Sticker</button>
+                  <button type="button" class="btn btn-whatsapp" id="polaroidEjectWhatsappBtn"
+                    style="padding:4px 8px; font-size:10px; display:none;">WhatsApp</button>
                 </div>
               </div>
             </div>
@@ -489,7 +496,7 @@
     </div>
   </div>
 
-  <!-- Modal dettaglio Polaroid -->
+  <!-- Modal dettaglio Polaroid: Dedica (10 Font) + Sticker + WhatsApp -->
   <div id="polaroidDetailModal" class="full-modal">
     <header>
       <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
@@ -502,21 +509,106 @@
       </div>
       <div style="display:flex; gap:5px; align-items:center; flex-shrink:0;">
         <button class="btn" id="polaroidDetailStarBtn" style="padding:7px 9px;">☆</button>
-        <button class="btn btn-gold" id="polaroidDetailSaveBtn" style="padding:7px 10px;">Esporta</button>
+        <button class="btn btn-whatsapp" id="polaroidDetailWhatsappBtn" style="padding:7px 10px;">WhatsApp</button>
+        <button class="btn btn-gold" id="polaroidDetailSaveBtn" style="padding:7px 10px;">Salva</button>
       </div>
     </header>
-    <div class="print-stage" style="background:#08080a; flex-direction:column; gap:10px;">
-      <img id="polaroidDetailImg" alt="Polaroid print"
-        style="max-width:100%; max-height:100%; object-fit:contain; box-shadow:0 14px 36px rgba(0,0,0,0.85);" />
+
+    <div class="print-stage" id="polaroidDetailStage" style="background:#08080a;">
+      <canvas id="polaroidDetailCanvas"></canvas>
     </div>
-    <div class="pol-detail-caption-bar">
-      <input type="text" id="polaroidCaptionInput" maxlength="42"
-        placeholder="Scrivi una dedica o data sul bordo inferiore..." />
-      <button type="button" class="btn btn-gold-outline" id="polaroidApplyCaptionBtn">Applica</button>
-      <button type="button" class="btn btn-red" id="polaroidDeleteShotBtn" title="Elimina Polaroid">🗑</button>
+
+    <!-- Barra controlli rapidi quando uno sticker è selezionato -->
+    <div class="pol-sticker-bar" id="polaroidSelectedStickerBar" style="display:none;">
+      <span class="pol-sticker-bar-lbl">Sticker:</span>
+      <button type="button" class="btn btn-gold-outline" id="polStickerBorderToggleBtn">Bordo Bianco: ON</button>
+      <button type="button" class="btn" id="polStickerSmallerBtn">−</button>
+      <button type="button" class="btn" id="polStickerBiggerBtn">+</button>
+      <button type="button" class="btn" id="polStickerRotLeftBtn">↺</button>
+      <button type="button" class="btn" id="polStickerRotRightBtn">↻</button>
+      <button type="button" class="btn btn-red" id="polStickerDeleteBtn" title="Rimuovi sticker">✕</button>
+    </div>
+
+    <div class="pol-editor-panel">
+      <div class="pol-editor-tabs">
+        <button type="button" class="pol-editor-tab active" data-pol-tab="polTabCaption">✍️ Dedica &amp; 10
+          Font</button>
+        <button type="button" class="pol-editor-tab" data-pol-tab="polTabStickers">🏷️ Sticker &amp; Washi</button>
+        <button type="button" class="btn btn-red" id="polaroidDeleteShotBtn" title="Elimina Polaroid"
+          style="padding:5px 10px; font-size:11px;">🗑</button>
+      </div>
+
+      <!-- TAB 1: DEDICA & FONT -->
+      <div class="pol-editor-body active" id="polTabCaption">
+        <div class="pol-caption-input-row">
+          <input type="text" id="polaroidCaptionInput" maxlength="46"
+            placeholder="Scrivi una dedica a mano sul bordo inferiore..." />
+          <button type="button" class="btn btn-gold-outline" id="polaroidApplyCaptionBtn">Applica</button>
+        </div>
+        <div class="pol-font-strip" id="polaroidFontStrip"></div>
+        <div class="pol-ink-row">
+          <span style="font-size:10px; color:var(--muted); font-weight:700;">INCHIOSTRO:</span>
+          <div class="pol-ink-swatches" id="polaroidInkSwatches"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: STICKER & WASHI TAPE -->
+      <div class="pol-editor-body" id="polTabStickers">
+        <div class="pol-sticker-controls-top">
+          <div class="pol-sticker-cats" id="polaroidStickerCatStrip"></div>
+          <button type="button" class="btn btn-gold-outline" id="polaroidDefaultBorderToggle"
+            style="padding:4px 8px; font-size:10px; white-space:nowrap;">Bordo Bianco: ON</button>
+        </div>
+
+        <div class="pol-custom-emoji-row">
+          <input type="text" id="polaroidCustomEmojiInput" maxlength="8"
+            placeholder="Incolla qualsiasi emoji (es. 🪩, 🍕, 🎸)..." />
+          <button type="button" class="btn btn-gold" id="polaroidAddCustomEmojiBtn"
+            style="padding:6px 10px; font-size:11px;">+ Attacca Sticker</button>
+        </div>
+
+        <div class="pol-sticker-grid" id="polaroidStickerGrid"></div>
+        <div style="font-size:10px; color:var(--muted); text-align:center;">
+          Tocca uno sticker per attaccarlo • Trascinalo sulla foto o sul bordo • Toccalo per ridimensionarlo
+        </div>
+      </div>
     </div>
   </div>
 
+  <!-- Modal Scelta Condivisione WhatsApp (Foto vs Documento Qualità Originale) -->
+  <div id="polaroidShareModal" class="vf-modal-overlay" style="z-index:65; position:fixed;">
+    <div class="pol-share-sheet">
+      <div class="pol-share-header">
+        <strong>Condividi Polaroid via WhatsApp</strong>
+        <button type="button" class="btn" id="polaroidShareCloseBtn" style="padding:4px 9px;">✕</button>
+      </div>
+      <p class="pol-share-sub">Scegli come inviare la Polaroid (con dedica e sticker inclusi):</p>
+
+      <button type="button" class="pol-share-option whatsapp-primary" id="polaroidShareAsPhotoBtn">
+        <span class="pol-share-ico">🖼️</span>
+        <div>
+          <strong>Invia come Foto (JPEG HD)</strong>
+          <small>Mostra subito l'immagine in chat (WhatsApp applica la sua compressione foto)</small>
+        </div>
+      </button>
+
+      <button type="button" class="pol-share-option" id="polaroidShareAsDocBtn">
+        <span class="pol-share-ico">📄</span>
+        <div>
+          <strong>Invia come Documento (PDF • Qualità Originale 100%)</strong>
+          <small>Invia lo stream JPEG nativo senza compressione WhatsApp, pronto per la stampa</small>
+        </div>
+      </button>
+
+      <button type="button" class="pol-share-option" id="polaroidShareSaveJpgBtn">
+        <span class="pol-share-ico">💾</span>
+        <div>
+          <strong>Salva JPG originale sul dispositivo</strong>
+          <small>Scarica il file .jpg per allegarlo manualmente da 📎 → Documento su WhatsApp</small>
+        </div>
+      </button>
+    </div>
+  </div>
   <!-- =========================================================
        VIEW 2D: SETUP & ARCHIVIO — USA & GETTA
        ========================================================= -->
@@ -1897,9 +1989,9 @@
     }
   </script>
 
-  <script src="polaroid.js?v=1.1"></script>
-  <script src="vintage-presets.js?v=1.1"></script>
-  <script src="app.js?v=1.1"></script>
+  <script src="polaroid.js?v=1.2"></script>
+  <script src="vintage-presets.js?v=1.2"></script>
+  <script src="app.js?v=1.2"></script>
 
 </body>
 
