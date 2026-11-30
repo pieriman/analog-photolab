@@ -1,6 +1,6 @@
 /* =========================================================
-   POLAROID.JS — v3.1 (SVILUPPO REALE 2 MIN / 60S SVENTOLANDO,
-   SVILUPPO IN GALLERIA, MODELLI IN GRIGLIA, 10 FONT, STICKER, WHATSAPP)
+   POLAROID.JS — v3.2 (SVILUPPO REALE 2 MIN / 60S SVENTOLANDO,
+   ANTEPRIMA GRANDE POP, SVILUPPO IN GALLERIA, 10 FONT, STICKER, WHATSAPP)
    ========================================================= */
 
 const POLAROID_STOCKS = [
@@ -374,7 +374,7 @@ function applyWaveBoostToShot(shot, deltaX) {
     ensureShotDefaults(shot);
     if (shot.devCompleted) return false;
     const dur = shot.devDurationMs || 120000;
-    const maxBoost = dur * 0.52; // Sventolando si dimezza il tempo (~2 min -> ~60 sec)
+    const maxBoost = dur * 0.52;
     const add = Math.min(165, Math.abs(deltaX) * 2.6);
     shot.devBoostMs = Math.min(maxBoost, (shot.devBoostMs || 0) + add);
     return true;
@@ -729,7 +729,7 @@ async function renderPolaroidSheetCanvas(innerImgOrCanvas, stock, frameStyle, op
                 ctx.save();
                 ctx.translate(sx, sy);
                 ctx.rotate(rot);
-                ctx.strokeStyle = "#e0a13c";
+                ctx.strokeStyle = "#e63946";
                 ctx.lineWidth = Math.max(2, geo.totalW * 0.004);
                 ctx.setLineDash([8, 6]);
                 ctx.strokeRect(-stSize * 0.46, -stSize * 0.46, stSize * 0.92, stSize * 0.92);
@@ -1099,7 +1099,7 @@ function enterPolaroidMode() {
 
 function buildPolaroidFastPreview(sourceCanvas, stock) {
     const pCanvas = document.createElement("canvas");
-    const w = 280;
+    const w = 340;
     const h = Math.round(w / stock.imgRatio);
     pCanvas.width = w;
     pCanvas.height = h;
@@ -1137,10 +1137,11 @@ function startLivePolaroidDevelopment(previewImgOrCanvas, stock, frameStyle, pen
         closeTrayBtn.textContent = "Salva in Galleria ✕";
     }
 
-    canvas.width = 280;
-    canvas.height = Math.round(280 / stock.imgRatio);
-    canvas.style.width = "215px";
-    canvas.style.height = Math.round(215 / stock.imgRatio) + "px";
+    canvas.width = 340;
+    canvas.height = Math.round(340 / stock.imgRatio);
+    canvas.style.width = "";
+    canvas.style.height = "auto";
+    canvas.style.aspectRatio = String(stock.imgRatio);
     canvas.style.borderRadius = stock.format === "round" ? "50%" : "0px";
 
     tray.classList.add("open");
@@ -1161,7 +1162,7 @@ function startLivePolaroidDevelopment(previewImgOrCanvas, stock, frameStyle, pen
             openBtn.style.display = "inline-flex";
             if (savedShot.innerBlob) {
                 try {
-                    const developedImg = await loadFastThumbnailSource(savedShot.innerBlob, 300);
+                    const developedImg = await loadFastThumbnailSource(savedShot.innerBlob, 360);
                     activePreview = developedImg;
                     if (devFinished) {
                         drawDevelopingPhotoRegion(canvas.getContext("2d"), activePreview, 0, 0, canvas.width, canvas.height, 1.0, stock.film.mode === "bw");
@@ -1654,7 +1655,8 @@ function syncPolaroidEditorControlsUI() {
 
     const starBtn = document.getElementById("polaroidDetailStarBtn");
     starBtn.textContent = shot.starred ? "★" : "☆";
-    starBtn.classList.toggle("btn-gold", !!shot.starred);
+    starBtn.style.backgroundColor = shot.starred ? "#f4b400" : "";
+    starBtn.style.color = shot.starred ? "#14120e" : "";
 
     const captionInput = document.getElementById("polaroidCaptionInput");
     if (captionInput && document.activeElement !== captionInput) {
@@ -1718,14 +1720,14 @@ function syncPolaroidEditorControlsUI() {
         if (activeSt) {
             const bBtn = document.getElementById("polStickerBorderToggleBtn");
             bBtn.textContent = activeSt.whiteBorder ? "Bordo Bianco: ON" : "Bordo Bianco: OFF";
-            bBtn.classList.toggle("btn-gold-outline", !!activeSt.whiteBorder);
+            bBtn.classList.toggle("active", !!activeSt.whiteBorder);
         }
     }
 
     const defBBtn = document.getElementById("polaroidDefaultBorderToggle");
     if (defBBtn) {
         defBBtn.textContent = defaultStickerWhiteBorder ? "Bordo Bianco: ON" : "Bordo Bianco: OFF";
-        defBBtn.classList.toggle("btn-gold-outline", defaultStickerWhiteBorder);
+        defBBtn.classList.toggle("active", defaultStickerWhiteBorder);
     }
 
     // Sticker categories & grid
@@ -2325,7 +2327,6 @@ function initPolaroidEventListeners() {
                 return;
             }
 
-            // Se la Polaroid è ancora in sviluppo e l'utente sventola col dito, accelera!
             if (!activePolaroidShot.devCompleted && detailWaveLastX !== null) {
                 const dx = Math.abs(e.clientX - detailWaveLastX);
                 if (dx > 8) {

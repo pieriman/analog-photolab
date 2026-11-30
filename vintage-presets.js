@@ -1,17 +1,20 @@
 /* =========================================================
-   VINTAGE-PRESETS.JS — USA & GETTA v2.0 (MOTORE WEBGL DEDICATO)
+   VINTAGE-PRESETS.JS — USA & GETTA v3.2
+   (MOTORE WEBGL MULTI-PASS + TEMI FISICI PER DECADE + DATARI STORICI)
    ========================================================= */
 
 const VINTAGE_DECADES = [
     {
         id: "1940s",
         name: "Anni '40",
-        subtitle: "Nitrate Noir • Orto B&N nitido",
+        subtitle: "Nitrate Noir • Bachelite & Orto B&N",
+        vfSpec: "'40 NOIR • 50mm f/3.5 • B&N",
         tag: "'40 NOIR",
         yearStamp: "'46",
+        stampStyle: "typewriter",
         color: "#b8b2a6",
         textColor: "#14120e",
-        stampColor: "#ffae52",
+        stampColor: "#e8cfa0",
         evBase: 0.0,
         optics: { ca: 0.0, barrel: 0.025, softness: 0.24, vignette: 0.44, bloom: 0.22 },
         grade: {
@@ -30,12 +33,14 @@ const VINTAGE_DECADES = [
     {
         id: "1950s",
         name: "Anni '50",
-        subtitle: "Kodachrome • Rossi carminio & cobalto",
+        subtitle: "Kodachrome • Argento & Rossi carminio",
+        vfSpec: "'50 CHROME • 45mm f/2.8",
         tag: "'50 CHROME",
         yearStamp: "'55",
+        stampStyle: "typewriter",
         color: "#d94e3f",
         textColor: "#ffffff",
-        stampColor: "#ff8c3a",
+        stampColor: "#ffa84c",
         evBase: 0.02,
         optics: { ca: 0.14, barrel: 0.020, softness: 0.12, vignette: 0.30, bloom: 0.18 },
         grade: {
@@ -54,12 +59,14 @@ const VINTAGE_DECADES = [
     {
         id: "1960s",
         name: "Anni '60",
-        subtitle: "Agfacolor • Sole caldo & pastelli",
+        subtitle: "Agfacolor • Crema Mod & Toni pastello",
+        vfSpec: "'60 MOD • 40mm f/4",
         tag: "'60 MOD",
         yearStamp: "'68",
+        stampStyle: "retro-ink",
         color: "#e08a28",
         textColor: "#141004",
-        stampColor: "#ff7e29",
+        stampColor: "#ff8533",
         evBase: 0.02,
         optics: { ca: 0.22, barrel: 0.028, softness: 0.18, vignette: 0.32, bloom: 0.26 },
         grade: {
@@ -78,12 +85,14 @@ const VINTAGE_DECADES = [
     {
         id: "1970s",
         name: "Anni '70",
-        subtitle: "Kodacolor II • Ambra calda & ombre morbide",
+        subtitle: "Kodacolor II • Pocket Noce & Ambra",
+        vfSpec: "'70 POCKET • 26mm f/8",
         tag: "'70 AMBER",
         yearStamp: "'77",
+        stampStyle: "retro-ink",
         color: "#c97b2b",
         textColor: "#ffffff",
-        stampColor: "#ff6d1f",
+        stampColor: "#ff7824",
         evBase: 0.02,
         optics: { ca: 0.26, barrel: 0.032, softness: 0.24, vignette: 0.34, bloom: 0.30 },
         grade: {
@@ -102,12 +111,14 @@ const VINTAGE_DECADES = [
     {
         id: "1980s",
         name: "Anni '80",
-        subtitle: "Minilab Pop • Contrasto vivo & magenta",
+        subtitle: "Minilab Pop • Neon Pink, Ciano & Contrasto",
+        vfSpec: "'80 MINILAB • 35mm f/5.6",
         tag: "'80 MINILAB",
         yearStamp: "'86",
+        stampStyle: "quartz",
         color: "#d9488b",
         textColor: "#ffffff",
-        stampColor: "#ff5c1a",
+        stampColor: "#ff621f",
         evBase: 0.04,
         optics: { ca: 0.32, barrel: 0.038, softness: 0.24, vignette: 0.34, bloom: 0.28 },
         grade: {
@@ -126,9 +137,11 @@ const VINTAGE_DECADES = [
     {
         id: "1990s",
         name: "Anni '90 (Huji)",
-        subtitle: "Huji '98 • 30mm plastica, bloom & colore vivo",
+        subtitle: "Huji '98 • Verde QuickSnap, Bloom & 30mm",
+        vfSpec: "'98 HUJI • 30mm f/10 • 1m–∞",
         tag: "'98 HUJI",
         yearStamp: "'98",
+        stampStyle: "quartz",
         color: "#1fa35b",
         textColor: "#ffffff",
         stampColor: "#ff5514",
@@ -150,12 +163,14 @@ const VINTAGE_DECADES = [
     {
         id: "y2k",
         name: "Y2K (2000s)",
-        subtitle: "Compatta '02 • Freddo nitido & ciano-blu",
+        subtitle: "Compatta '02 • Argento/Ghiaccio & Ciano",
+        vfSpec: "'02 Y2K • 32mm f/8",
         tag: "'02 Y2K",
         yearStamp: "'02",
+        stampStyle: "dotmatrix",
         color: "#3ea3d8",
         textColor: "#0d141a",
-        stampColor: "#ff3b1a",
+        stampColor: "#ff3322",
         evBase: 0.05,
         optics: { ca: 0.28, barrel: 0.032, softness: 0.16, vignette: 0.32, bloom: 0.24 },
         grade: {
@@ -440,11 +455,9 @@ const DisposableFXEngine = (() => {
           col += vec3(0.16, 0.10, 0.04) * drip * amt;
         }
 
-        // Shoulder roll-off morbido sulle alte luci in lineare
         col = col / (1.0 + col * u_shoulder);
         col *= (1.0 + u_shoulder * 0.86);
 
-        // Encoding gamma + ancoraggio neri profondi + S-curve filmica
         col = pow(max(col, vec3(0.0)), vec3(1.0 / 2.2));
         col = clamp((col - u_blackCrush) / max(0.05, 1.0 - u_blackCrush), 0.0, 1.0);
 
@@ -479,7 +492,6 @@ const DisposableFXEngine = (() => {
         col *= mix(vec3(1.0), u_highTint, hiW);
         col = clamp(col, 0.0, 1.0);
 
-        // Light Leaks organici stile Huji (4 archetipi)
         if (u_lightLeak > 0.001) {
           float amt = clamp(u_lightLeak, 0.0, 1.0);
           float arch = fract(u_seed * 13.37);
@@ -491,7 +503,6 @@ const DisposableFXEngine = (() => {
           vec3 leakRGB = vec3(0.0);
 
           if (arch < 0.34) {
-            // Archetipo 0: Fascio diagonale prismatico caldo/arcobaleno (stile Huji interno)
             float curve = luv.y + sin(luv.x * 3.1 + fract(u_seed * 7.0) * 2.0) * 0.08 + (n1 - 0.5) * 0.06;
             float offset = 0.10 + fract(u_seed * 19.3) * 0.14;
             float distBand = curve - offset;
@@ -501,11 +512,9 @@ const DisposableFXEngine = (() => {
             prismCol = mix(prismCol, vec3(0.24, 0.80, 0.74), smoothstep(0.60, 0.95, prismShift) * 0.55);
             float alongFade = smoothstep(-0.05, 0.65, 1.0 - luv.x * 0.65 + n2 * 0.25);
             leakRGB += prismCol * mainGlow * alongFade * (amt * 0.95);
-            // Bagliore caldo angolare di supporto
             float cGlow = exp(-dot(luv - vec2(0.15, 0.05), luv - vec2(0.15, 0.05)) * 5.0);
             leakRGB += vec3(1.00, 0.56, 0.16) * cGlow * amt * 0.62;
           } else if (arch < 0.64) {
-            // Archetipo 1: Banda verticale calda da infiltrazione sportellino laterale
             float xPos = 0.04 + fract(u_seed * 11.7) * 0.16;
             float dx = luv.x - xPos + (n1 - 0.5) * 0.05;
             float edgeGlow = exp(-(dx * dx) / (0.010 + amt * 0.022));
@@ -514,7 +523,6 @@ const DisposableFXEngine = (() => {
             vec3 c1 = vec3(0.98, 0.20, 0.05) * edgeGlow + vec3(1.0, 0.68, 0.18) * core;
             leakRGB += c1 * yMod * (0.65 + 0.45 * n2) * amt;
           } else if (arch < 0.84) {
-            // Archetipo 2: Flare rosso-arancio d'angolo + fascio obliquo
             float dCorner = length(luv - vec2(0.0, 0.0));
             float cornerMask = exp(-(dCorner * dCorner) * (3.2 - amt * 1.1));
             float diag = (luv.x * 0.72 + luv.y * 0.68) - (0.28 + fract(u_seed * 31.3) * 0.18);
@@ -522,7 +530,6 @@ const DisposableFXEngine = (() => {
             leakRGB += vec3(0.98, 0.26, 0.12) * cornerMask * amt * 0.90;
             leakRGB += vec3(1.00, 0.58, 0.18) * beam * (0.6 + 0.5 * n1) * amt * 0.78;
           } else {
-            // Archetipo 3: Doppia infiltrazione morbida opposta
             float g1 = exp(-pow((luv.x - 0.05) * 5.0, 2.0)) * (0.5 + 0.5 * n1);
             float g2 = exp(-pow((1.0 - luv.x - 0.06) * 5.5, 2.0)) * (0.4 + 0.6 * n2);
             leakRGB += vec3(0.98, 0.28, 0.08) * g1 * amt * 0.85;
@@ -532,7 +539,6 @@ const DisposableFXEngine = (() => {
           col = 1.0 - (1.0 - col) * (1.0 - clamp(leakRGB, 0.0, 0.94));
         }
 
-        // Patina invecchiamento opzionale (per decadi vecchie o slider manuale)
         if (u_agedPaper > 0.001) {
           float amt = clamp(u_agedPaper, 0.0, 1.0);
           float oldL = dot(col, vec3(0.299, 0.587, 0.114));
@@ -546,7 +552,6 @@ const DisposableFXEngine = (() => {
           col = mix(col, vec3(0.46, 0.28, 0.14), clamp(fox * amt * 0.60, 0.0, 0.68));
         }
 
-        // Polvere / graffi leggeri opzionali (per decadi vecchie o slider manuale)
         if (u_scratches > 0.001) {
           float amt = clamp(u_scratches, 0.0, 1.0);
           float aspect = u_outRes.x / max(1.0, u_outRes.y);
@@ -571,7 +576,6 @@ const DisposableFXEngine = (() => {
           col = mix(col, vec3(0.90, 0.87, 0.82), clamp(streak * amt * 0.35, 0.0, 0.40));
         }
 
-        // Grana film normalizzata su sensore virtuale 35mm (identica a ogni risoluzione)
         float gLum = dot(col, vec3(0.299, 0.587, 0.114));
         float midMask = 4.0 * gLum * (1.0 - gLum);
         float gStrength = u_grain * (0.28 + 0.72 * midMask);
@@ -732,14 +736,12 @@ const DisposableFXEngine = (() => {
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, uploadSrc);
         if (preCanvas) { preCanvas.width = 0; preCanvas.height = 0; }
 
-        // FBO Blur Bloom / Halation (max lato 448px per alone ampio e morbido)
         const fboScale = Math.min(1.0, 448 / Math.max(outW, outH));
         const fboW = Math.max(64, Math.round(outW * fboScale));
         const fboH = Math.max(64, Math.round(outH * fboScale));
         ensureFBOs(fboW, fboH);
 
         if (params.enabled && params.bloom > 0.001) {
-            // Pass 1A: Bright Extract -> fboA
             gl.bindFramebuffer(gl.FRAMEBUFFER, fboA);
             gl.viewport(0, 0, fboW, fboH);
             gl.useProgram(progBright);
@@ -756,20 +758,17 @@ const DisposableFXEngine = (() => {
             gl.uniform1f(gl.getUniformLocation(progBright, "u_ev"), params.ev);
             gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-            // Pass 1B + 1C (2 iterazioni H+V per glow morbido senza aloni rigidi)
             gl.useProgram(progBlur);
             bindQuadAttribs(progBlur);
             gl.uniform1i(gl.getUniformLocation(progBlur, "u_tex"), 0);
 
             for (let pass = 0; pass < 2; pass++) {
                 const radMul = pass === 0 ? 1.35 : 2.15;
-                // H: fboA -> fboB
                 gl.bindFramebuffer(gl.FRAMEBUFFER, fboB);
                 gl.bindTexture(gl.TEXTURE_2D, texA);
                 gl.uniform2f(gl.getUniformLocation(progBlur, "u_step"), radMul / fboW, 0.0);
                 gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-                // V: fboB -> fboA
                 gl.bindFramebuffer(gl.FRAMEBUFFER, fboA);
                 gl.bindTexture(gl.TEXTURE_2D, texB);
                 gl.uniform2f(gl.getUniformLocation(progBlur, "u_step"), 0.0, radMul / fboH);
@@ -782,7 +781,6 @@ const DisposableFXEngine = (() => {
             gl.clear(gl.COLOR_BUFFER_BIT);
         }
 
-        // Pass 2: Main Composite su outCanvas a risoluzione target
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         outCanvas.width = outW;
         outCanvas.height = outH;
@@ -843,7 +841,8 @@ const DisposableFXEngine = (() => {
 })();
 
 /* =========================================================
-   TIMBRO DATA QUARZO A 7 SEGMENTI ('98 11 27)
+   DATARI STORICI ADATTIVI PER DECADE
+   ('40-'50 Typewriter, '60-'70 Retro Ink, '80-'90 Quarzo 7-Seg, Y2K Dot-Matrix)
    ========================================================= */
 const SEVEN_SEG_MAP = {
     "0": [1, 1, 1, 1, 1, 1, 0],
@@ -856,6 +855,20 @@ const SEVEN_SEG_MAP = {
     "7": [1, 1, 1, 0, 0, 0, 0],
     "8": [1, 1, 1, 1, 1, 1, 1],
     "9": [1, 1, 1, 1, 0, 1, 1]
+};
+
+const DOT_MATRIX_5X7 = {
+    "0": [14, 17, 19, 21, 25, 17, 14],
+    "1": [4, 12, 4, 4, 4, 4, 14],
+    "2": [14, 17, 1, 6, 8, 16, 31],
+    "3": [31, 2, 4, 2, 1, 17, 14],
+    "4": [2, 6, 10, 18, 31, 2, 2],
+    "5": [31, 16, 30, 1, 1, 17, 14],
+    "6": [6, 8, 16, 30, 17, 17, 14],
+    "7": [31, 1, 2, 4, 8, 8, 8],
+    "8": [14, 17, 17, 14, 17, 17, 14],
+    "9": [14, 17, 17, 15, 1, 2, 12],
+    "'": [4, 4, 8, 0, 0, 0, 0]
 };
 
 function drawQuartzDateStamp(ctx, canvasW, canvasH, text, glowColor = "#ff5514") {
@@ -934,7 +947,6 @@ function drawQuartzDateStamp(ctx, canvasW, canvasH, text, glowColor = "#ff5514")
             if (segs) {
                 const hLen = digitW - thick * 0.5;
                 const vLen = halfH - thick * 0.55;
-                // A (top), B (top-right), C (bot-right), D (bottom), E (bot-left), F (top-left), G (mid)
                 if (segs[0]) drawHBar(cx + thick * 0.25, 0, hLen, thick);
                 if (segs[1]) drawVBar(cx + digitW - thick, thick * 0.25 + segGap, vLen - segGap, thick);
                 if (segs[2]) drawVBar(cx + digitW - thick, halfH + segGap, vLen - segGap, thick);
@@ -950,6 +962,124 @@ function drawQuartzDateStamp(ctx, canvasW, canvasH, text, glowColor = "#ff5514")
 
     renderPass(glowColor, glowColor, Math.round(digitH * 0.65));
     renderPass("rgba(255, 218, 158, 0.92)", glowColor, Math.round(digitH * 0.14));
+}
+
+function drawDotMatrixDateStamp(ctx, canvasW, canvasH, text, glowColor = "#ff3322") {
+    if (!text) return;
+    const minSide = Math.min(canvasW, canvasH);
+    const digitH = Math.max(16, Math.round(minSide * 0.028));
+    const cell = digitH / 7;
+    const dotR = cell * 0.40;
+    const charW = cell * 5;
+    const gap = cell * 2.1;
+
+    let totalW = 0;
+    for (let i = 0; i < text.length; i++) {
+        totalW += text[i] === " " ? cell * 3.5 : (charW + (i < text.length - 1 ? gap : 0));
+    }
+
+    const padX = Math.round(canvasW * 0.044);
+    const padY = Math.round(canvasH * 0.038);
+    const startX = canvasW - padX - totalW;
+    const startY = canvasH - padY - digitH;
+
+    ctx.save();
+    ctx.shadowColor = glowColor;
+    ctx.shadowBlur = Math.round(digitH * 0.45);
+    ctx.fillStyle = glowColor;
+
+    let cx = startX;
+    for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (ch === " ") {
+            cx += cell * 3.5;
+            continue;
+        }
+        const rows = DOT_MATRIX_5X7[ch];
+        if (rows) {
+            for (let r = 0; r < 7; r++) {
+                const mask = rows[r];
+                for (let c = 0; c < 5; c++) {
+                    if (mask & (1 << (4 - c))) {
+                        ctx.beginPath();
+                        ctx.arc(cx + c * cell + cell * 0.5, startY + r * cell + cell * 0.5, dotR, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+        }
+        cx += charW + gap;
+    }
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "rgba(255, 224, 188, 0.85)";
+    cx = startX;
+    for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (ch === " ") {
+            cx += cell * 3.5;
+            continue;
+        }
+        const rows = DOT_MATRIX_5X7[ch];
+        if (rows) {
+            for (let r = 0; r < 7; r++) {
+                const mask = rows[r];
+                for (let c = 0; c < 5; c++) {
+                    if (mask & (1 << (4 - c))) {
+                        ctx.beginPath();
+                        ctx.arc(cx + c * cell + cell * 0.5, startY + r * cell + cell * 0.5, dotR * 0.55, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+        }
+        cx += charW + gap;
+    }
+    ctx.restore();
+}
+
+function drawEraDateStamp(ctx, canvasW, canvasH, text, decade) {
+    if (!text) return;
+    const style = decade.stampStyle || "quartz";
+    const glowColor = decade.stampColor || "#ff5514";
+
+    if (style === "quartz") {
+        drawQuartzDateStamp(ctx, canvasW, canvasH, text, glowColor);
+        return;
+    }
+    if (style === "dotmatrix") {
+        drawDotMatrixDateStamp(ctx, canvasW, canvasH, text, glowColor);
+        return;
+    }
+
+    const minSide = Math.min(canvasW, canvasH);
+    const fontSize = Math.max(18, Math.round(minSide * 0.032));
+    const padX = Math.round(canvasW * 0.045);
+    const padY = Math.round(canvasH * 0.038);
+
+    ctx.save();
+    ctx.textAlign = "right";
+    ctx.textBaseline = "bottom";
+
+    if (style === "typewriter") {
+        ctx.font = `700 ${fontSize}px Georgia, "Times New Roman", serif`;
+        ctx.fillStyle = "rgba(25, 18, 10, 0.55)";
+        ctx.fillText(text, canvasW - padX + 2, canvasH - padY + 2);
+        ctx.fillStyle = glowColor;
+        ctx.globalAlpha = 0.88;
+        ctx.fillText(text, canvasW - padX, canvasH - padY);
+    } else {
+        // retro-ink ('60 / '70)
+        ctx.font = `900 ${fontSize}px "Courier New", monospace`;
+        ctx.shadowColor = glowColor;
+        ctx.shadowBlur = Math.round(fontSize * 0.42);
+        ctx.fillStyle = glowColor;
+        ctx.fillText(text, canvasW - padX, canvasH - padY);
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "rgba(255, 232, 188, 0.86)";
+        ctx.fillText(text, canvasW - padX, canvasH - padY);
+    }
+    ctx.restore();
 }
 
 /* =========================================================
@@ -996,21 +1126,27 @@ function getVintageDateParts() {
     };
 }
 
+function formatDateForDecade(yy, mm, dd, decade) {
+    if (decade.stampStyle === "typewriter") return `${yy}.${mm}.${dd}`;
+    return `${yy} ${mm} ${dd}`;
+}
+
 function getVintageDateStampString(decade) {
     if (vintageDateMode === "off") return "";
     const { mm, dd, todayYY } = getVintageDateParts();
     const yy = vintageDateMode === "today" ? todayYY : decade.yearStamp;
-    return `${yy} ${mm} ${dd}`;
+    return formatDateForDecade(yy, mm, dd, decade);
 }
 
 function resolveFrameStampString(frame, decade) {
     if (frame.dateMMDD) {
+        const [mm, dd] = frame.dateMMDD.split(" ");
         const yy = (frame.dateModeAtShot === "today" && frame.todayYY) ? frame.todayYY : decade.yearStamp;
-        return `${yy} ${frame.dateMMDD}`;
+        return formatDateForDecade(yy, mm || "01", dd || "01", decade);
     }
     if (frame.stamp) return frame.stamp;
     const { mm, dd } = getVintageDateParts();
-    return `${decade.yearStamp} ${mm} ${dd}`;
+    return formatDateForDecade(decade.yearStamp, mm, dd, decade);
 }
 
 function playPlasticWheelClick(notch = 1) {
@@ -1215,7 +1351,7 @@ async function refreshVintageArchiveList() {
         <strong>${dec.name} (${dec.tag})</strong>
         <small>${vRoll.frames.length} pose • ★ ${starCount} • ✓ ${savedCount} salvate • ${dateStr}</small>
       </div>
-      <span style="color:var(--gold); font-size:12px; font-weight:700;">Apri →</span>
+      <span style="color:#e63946; font-size:12px; font-weight:800;">Apri →</span>
     `;
         item.addEventListener("click", () => {
             currentVintageRoll = vRoll;
@@ -1326,8 +1462,19 @@ function triggerVintageFlashCharge() {
 function updateVintageCameraHUD() {
     if (!currentVintageRoll) return;
     const d = getActiveVintageDecade(currentVintageRoll.decadeId);
-    document.getElementById("vintageTopEraBadge").textContent = d.tag;
-    document.getElementById("vintageVfEraLabel").textContent = `${d.tag} • 30mm f/10 • 1m–∞`;
+
+    // Applica il tema fisico della macchinetta dell'epoca
+    const camView = document.getElementById("view-vintage-camera");
+    if (camView) camView.setAttribute("data-era", d.id);
+
+    const topBadge = document.getElementById("vintageTopEraBadge");
+    if (topBadge) {
+        topBadge.textContent = d.tag;
+        topBadge.style.backgroundColor = d.color;
+        topBadge.style.color = d.textColor;
+        topBadge.style.borderColor = "transparent";
+    }
+    document.getElementById("vintageVfEraLabel").textContent = d.vfSpec || d.tag;
 
     const cur = String(Math.min(currentVintageRoll.capacity, getEffectiveVintageCount())).padStart(2, "0");
     const tot = String(currentVintageRoll.capacity).padStart(2, "0");
@@ -1502,7 +1649,6 @@ function buildInitialVintageEdit(decade, applyRandom, showStamp = true, forceVis
     let agedPaper = rollVal(ex.agedProb);
     let scratches = rollVal(ex.scratchProb);
 
-    // Quando l'utente clicca "🎲 Random" sulla singola foto, garantiamo un effetto congruo ben visibile
     if (applyRandom && forceVisibleRandom) {
         const eligible = [];
         if (ex.leakProb > 0) eligible.push("lightLeak");
@@ -1610,7 +1756,7 @@ async function renderVintageShotWithEdit(srcImg, frame, maxDimOverride = null) {
 
     if (edit.enabled && edit.showStamp) {
         const stampTxt = resolveFrameStampString(frame, decade);
-        drawQuartzDateStamp(oCtx, outCanvas.width, outCanvas.height, stampTxt, decade.stampColor || "#ff5514");
+        drawEraDateStamp(oCtx, outCanvas.width, outCanvas.height, stampTxt, decade);
     }
 
     return outCanvas;
@@ -1735,7 +1881,7 @@ async function openVintageLabRoll() {
 
             const img = document.createElement("img");
             img.style.objectFit = "contain";
-            img.style.backgroundColor = "#0b0b0e";
+            img.style.backgroundColor = "#f4efe6";
             const srcObj = frame.thumbBlob || frame.developedBlob || frame.dataUrl;
             if (srcObj instanceof Blob) {
                 const u = URL.createObjectURL(srcObj);
@@ -1814,15 +1960,16 @@ function syncVintageEditorUI(frame) {
 
     const starBtn = document.getElementById("vintageDetailStarBtn");
     starBtn.textContent = frame.starred ? "★" : "☆";
-    starBtn.classList.toggle("btn-gold", !!frame.starred);
+    starBtn.style.backgroundColor = frame.starred ? "#f4b400" : "";
+    starBtn.style.color = frame.starred ? "#14120e" : "";
 
     const effBtn = document.getElementById("vEditEffectsToggle");
     effBtn.textContent = edit.enabled ? "🎞️ Pellicola: ON" : "🎞️ Pellicola: OFF";
-    effBtn.classList.toggle("btn-gold-outline", edit.enabled);
+    effBtn.classList.toggle("active", edit.enabled);
 
     const dateBtn = document.getElementById("vEditDateToggle");
     dateBtn.textContent = edit.showStamp ? "📅 Data: ON" : "📅 Data: OFF";
-    dateBtn.classList.toggle("btn-gold-outline", edit.showStamp);
+    dateBtn.classList.toggle("active", edit.showStamp);
 
     const strip = document.getElementById("vEditDecadeStrip");
     strip.innerHTML = "";
@@ -2254,7 +2401,6 @@ function initVintageEventListeners() {
     });
 
     vOn("vintageDetailCloseBtn", "click", closeVintageDetailModal);
-    vOn("vEditHeaderRotate90Btn", "click", () => rotateActiveVintageShot(90));
     vOn("vEditRotateCWBtn", "click", () => rotateActiveVintageShot(90));
     vOn("vEditRotateCCWBtn", "click", () => rotateActiveVintageShot(-90));
 
@@ -2296,7 +2442,6 @@ function initVintageEventListeners() {
         scheduleSaveVintageEditedFrame(fr);
     });
 
-    // 🎲 Random: genera sempre un effetto congruo all'annata ben visibile (cambia seed, posizione e intensità)
     vOn("vEditRerollBtn", "click", () => {
         const fr = currentVintageRoll.frames[activeVintageDetailIdx];
         const prevEdit = ensureFrameVintageEdit(fr);
@@ -2310,7 +2455,6 @@ function initVintageEventListeners() {
         scheduleSaveVintageEditedFrame(fr);
     });
 
-    // 🧹 Togli Difetti: rimuove solo difetti accidentali/stampa mantenendo attivi pellicola, colori, grana e ottica
     vOn("vEditResetBtn", "click", () => {
         const fr = currentVintageRoll.frames[activeVintageDetailIdx];
         const prevEdit = ensureFrameVintageEdit(fr);
