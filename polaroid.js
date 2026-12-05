@@ -1,5 +1,5 @@
 /* =========================================================
-   POLAROID.JS — v3.2 (SVILUPPO REALE 2 MIN / 60S SVENTOLANDO,
+   POLAROID.JS — v3.3 (SVILUPPO REALE 2 MIN / 60S SVENTOLANDO,
    ANTEPRIMA GRANDE POP, SVILUPPO IN GALLERIA, 10 FONT, STICKER, WHATSAPP)
    ========================================================= */
 
@@ -2228,7 +2228,10 @@ function initPolaroidEventListeners() {
     pOn("polaroidApplyCaptionBtn", "click", async () => {
         if (!activePolaroidShot) return;
         const inp = document.getElementById("polaroidCaptionInput");
-        if (inp) activePolaroidShot.caption = inp.value || "";
+        if (inp) {
+            activePolaroidShot.caption = inp.value || "";
+            inp.blur();
+        }
         await commitPolaroidEditsToFullRes(activePolaroidShot);
         await runCoalescedDetailPreviewRender();
         syncPolaroidEditorControlsUI();
@@ -2269,7 +2272,6 @@ function initPolaroidEventListeners() {
         selectedStickerId = null;
     }));
 
-    // Drag sticker + "sventola col dito" per accelerare lo sviluppo anche dal Dettaglio
     const dCanvas = document.getElementById("polaroidDetailCanvas");
     let stickerDrag = { active: false, stickerId: null, offsetX: 0, offsetY: 0 };
     let detailWaveLastX = null;

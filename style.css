@@ -5639,3 +5639,20 @@ textarea#jsonArea {
   box-shadow: none !important;
   opacity: 0.75;
 }
+
+/* Rifiniture v3.3 */
+.pol-stock-pill-mini {
+  max-width: 118px;
+}
+
+#view-vintage-camera .mech-label {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+#view-vintage-camera[data-era="1960s"] .mech-label {
+  color: #5c4b37;
+}
+
+#view-vintage-camera[data-era="y2k"] .mech-label {
+  color: #2b4259;
+}

@@ -11,7 +11,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Gloria+Hallelujah&family=Homemade+Apple&family=Indie+Flower&family=Kalam:wght@400;700&family=Nothing+You+Could+Do&family=Patrick+Hand&family=Permanent+Marker&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Reenie+Beanie&family=Shadows+Into+Light&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3.2" />
+  <link rel="stylesheet" href="style.css?v=3.3" />
 </head>
 
 <body>
@@ -489,7 +489,7 @@
     <div class="pol-onestep-head">
       <div class="pol-head-left">
         <button type="button" class="pol-round-ctrl" id="polaroidExitBtn" aria-label="Torna alla Home">←</button>
-        <div class="pol-stock-pill-mini" id="polaroidVfStockTag">600</div>
+        <div class="pol-stock-pill-mini" id="polaroidVfStockTag">600 CLASSIC</div>
       </div>
 
       <div class="pol-head-rainbow" aria-hidden="true">
@@ -697,7 +697,7 @@
           <input type="text" id="polaroidCaptionInput" maxlength="46"
             placeholder="Scrivi una dedica a mano sul bordo inferiore..." />
           <button type="button" class="pop-btn pop-btn-dark" id="polaroidApplyCaptionBtn"
-            style="padding:8px 12px; font-size:11px;">Applica</button>
+            style="padding:8px 12px; font-size:11px;">✓ OK</button>
         </div>
         <div class="pol-font-strip" id="polaroidFontStrip"></div>
         <div class="pol-ink-row">
@@ -774,7 +774,7 @@
           <span>Ogni epoca ha la sua macchinetta e resa ottica</span>
         </div>
       </div>
-      <span id="selectedVintageEraBadge" class="vintage-era-pill" style="flex-shrink:0;">'98 HUJI</span>
+      <span id="selectedVintageEraBadge" class="vintage-era-pill" style="flex-shrink:0;">ANNI '90</span>
     </header>
 
     <div class="scroll-body pop-modal-body">
@@ -823,7 +823,7 @@
     <div class="vintage-top-bar">
       <div style="display:flex; align-items:center; gap:7px;">
         <button type="button" class="disp-round-ctrl" id="vintageExitBtn" aria-label="Home">←</button>
-        <div class="vintage-era-pill" id="vintageTopEraBadge">'98 HUJI</div>
+        <div class="vintage-era-pill" id="vintageTopEraBadge">ANNI '90</div>
       </div>
       <div class="disp-counter-window">
         <div class="wa-counter-dot" id="vintageCockDot"></div>
@@ -844,8 +844,8 @@
         <button type="button" class="vf-thirds-btn" id="vintageThirdsToggleBtn">⊞ 3×3</button>
 
         <div class="vf-cock-badge" id="vintageCockBadge">GIRA ROTELLA PER CARICARE</div>
-        <div class="vintage-vf-badge" id="vintageVfEraLabel">ANNI '90 • HUJI '98</div>
-        <div class="vintage-date-preview" id="vintageDatePreview">'98 11 24</div>
+        <div class="vintage-vf-badge" id="vintageVfEraLabel">ANNI '90 • 30mm f/10</div>
+        <div class="vintage-date-preview" id="vintageDatePreview">'96 12 05</div>
         <div id="vintageCurtain"></div>
 
         <div id="vintageFinishedOverlay" class="vf-modal-overlay">
@@ -951,7 +951,7 @@
     </div>
   </div>
 
-  <!-- Modal dettaglio + Editor Effetti Vintage Post-Scatto (FLAT POP CHIARO, SENZA DUPLICATI) -->
+  <!-- Modal dettaglio + Editor Effetti Vintage Post-Scatto (FLAT POP CHIARO) -->
   <div id="vintageDetailModal" class="full-modal pop-light-modal">
     <header class="pop-modal-header">
       <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
@@ -959,7 +959,7 @@
         <div class="pop-modal-title" style="min-width:0;">
           <h1 id="vintageDetailTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Scatto Usa
             &amp; Getta</h1>
-          <span id="vintageDetailMeta">1990s</span>
+          <span id="vintageDetailMeta">Anni '90</span>
         </div>
       </div>
       <div style="display:flex; gap:5px; align-items:center; flex-shrink:0;">
@@ -2148,9 +2148,10 @@
     }
   </script>
 
-  <script src="polaroid.js?v=3.2"></script>
-  <script src="vintage-presets.js?v=3.2"></script>
-  <script src="app.js?v=3.2"></script>
+  <script src="app.js?v=3.3"></script>
+  <script src="polaroid.js?v=3.3"></script>
+  <script src="vintage-presets.js?v=3.3"></script>
+  <script src="film35mm.js?v=3.3"></script>
 
 </body>
 

@@ -1,5 +1,5 @@
 /* =========================================================
-   VINTAGE-PRESETS.JS — USA & GETTA v3.2
+   VINTAGE-PRESETS.JS — USA & GETTA v3.3
    (MOTORE WEBGL MULTI-PASS + TEMI FISICI PER DECADE + DATARI STORICI)
    ========================================================= */
 
@@ -136,11 +136,11 @@ const VINTAGE_DECADES = [
     },
     {
         id: "1990s",
-        name: "Anni '90 (Huji)",
-        subtitle: "Huji '98 • Verde QuickSnap, Bloom & 30mm",
-        vfSpec: "'98 HUJI • 30mm f/10 • 1m–∞",
-        tag: "'98 HUJI",
-        yearStamp: "'98",
+        name: "Anni '90",
+        subtitle: "Compatta '96 • Verde & arancio, 30mm bloom",
+        vfSpec: "ANNI '90 • 30mm f/10 • 1m–∞",
+        tag: "ANNI '90",
+        yearStamp: "'96",
         stampStyle: "quartz",
         color: "#1fa35b",
         textColor: "#ffffff",
@@ -492,6 +492,7 @@ const DisposableFXEngine = (() => {
         col *= mix(vec3(1.0), u_highTint, hiW);
         col = clamp(col, 0.0, 1.0);
 
+        // Light Leaks organici stile compatte anni '90 (4 archetipi)
         if (u_lightLeak > 0.001) {
           float amt = clamp(u_lightLeak, 0.0, 1.0);
           float arch = fract(u_seed * 13.37);
@@ -868,7 +869,8 @@ const DOT_MATRIX_5X7 = {
     "7": [31, 1, 2, 4, 8, 8, 8],
     "8": [14, 17, 17, 14, 17, 17, 14],
     "9": [14, 17, 17, 15, 1, 2, 12],
-    "'": [4, 4, 8, 0, 0, 0, 0]
+    "'": [4, 4, 8, 0, 0, 0, 0],
+    ".": [0, 0, 0, 0, 0, 12, 12]
 };
 
 function drawQuartzDateStamp(ctx, canvasW, canvasH, text, glowColor = "#ff5514") {
@@ -1069,7 +1071,6 @@ function drawEraDateStamp(ctx, canvasW, canvasH, text, decade) {
         ctx.globalAlpha = 0.88;
         ctx.fillText(text, canvasW - padX, canvasH - padY);
     } else {
-        // retro-ink ('60 / '70)
         ctx.font = `900 ${fontSize}px "Courier New", monospace`;
         ctx.shadowColor = glowColor;
         ctx.shadowBlur = Math.round(fontSize * 0.42);
@@ -1318,7 +1319,11 @@ function renderVintageHomeGrid() {
 
     const active = getActiveVintageDecade();
     const badge = document.getElementById("selectedVintageEraBadge");
-    if (badge) badge.textContent = active.tag;
+    if (badge) {
+        badge.textContent = active.tag;
+        badge.style.backgroundColor = active.color;
+        badge.style.color = active.textColor;
+    }
 }
 
 async function refreshVintageArchiveList() {
@@ -1463,7 +1468,6 @@ function updateVintageCameraHUD() {
     if (!currentVintageRoll) return;
     const d = getActiveVintageDecade(currentVintageRoll.decadeId);
 
-    // Applica il tema fisico della macchinetta dell'epoca
     const camView = document.getElementById("view-vintage-camera");
     if (camView) camView.setAttribute("data-era", d.id);
 
