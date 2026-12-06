@@ -1,7 +1,7 @@
 /* =========================================================
    FILM35MM.JS — MODULO DEDICATO SIMULAZIONE PELLICOLE 35MM
-   Fotocamera M/Av/Tv/Auto, Camera Oscura, Tavolo Luminoso,
-   Ingranditore con Provino a Scalare & Lab Emulsioni
+   Fotocamera M/Av/Tv/Auto con selezione lente ottimale,
+   Camera Oscura, Tavolo Luminoso, Ingranditore & Lab Emulsioni
    ========================================================= */
 
 const PRINT_PRESETS = [
@@ -345,9 +345,12 @@ async function startCamera() {
     const localSession = ++cameraSessionSeq;
     const video = document.getElementById("camVideo");
     const fallback = document.getElementById("camFallbackMsg");
-    const videoConstraints = { facingMode: facingMode, width: { ideal: 2560 }, height: { ideal: 1920 } };
+    const targetFacing = facingMode;
+    const videoConstraints = await getCameraConstraintsForMode(targetFacing);
+    if (localSession !== cameraSessionSeq) return;
+
     try {
-        const stream = await openCameraStreamWithRetry(videoConstraints, localSession);
+        const stream = await openCameraStreamWithRetry(videoConstraints, localSession, targetFacing);
         if (!stream || localSession !== cameraSessionSeq) {
             if (stream) stream.getTracks().forEach(t => { try { t.stop(); } catch (e) { } });
             return;

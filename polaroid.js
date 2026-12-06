@@ -1,6 +1,7 @@
 /* =========================================================
-   POLAROID.JS — v3.3 (SVILUPPO REALE 2 MIN / 60S SVENTOLANDO,
-   ANTEPRIMA GRANDE POP, SVILUPPO IN GALLERIA, 10 FONT, STICKER, WHATSAPP)
+   POLAROID.JS — v3.4 (SVILUPPO CROSS-BROWSER iOS/ANDROID,
+   MULTI-SELEZIONE CON PRESSIONE PROLUNGATA, CESTINO GALLERY,
+   SCORRIMENTO FULLSCREEN, 10 FONT, STICKER & WHATSAPP)
    ========================================================= */
 
 const POLAROID_STOCKS = [
@@ -296,6 +297,10 @@ let polaroidGalleryOrigin = "view-polaroid";
 let memoryPolaroidShots = [];
 let activePolaroidDetailId = null;
 
+let polaroidGalleryShotIds = [];
+let polaroidMultiMode = false;
+let polaroidSelectedIds = new Set();
+
 let activePolaroidShot = null;
 let activeDetailInnerImg = null;
 let activeStickerCatId = "analog";
@@ -380,6 +385,7 @@ function applyWaveBoostToShot(shot, deltaX) {
     return true;
 }
 
+/* Sviluppo progressivo cross-browser (funziona anche su Safari iOS senza ctx.filter) */
 function drawDevelopingPhotoRegion(ctx, imgSource, x, y, w, h, progress, isBW = false, srcDrawParams = null) {
     const p = Math.max(0, Math.min(1, progress));
     if (p >= 0.999) {
@@ -399,25 +405,35 @@ function drawDevelopingPhotoRegion(ctx, imgSource, x, y, w, h, progress, isBW = 
 
     if (p > 0.08 && imgSource) {
         const imgAlpha = Math.pow(Math.min(1, (p - 0.08) / 0.84), 1.45);
-        const contrastPct = Math.round(35 + p * 65);
-        const brightPct = Math.round(140 - p * 40);
-        const satPct = isBW ? 0 : Math.round(15 + p * 85);
-
         ctx.save();
         ctx.globalAlpha = imgAlpha;
-        ctx.filter = `contrast(${contrastPct}%) brightness(${brightPct}%) saturate(${satPct}%)`;
         if (srcDrawParams) {
             ctx.drawImage(imgSource, srcDrawParams.dx, srcDrawParams.dy, srcDrawParams.dw, srcDrawParams.dh);
         } else {
             ctx.drawImage(imgSource, x, y, w, h);
         }
+
+        // Desaturazione compatibile Safari per pellicole B&N
+        if (isBW) {
+            ctx.globalCompositeOperation = "saturation";
+            ctx.globalAlpha = 1.0;
+            ctx.fillStyle = "#808080";
+            ctx.fillRect(x, y, w, h);
+        }
         ctx.restore();
     }
 
-    const veilAlpha = Math.max(0, 0.80 * Math.pow(1 - p, 1.55));
+    // Sfumatura iniziale verde-ciano da reazione chimica che si dissolve
+    const chemTintA = Math.max(0, 0.36 * (1 - p));
+    if (chemTintA > 0.01) {
+        ctx.fillStyle = `rgba(38, 86, 80, ${chemTintA.toFixed(3)})`;
+        ctx.fillRect(x, y, w, h);
+    }
+
+    const veilAlpha = Math.max(0, 0.82 * Math.pow(1 - p, 1.55));
     if (veilAlpha > 0.01) {
         const grad = ctx.createRadialGradient(x + w * 0.5, y + h * 0.5, w * 0.1, x + w * 0.5, y + h * 0.5, w * 0.78);
-        grad.addColorStop(0, `rgba(208, 232, 228, ${(veilAlpha * 0.78).toFixed(3)})`);
+        grad.addColorStop(0, `rgba(212, 234, 228, ${(veilAlpha * 0.80).toFixed(3)})`);
         grad.addColorStop(1, `rgba(176, 210, 206, ${veilAlpha.toFixed(3)})`);
         ctx.fillStyle = grad;
         ctx.fillRect(x, y, w, h);
@@ -935,6 +951,7 @@ function playPolaroidEjectSound(withFlash = false) {
 
 async function refreshPolaroidGalleryBadge() {
     const shots = (await getAllPolaroidShotsFromDB()).sort((a, b) => b.createdAt - a.createdAt);
+    polaroidGalleryShotIds = shots.map(s => s.id);
     const pocketBadge = document.getElementById("polaroidPocketBadge");
     const counterDigit = document.getElementById("polaroidCounterDigit");
     const pocketThumb = document.getElementById("polaroidPocketThumb");
@@ -993,7 +1010,6 @@ function updatePolaroidUI() {
         }
     }
 
-    // Griglia 2x3 di tutti i modelli Polaroid in primo piano
     const stockStrip = document.getElementById("polaroidStockStrip");
     if (stockStrip) {
         stockStrip.innerHTML = "";
@@ -1019,7 +1035,6 @@ function updatePolaroidUI() {
         });
     }
 
-    // Griglia 4 cornici visibili subito
     const frameStrip = document.getElementById("polaroidFrameStrip");
     if (frameStrip) {
         frameStrip.innerHTML = "";
@@ -1048,10 +1063,12 @@ async function startPolaroidCameraStream() {
     const localSession = ++cameraSessionSeq;
     const video = document.getElementById("polaroidVideo");
     const fallback = document.getElementById("polaroidFallbackMsg");
-    const videoConstraints = { facingMode: facingMode, width: { ideal: 2560 }, height: { ideal: 1920 } };
+    const targetFacing = facingMode;
+    const videoConstraints = await getCameraConstraintsForMode(targetFacing);
+    if (localSession !== cameraSessionSeq) return;
 
     try {
-        const stream = await openCameraStreamWithRetry(videoConstraints, localSession);
+        const stream = await openCameraStreamWithRetry(videoConstraints, localSession, targetFacing);
         if (!stream || localSession !== cameraSessionSeq) {
             if (stream) stream.getTracks().forEach(t => { try { t.stop(); } catch (e) { } });
             return;
@@ -1103,7 +1120,20 @@ function buildPolaroidFastPreview(sourceCanvas, stock) {
     const h = Math.round(w / stock.imgRatio);
     pCanvas.width = w;
     pCanvas.height = h;
-    pCanvas.getContext("2d").drawImage(sourceCanvas, 0, 0, w, h);
+    const pCtx = pCanvas.getContext("2d");
+    pCtx.drawImage(sourceCanvas, 0, 0, w, h);
+
+    if (stock.film && stock.film.mode === "bw") {
+        const imgData = pCtx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+            const lum = Math.round(d[i] * 0.30 + d[i + 1] * 0.59 + d[i + 2] * 0.11);
+            d[i] = Math.min(255, Math.round(lum * 1.02));
+            d[i + 1] = lum;
+            d[i + 2] = Math.round(lum * 0.96);
+        }
+        pCtx.putImageData(imgData, 0, 0);
+    }
     return pCanvas;
 }
 
@@ -1372,8 +1402,66 @@ function captureAndDevelopPolaroidInstant(croppedCanvas, usedFlash = false, hard
 }
 
 /* =========================================================
-   GALLERIA (CON SVILUPPO IN TEMPO REALE) & EDITOR POLAROID
+   GALLERIA (MULTI-SELEZIONE LONG-PRESS + CESTINO) & EDITOR
    ========================================================= */
+function syncPolaroidMultiCellsInPlace() {
+    const grid = document.getElementById("polaroidGalleryGrid");
+    if (!grid) return;
+    const cells = grid.querySelectorAll(".contact-frame[data-shot-id]");
+    cells.forEach(cell => {
+        const sid = cell.dataset.shotId;
+        const isSel = polaroidMultiMode && polaroidSelectedIds.has(sid);
+        cell.classList.toggle("multi-selected", isSel);
+
+        const starBtn = cell.querySelector(".frame-star-btn");
+        if (starBtn) starBtn.style.display = polaroidMultiMode ? "none" : "flex";
+
+        const chk = cell.querySelector(".frame-check-badge");
+        if (chk) {
+            chk.style.display = polaroidMultiMode ? "flex" : "none";
+            chk.textContent = isSel ? "✓" : "";
+        }
+    });
+
+    const stdBar = document.getElementById("polaroidGalleryToolbar");
+    const multiBar = document.getElementById("polaroidMultiToolbar");
+    if (stdBar) stdBar.style.display = polaroidMultiMode ? "none" : "flex";
+    if (multiBar) multiBar.style.display = polaroidMultiMode ? "flex" : "none";
+
+    const countEl = document.getElementById("polaroidMultiCount");
+    const saveBtn = document.getElementById("polaroidMultiSaveBtn");
+    const delBtn = document.getElementById("polaroidMultiDeleteBtn");
+    const allBtn = document.getElementById("polaroidMultiSelectAllBtn");
+    const cnt = polaroidSelectedIds.size;
+
+    if (countEl) countEl.textContent = cnt === 1 ? "1 selezionata" : `${cnt} selezionate`;
+    if (saveBtn) saveBtn.disabled = cnt === 0;
+    if (delBtn) delBtn.disabled = cnt === 0;
+    if (allBtn) {
+        const allSel = polaroidGalleryShotIds.length > 0 && cnt === polaroidGalleryShotIds.length;
+        allBtn.textContent = allSel ? "Nessuna" : "Tutte";
+    }
+}
+
+function enterPolaroidMultiMode(initialId = null) {
+    polaroidMultiMode = true;
+    if (initialId) polaroidSelectedIds.add(initialId);
+    syncPolaroidMultiCellsInPlace();
+    ensureBackGuard();
+}
+
+function exitPolaroidMultiMode() {
+    polaroidMultiMode = false;
+    polaroidSelectedIds.clear();
+    syncPolaroidMultiCellsInPlace();
+}
+
+function togglePolaroidMultiSelection(shotId) {
+    if (polaroidSelectedIds.has(shotId)) polaroidSelectedIds.delete(shotId);
+    else polaroidSelectedIds.add(shotId);
+    syncPolaroidMultiCellsInPlace();
+}
+
 async function updatePolaroidSelectionUI() {
     const shots = await getAllPolaroidShotsFromDB();
     const starCount = shots.filter(s => s.starred).length;
@@ -1384,6 +1472,8 @@ async function updatePolaroidSelectionUI() {
         const allStarred = shots.length > 0 && starCount === shots.length;
         allBtn.textContent = allStarred ? "☆ Deseleziona" : "★ Tutte";
     }
+    const trashBtn = document.getElementById("polaroidGalleryTrashBtn");
+    if (trashBtn) trashBtn.disabled = shots.length === 0;
 }
 
 async function openPolaroidGallery(origin = null) {
@@ -1394,8 +1484,17 @@ async function openPolaroidGallery(origin = null) {
         backBtn.textContent = polaroidGalleryOrigin === "view-home" ? "← Home" : "← Camera";
     }
 
-    await Promise.race([polSaveQueue.catch(() => null), new Promise(r => setTimeout(r, 1500))]);
+    await Promise.race([polSaveQueue.catch(() => null), new Promise(r => setTimeout(r, 2000))]);
     const shots = (await getAllPolaroidShotsFromDB()).sort((a, b) => b.createdAt - a.createdAt);
+    polaroidGalleryShotIds = shots.map(s => s.id);
+
+    // Ripulisci eventuali ID selezionati non più esistenti
+    const existingSet = new Set(polaroidGalleryShotIds);
+    Array.from(polaroidSelectedIds).forEach(id => {
+        if (!existingSet.has(id)) polaroidSelectedIds.delete(id);
+    });
+    if (shots.length === 0) polaroidMultiMode = false;
+
     const grid = document.getElementById("polaroidGalleryGrid");
     const empty = document.getElementById("polaroidGalleryEmpty");
     if (!grid || !empty) return;
@@ -1414,6 +1513,7 @@ async function openPolaroidGallery(origin = null) {
             const frameStyle = getPolaroidFrameStyle(shot.frameId);
             const cell = document.createElement("div");
             cell.className = "contact-frame" + (shot.starred ? " starred" : "");
+            cell.dataset.shotId = shot.id;
 
             if (p < 1.0 && (shot.innerBlob || shot.sheetBlob)) {
                 const miniCanvas = document.createElement("canvas");
@@ -1435,6 +1535,7 @@ async function openPolaroidGallery(origin = null) {
                 }
                 const img = document.createElement("img");
                 img.style.aspectRatio = String(stock.totalRatio);
+                img.draggable = false;
                 const srcObj = shot.thumbBlob || shot.sheetBlob;
                 if (srcObj instanceof Blob) {
                     const u = URL.createObjectURL(srcObj);
@@ -1456,6 +1557,11 @@ async function openPolaroidGallery(origin = null) {
             });
             cell.appendChild(starBtn);
 
+            const checkBadge = document.createElement("span");
+            checkBadge.className = "frame-check-badge";
+            checkBadge.style.display = "none";
+            cell.appendChild(checkBadge);
+
             if (shot.savedLocally && p >= 1.0) {
                 const badge = document.createElement("span");
                 badge.className = "frame-saved-badge";
@@ -1468,10 +1574,54 @@ async function openPolaroidGallery(origin = null) {
             numSpan.textContent = `${stock.tag}${shot.flash ? " ⚡" : ""}`;
             cell.appendChild(numSpan);
 
-            cell.addEventListener("click", () => openPolaroidDetail(shot.id));
+            // Gestione Long-Press per selezione multipla vs Tap per aprire a tutto schermo
+            let lpTimer = null;
+            let lpTriggered = false;
+            let startX = 0, startY = 0;
+
+            cell.addEventListener("pointerdown", (e) => {
+                if (e.target.closest(".frame-star-btn")) return;
+                lpTriggered = false;
+                startX = e.clientX;
+                startY = e.clientY;
+                clearTimeout(lpTimer);
+                lpTimer = setTimeout(() => {
+                    lpTriggered = true;
+                    if (navigator.vibrate) navigator.vibrate(14);
+                    if (!polaroidMultiMode) enterPolaroidMultiMode(shot.id);
+                    else togglePolaroidMultiSelection(shot.id);
+                }, 420);
+            });
+
+            cell.addEventListener("pointermove", (e) => {
+                if (lpTimer && Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+                    clearTimeout(lpTimer);
+                    lpTimer = null;
+                }
+            });
+
+            const clearLp = () => {
+                clearTimeout(lpTimer);
+                lpTimer = null;
+            };
+            cell.addEventListener("pointerup", clearLp);
+            cell.addEventListener("pointercancel", clearLp);
+            cell.addEventListener("contextmenu", (e) => e.preventDefault());
+
+            cell.addEventListener("click", () => {
+                if (lpTriggered) { lpTriggered = false; return; }
+                if (polaroidMultiMode) {
+                    togglePolaroidMultiSelection(shot.id);
+                } else {
+                    openPolaroidDetail(shot.id);
+                }
+            });
+
             grid.appendChild(cell);
         }
     }
+
+    syncPolaroidMultiCellsInPlace();
 
     if (developingCells.length > 0) {
         const renderDevelopingCells = async () => {
@@ -1607,7 +1757,9 @@ function schedulePolaroidPreviewRender() {
 async function commitPolaroidEditsToFullRes(shot) {
     if (!shot || !shot.innerBlob) return shot;
     ensureShotDefaults(shot);
-    const innerImg = activeDetailInnerImg || await loadImageFromSource(shot.innerBlob);
+    const innerImg = (activePolaroidShot && activePolaroidShot.id === shot.id && activeDetailInnerImg)
+        ? activeDetailInnerImg
+        : await loadImageFromSource(shot.innerBlob);
     const stock = getPolaroidStock(shot.stockId);
     const frameStyle = getPolaroidFrameStyle(shot.frameId);
 
@@ -1642,6 +1794,15 @@ function schedulePolaroidEditSave(shot) {
     }, 320);
 }
 
+function syncPolaroidDetailNavArrows() {
+    const prevBtn = document.getElementById("polaroidPrevBtn");
+    const nextBtn = document.getElementById("polaroidNextBtn");
+    if (!prevBtn || !nextBtn) return;
+    const idx = polaroidGalleryShotIds.indexOf(activePolaroidDetailId);
+    prevBtn.disabled = idx <= 0;
+    nextBtn.disabled = idx < 0 || idx >= polaroidGalleryShotIds.length - 1;
+}
+
 function syncPolaroidEditorControlsUI() {
     const shot = activePolaroidShot;
     if (!shot) return;
@@ -1649,9 +1810,13 @@ function syncPolaroidEditorControlsUI() {
 
     const stock = getPolaroidStock(shot.stockId);
     const frameStyle = getPolaroidFrameStyle(shot.frameId);
-    document.getElementById("polaroidDetailTitle").textContent = `${stock.name} • ${frameStyle.name}`;
+    const posIdx = polaroidGalleryShotIds.indexOf(shot.id);
+    const posStr = posIdx >= 0 ? ` (${posIdx + 1}/${polaroidGalleryShotIds.length})` : "";
+    document.getElementById("polaroidDetailTitle").textContent = `${stock.name}${posStr}`;
     const dimLabel = (shot.width && shot.height) ? `${shot.width}×${shot.height} px` : "Piena risoluzione";
-    document.getElementById("polaroidDetailMeta").textContent = `${stock.mmLabel} • ${dimLabel}`;
+    document.getElementById("polaroidDetailMeta").textContent = `${frameStyle.name} • ${dimLabel}`;
+
+    syncPolaroidDetailNavArrows();
 
     const starBtn = document.getElementById("polaroidDetailStarBtn");
     starBtn.textContent = shot.starred ? "★" : "☆";
@@ -1663,7 +1828,6 @@ function syncPolaroidEditorControlsUI() {
         captionInput.value = shot.caption || "";
     }
 
-    // 10 Google Fonts strip
     const fStrip = document.getElementById("polaroidFontStrip");
     if (fStrip) {
         fStrip.innerHTML = "";
@@ -1685,7 +1849,6 @@ function syncPolaroidEditorControlsUI() {
         });
     }
 
-    // Ink swatches
     const iRow = document.getElementById("polaroidInkSwatches");
     if (iRow) {
         iRow.innerHTML = "";
@@ -1712,7 +1875,6 @@ function syncPolaroidEditorControlsUI() {
         });
     }
 
-    // Selected sticker bar
     const sBar = document.getElementById("polaroidSelectedStickerBar");
     const activeSt = shot.stickers.find(s => s.id === selectedStickerId);
     if (sBar) {
@@ -1730,7 +1892,6 @@ function syncPolaroidEditorControlsUI() {
         defBBtn.classList.toggle("active", defaultStickerWhiteBorder);
     }
 
-    // Sticker categories & grid
     const catStrip = document.getElementById("polaroidStickerCatStrip");
     if (catStrip) {
         catStrip.innerHTML = "";
@@ -1819,7 +1980,8 @@ function stopDetailDevTicker() {
 async function openPolaroidDetail(shotId) {
     stopGalleryDevTicker();
     stopDetailDevTicker();
-    const shots = await getAllPolaroidShotsFromDB();
+    const shots = (await getAllPolaroidShotsFromDB()).sort((a, b) => b.createdAt - a.createdAt);
+    polaroidGalleryShotIds = shots.map(s => s.id);
     const shot = shots.find(s => s.id === shotId);
     if (!shot) return;
     ensureShotDefaults(shot);
@@ -1862,6 +2024,21 @@ async function openPolaroidDetail(shotId) {
     }
 }
 
+async function navigatePolaroidDetail(delta) {
+    if (!activePolaroidDetailId || !polaroidGalleryShotIds.length) return;
+    const idx = polaroidGalleryShotIds.indexOf(activePolaroidDetailId);
+    const nextIdx = idx + delta;
+    if (idx < 0 || nextIdx < 0 || nextIdx >= polaroidGalleryShotIds.length) return;
+
+    clearTimeout(polEditSaveTimer);
+    if (activePolaroidShot) {
+        const inp = document.getElementById("polaroidCaptionInput");
+        if (inp) activePolaroidShot.caption = inp.value || "";
+        await commitPolaroidEditsToFullRes(activePolaroidShot);
+    }
+    await openPolaroidDetail(polaroidGalleryShotIds[nextIdx]);
+}
+
 async function closePolaroidDetailModal() {
     clearTimeout(polEditSaveTimer);
     stopDetailDevTicker();
@@ -1873,6 +2050,7 @@ async function closePolaroidDetailModal() {
     selectedStickerId = null;
     activePolaroidShot = null;
     activePolaroidDetailId = null;
+    activeDetailInnerImg = null;
     document.getElementById("polaroidDetailModal").classList.remove("open");
     await refreshPolaroidGalleryBadge();
     const galView = document.getElementById("view-polaroid-gallery");
@@ -1959,7 +2137,7 @@ async function sharePolaroidWithMode(mode) {
 
 async function exportPolaroidBatch(shotsToExport, zipName) {
     if (!shotsToExport.length) {
-        alert("Metti prima la stellina (★) su almeno una Polaroid oppure clicca 'Salva Tutte'.");
+        alert("Seleziona almeno una Polaroid oppure clicca 'Salva Tutte'.");
         return;
     }
     const items = [];
@@ -2011,11 +2189,14 @@ function initPolaroidEventListeners() {
         if (polaroidCapturing) return;
         stopCamera();
         if (livePolActiveShot) savePolaroidShotToDB(livePolActiveShot).catch(() => { });
+        polaroidMultiMode = false;
+        polaroidSelectedIds.clear();
         openPolaroidGallery("view-polaroid");
     });
 
     pOn("polaroidGalleryBackCamBtn", "click", () => {
         stopGalleryDevTicker();
+        exitPolaroidMultiMode();
         if (polaroidGalleryOrigin === "view-home") {
             refreshHomeStatus();
             refreshStorageSummary();
@@ -2027,9 +2208,48 @@ function initPolaroidEventListeners() {
 
     pOn("polaroidGalleryHomeBtn", "click", () => {
         stopGalleryDevTicker();
+        exitPolaroidMultiMode();
         refreshHomeStatus();
         refreshStorageSummary();
         switchView("view-home");
+    });
+
+    // Multi-selezione Gallery Polaroid & Cestino
+    pOn("polaroidGalleryTrashBtn", "click", () => {
+        if (!polaroidGalleryShotIds.length) return;
+        enterPolaroidMultiMode();
+    });
+
+    pOn("polaroidMultiCancelBtn", "click", exitPolaroidMultiMode);
+
+    pOn("polaroidMultiSelectAllBtn", "click", () => {
+        if (polaroidSelectedIds.size === polaroidGalleryShotIds.length) {
+            polaroidSelectedIds.clear();
+        } else {
+            polaroidGalleryShotIds.forEach(id => polaroidSelectedIds.add(id));
+        }
+        syncPolaroidMultiCellsInPlace();
+    });
+
+    pOn("polaroidMultiSaveBtn", "click", async () => {
+        if (!polaroidSelectedIds.size) return;
+        const shots = await getAllPolaroidShotsFromDB();
+        const chosen = shots.filter(s => polaroidSelectedIds.has(s.id));
+        exitPolaroidMultiMode();
+        await exportPolaroidBatch(chosen, "polaroid-selezionate.zip");
+    });
+
+    pOn("polaroidMultiDeleteBtn", "click", async () => {
+        const cnt = polaroidSelectedIds.size;
+        if (!cnt) return;
+        if (!confirm(`Eliminare definitivamente ${cnt} ${cnt === 1 ? "Polaroid" : "Polaroid"} dalla memoria?`)) return;
+        for (const id of Array.from(polaroidSelectedIds)) {
+            await deletePolaroidShotFromDB(id);
+        }
+        exitPolaroidMultiMode();
+        await refreshPolaroidGalleryBadge();
+        await refreshStorageSummary();
+        openPolaroidGallery();
     });
 
     pOn("polaroidThirdsToggleBtn", "click", () => {
@@ -2094,14 +2314,14 @@ function initPolaroidEventListeners() {
         if (typeof livePolForceFinish === "function") livePolForceFinish();
     });
 
-    pOn("polaroidOpenEjectedBtn", "click", async () => {
+    pOn("polaroidOpenEjectedBtn", async () => {
         if (livePolActiveShot) {
             await savePolaroidShotToDB(livePolActiveShot);
             openPolaroidDetail(livePolActiveShot.id);
         }
     });
 
-    pOn("polaroidEjectWhatsappBtn", "click", () => {
+    pOn("polaroidEjectWhatsappBtn", () => {
         if (livePolActiveShot) openPolaroidShareModal(livePolActiveShot.id);
     });
 
@@ -2185,21 +2405,23 @@ function initPolaroidEventListeners() {
         await exportPolaroidBatch(shots, "polaroid-tutte.zip");
     });
 
-    pOn("polaroidDetailCloseBtn", "click", closePolaroidDetailModal);
+    pOn("polaroidDetailCloseBtn", closePolaroidDetailModal);
+    pOn("polaroidPrevBtn", "click", () => navigatePolaroidDetail(-1));
+    pOn("polaroidNextBtn", "click", () => navigatePolaroidDetail(1));
 
-    pOn("polaroidDetailWhatsappBtn", "click", () => {
+    pOn("polaroidDetailWhatsappBtn", () => {
         if (activePolaroidDetailId) openPolaroidShareModal(activePolaroidDetailId);
     });
 
-    pOn("polaroidShareCloseBtn", "click", closePolaroidShareModal);
+    pOn("polaroidShareCloseBtn", closePolaroidShareModal);
     pOn("polaroidShareModal", "click", (e) => {
         if (e.target && e.target.id === "polaroidShareModal") {
             closePolaroidShareModal();
         }
     });
-    pOn("polaroidShareAsPhotoBtn", "click", () => sharePolaroidWithMode("photo-jpg"));
-    pOn("polaroidShareAsDocBtn", "click", () => sharePolaroidWithMode("doc-pdf"));
-    pOn("polaroidShareSaveJpgBtn", "click", () => sharePolaroidWithMode("save-jpg"));
+    pOn("polaroidShareAsPhotoBtn", () => sharePolaroidWithMode("photo-jpg"));
+    pOn("polaroidShareAsDocBtn", () => sharePolaroidWithMode("doc-pdf"));
+    pOn("polaroidShareSaveJpgBtn", () => sharePolaroidWithMode("save-jpg"));
 
     document.querySelectorAll(".pol-editor-tab").forEach(tab => {
         tab.addEventListener("click", () => {
@@ -2211,7 +2433,7 @@ function initPolaroidEventListeners() {
         });
     });
 
-    pOn("polaroidDetailStarBtn", "click", async () => {
+    pOn("polaroidDetailStarBtn", async () => {
         if (!activePolaroidShot) return;
         activePolaroidShot.starred = !activePolaroidShot.starred;
         await savePolaroidShotToDB(activePolaroidShot);
@@ -2225,7 +2447,7 @@ function initPolaroidEventListeners() {
         schedulePolaroidEditSave(activePolaroidShot);
     });
 
-    pOn("polaroidApplyCaptionBtn", "click", async () => {
+    pOn("polaroidApplyCaptionBtn", async () => {
         if (!activePolaroidShot) return;
         const inp = document.getElementById("polaroidCaptionInput");
         if (inp) {
@@ -2237,12 +2459,12 @@ function initPolaroidEventListeners() {
         syncPolaroidEditorControlsUI();
     });
 
-    pOn("polaroidDefaultBorderToggle", "click", () => {
+    pOn("polaroidDefaultBorderToggle", () => {
         defaultStickerWhiteBorder = !defaultStickerWhiteBorder;
         syncPolaroidEditorControlsUI();
     });
 
-    pOn("polaroidAddCustomEmojiBtn", "click", () => {
+    pOn("polaroidAddCustomEmojiBtn", () => {
         const inp = document.getElementById("polaroidCustomEmojiInput");
         const val = (inp ? inp.value : "").trim();
         if (!val) return;
@@ -2262,26 +2484,47 @@ function initPolaroidEventListeners() {
         schedulePolaroidEditSave(activePolaroidShot);
     }
 
-    pOn("polStickerBorderToggleBtn", "click", () => mutateSelectedSticker((st) => { st.whiteBorder = !st.whiteBorder; }));
-    pOn("polStickerSmallerBtn", "click", () => mutateSelectedSticker((st) => { st.scale = Math.max(0.35, +(st.scale - 0.15).toFixed(2)); }));
-    pOn("polStickerBiggerBtn", "click", () => mutateSelectedSticker((st) => { st.scale = Math.min(2.6, +(st.scale + 0.15).toFixed(2)); }));
-    pOn("polStickerRotLeftBtn", "click", () => mutateSelectedSticker((st) => { st.rotation = (st.rotation || 0) - 12; }));
-    pOn("polStickerRotRightBtn", "click", () => mutateSelectedSticker((st) => { st.rotation = (st.rotation || 0) + 12; }));
-    pOn("polStickerDeleteBtn", "click", () => mutateSelectedSticker((_, shot) => {
+    pOn("polStickerBorderToggleBtn", () => mutateSelectedSticker((st) => { st.whiteBorder = !st.whiteBorder; }));
+    pOn("polStickerSmallerBtn", () => mutateSelectedSticker((st) => { st.scale = Math.max(0.35, +(st.scale - 0.15).toFixed(2)); }));
+    pOn("polStickerBiggerBtn", () => mutateSelectedSticker((st) => { st.scale = Math.min(2.6, +(st.scale + 0.15).toFixed(2)); }));
+    pOn("polStickerRotLeftBtn", () => mutateSelectedSticker((st) => { st.rotation = (st.rotation || 0) - 12; }));
+    pOn("polStickerRotRightBtn", () => mutateSelectedSticker((st) => { st.rotation = (st.rotation || 0) + 12; }));
+    pOn("polStickerDeleteBtn", () => mutateSelectedSticker((_, shot) => {
         shot.stickers = shot.stickers.filter(s => s.id !== selectedStickerId);
         selectedStickerId = null;
     }));
 
     const dCanvas = document.getElementById("polaroidDetailCanvas");
+    const dStage = document.getElementById("polaroidDetailStage");
     let stickerDrag = { active: false, stickerId: null, offsetX: 0, offsetY: 0 };
     let detailWaveLastX = null;
     let detailLastVib = 0;
+    let detailSwipe = { active: false, startX: 0, startY: 0 };
+
+    if (dStage) {
+        dStage.addEventListener("pointerdown", (e) => {
+            if (e.target.closest("button") || e.target === dCanvas) return;
+            detailSwipe = { active: true, startX: e.clientX, startY: e.clientY };
+        });
+        dStage.addEventListener("pointerup", (e) => {
+            if (!detailSwipe.active) return;
+            detailSwipe.active = false;
+            const dx = e.clientX - detailSwipe.startX;
+            const dy = e.clientY - detailSwipe.startY;
+            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+                if (dx < 0) navigatePolaroidDetail(1);
+                else navigatePolaroidDetail(-1);
+            }
+        });
+        dStage.addEventListener("pointercancel", () => { detailSwipe.active = false; });
+    }
 
     if (dCanvas) {
         dCanvas.addEventListener("pointerdown", (e) => {
             if (!activePolaroidShot) return;
             ensureShotDefaults(activePolaroidShot);
             detailWaveLastX = e.clientX;
+            detailSwipe = { active: false, startX: e.clientX, startY: e.clientY };
 
             const rect = dCanvas.getBoundingClientRect();
             const nx = (e.clientX - rect.left) / rect.width;
@@ -2308,6 +2551,9 @@ function initPolaroidEventListeners() {
             } else {
                 selectedStickerId = null;
                 stickerDrag.active = false;
+                if (activePolaroidShot.devCompleted) {
+                    detailSwipe = { active: true, startX: e.clientX, startY: e.clientY };
+                }
             }
             syncPolaroidEditorControlsUI();
             schedulePolaroidPreviewRender();
@@ -2344,17 +2590,36 @@ function initPolaroidEventListeners() {
             }
         });
 
-        const endStickerDrag = () => {
+        const endStickerDrag = (e) => {
             detailWaveLastX = null;
             if (stickerDrag.active) {
                 stickerDrag.active = false;
                 if (activePolaroidShot) schedulePolaroidEditSave(activePolaroidShot);
-            } else if (activePolaroidShot && !activePolaroidShot.devCompleted) {
+                return;
+            }
+            if (activePolaroidShot && !activePolaroidShot.devCompleted) {
                 savePolaroidShotToDB(activePolaroidShot).catch(() => { });
+                return;
+            }
+            if (detailSwipe.active && e && typeof e.clientX === "number") {
+                detailSwipe.active = false;
+                const dx = e.clientX - detailSwipe.startX;
+                const dy = e.clientY - detailSwipe.startY;
+                if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+                    if (dx < 0) navigatePolaroidDetail(1);
+                    else navigatePolaroidDetail(-1);
+                }
             }
         };
         dCanvas.addEventListener("pointerup", endStickerDrag);
-        dCanvas.addEventListener("pointercancel", endStickerDrag);
+        dCanvas.addEventListener("pointercancel", () => {
+            detailWaveLastX = null;
+            detailSwipe.active = false;
+            if (stickerDrag.active) {
+                stickerDrag.active = false;
+                if (activePolaroidShot) schedulePolaroidEditSave(activePolaroidShot);
+            }
+        });
     }
 
     pOn("polaroidDetailSaveBtn", "click", async () => {
@@ -2372,14 +2637,23 @@ function initPolaroidEventListeners() {
         if (!activePolaroidDetailId) return;
         if (!confirm("Eliminare questa Polaroid dalla memoria?")) return;
         const idToDel = activePolaroidDetailId;
+        const oldIdx = polaroidGalleryShotIds.indexOf(idToDel);
         stopDetailDevTicker();
+        await deletePolaroidShotFromDB(idToDel);
+        await refreshPolaroidGalleryBadge();
+        await refreshStorageSummary();
+
+        // Se ci sono altre foto nella gallery, passa alla successiva/precedente invece di chiudere per forza
+        if (polaroidGalleryShotIds.length > 0) {
+            const nextId = polaroidGalleryShotIds[Math.min(oldIdx, polaroidGalleryShotIds.length - 1)];
+            await openPolaroidDetail(nextId);
+            return;
+        }
         activePolaroidShot = null;
         activePolaroidDetailId = null;
         selectedStickerId = null;
-        await deletePolaroidShotFromDB(idToDel);
+        activeDetailInnerImg = null;
         document.getElementById("polaroidDetailModal").classList.remove("open");
-        await refreshPolaroidGalleryBadge();
-        await refreshStorageSummary();
         const galView = document.getElementById("view-polaroid-gallery");
         if (galView && galView.classList.contains("active")) {
             openPolaroidGallery();

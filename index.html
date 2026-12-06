@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Gloria+Hallelujah&family=Homemade+Apple&family=Indie+Flower&family=Kalam:wght@400;700&family=Nothing+You+Could+Do&family=Patrick+Hand&family=Permanent+Marker&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Reenie+Beanie&family=Shadows+Into+Light&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Gloria+Hallelujah&family=Homemade+Apple&family=Indie+Flower&family=Kalam:wght@400;700&family=Nothing+You+Could+Do&family=Patrick+Hand&family=Permanent+Marker&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Reenie+Beanie&family=Righteous&family=Shadows+Into+Light&family=Share+Tech+Mono&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3.3" />
+  <link rel="stylesheet" href="style.css?v=3.4" />
 </head>
 
 <body>
@@ -537,13 +537,11 @@
           </div>
         </div>
 
-        <!-- Fessura fisica nera da cui esce la Polaroid -->
         <div class="pol-ejection-slot">
           <div class="pol-slot-lip"></div>
         </div>
       </div>
 
-      <!-- Tray di espulsione centrato con foto più grande e barra Pop chiara -->
       <div class="pol-tray" id="polaroidDevTray">
         <div class="pol-card-ejecting" id="polaroidEjectCard">
           <div class="pol-card-inner" id="polaroidEjectFrame">
@@ -617,7 +615,7 @@
   </div>
 
   <!-- =========================================================
-       VIEW 2PG: GALLERIA POLAROID (STILE BACHECA CHIARA)
+       VIEW 2PG: GALLERIA POLAROID (STILE BACHECA CHIARA + MULTI-SELEZIONE)
        ========================================================= -->
   <div id="view-polaroid-gallery" class="view">
     <header>
@@ -625,16 +623,28 @@
         <button class="btn back-nav-btn" id="polaroidGalleryBackCamBtn">← Camera</button>
         <div class="brand" style="min-width:0;">
           <h1>Istantanee Polaroid</h1>
-          <span id="polaroidGallerySub">Le foto in sviluppo continuano a rivelarsi dal vivo</span>
+          <span id="polaroidGallerySub">Tieni premuto per selezionare • Tocca per aprire</span>
         </div>
       </div>
       <button class="btn btn-gold" id="polaroidGalleryHomeBtn" style="flex-shrink:0;">Home</button>
     </header>
 
-    <div class="sheet-toolbar">
+    <div class="sheet-toolbar" id="polaroidGalleryToolbar">
       <button type="button" class="btn" id="polaroidSelectAllBtn">★ Tutte</button>
       <button type="button" class="btn btn-gold-outline" id="polaroidSaveSelectedBtn">Salva Selezionate (0)</button>
       <button type="button" class="btn btn-gold" id="polaroidSaveAllBtn">Salva Tutte (HD)</button>
+      <button type="button" class="btn gallery-trash-btn" id="polaroidGalleryTrashBtn"
+        title="Seleziona foto da salvare o cancellare" aria-label="Seleziona ed elimina">🗑</button>
+    </div>
+
+    <div class="multi-select-toolbar" id="polaroidMultiToolbar" style="display:none;">
+      <span class="multi-count-pill" id="polaroidMultiCount">0 selezionate</span>
+      <button type="button" class="pop-mini-btn" id="polaroidMultiSelectAllBtn">Tutte</button>
+      <button type="button" class="pop-btn pop-btn-dark multi-save-btn" id="polaroidMultiSaveBtn">💾 Salva sul
+        dispositivo</button>
+      <button type="button" class="pop-btn pop-btn-danger multi-del-btn" id="polaroidMultiDeleteBtn">🗑
+        Cancella</button>
+      <button type="button" class="pop-mini-btn multi-cancel-btn" id="polaroidMultiCancelBtn" title="Esci">✕</button>
     </div>
 
     <div class="scroll-body">
@@ -645,7 +655,7 @@
     </div>
   </div>
 
-  <!-- Modal dettaglio Polaroid (STILE FLAT POP CHIARO + CESTINO GRANDE IN HEADER) -->
+  <!-- Modal dettaglio Polaroid (STILE FLAT POP CHIARO + SCORRIMENTO + CESTINO) -->
   <div id="polaroidDetailModal" class="full-modal pop-light-modal">
     <header class="pop-modal-header">
       <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
@@ -672,7 +682,11 @@
     </div>
 
     <div class="print-stage pol-light-stage" id="polaroidDetailStage">
+      <button type="button" class="detail-nav-arrow left" id="polaroidPrevBtn"
+        aria-label="Polaroid precedente">‹</button>
       <canvas id="polaroidDetailCanvas"></canvas>
+      <button type="button" class="detail-nav-arrow right" id="polaroidNextBtn"
+        aria-label="Polaroid successiva">›</button>
     </div>
 
     <div class="pol-sticker-bar" id="polaroidSelectedStickerBar" style="display:none;">
@@ -783,8 +797,8 @@
           <span>1. Scegli la Decade Iconica</span>
         </div>
         <p class="pop-card-desc">
-          Carica la macchinetta dell'epoca che preferisci: cambiano colori, ottica, rotella e datario. Potrai sempre
-          regolare o togliere gli effetti su ogni foto dopo lo sviluppo!
+          Carica la macchinetta dell'epoca che preferisci: cambiano colori, ottica fissa (1m–∞), rotella e datario.
+          Potrai sempre regolare o togliere gli effetti su ogni foto dopo lo sviluppo!
         </p>
 
         <div class="vintage-decade-grid" id="vintageDecadeGrid"></div>
@@ -844,6 +858,8 @@
         <button type="button" class="vf-thirds-btn" id="vintageThirdsToggleBtn">⊞ 3×3</button>
 
         <div class="vf-cock-badge" id="vintageCockBadge">GIRA ROTELLA PER CARICARE</div>
+        <button type="button" class="vintage-focus-badge" id="vintageFocusBadge"
+          title="Messa a fuoco fissa 1m–∞: tocca per simulare soggetto sotto 1 metro">📏 1m–∞</button>
         <div class="vintage-vf-badge" id="vintageVfEraLabel">ANNI '90 • 30mm f/10</div>
         <div class="vintage-date-preview" id="vintageDatePreview">'96 12 05</div>
         <div id="vintageCurtain"></div>
@@ -922,7 +938,7 @@
   </div>
 
   <!-- =========================================================
-       VIEW 2C: GALLERIA RULLINO USA & GETTA SVILUPPATO (STILE FLAT POP CHIARO)
+       VIEW 2C: GALLERIA RULLINO USA & GETTA SVILUPPATO (MULTI-SELEZIONE + CESTINO)
        ========================================================= -->
   <div id="view-vintage-lab" class="view pop-light-view">
     <header class="pop-modal-header">
@@ -931,7 +947,7 @@
         <div class="pop-modal-title" style="min-width:0;">
           <h1 id="vintageLabTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Rullino Usa
             &amp; Getta</h1>
-          <span id="vintageLabSubtitle">Tocca una foto per modificare o rimuovere effetti</span>
+          <span id="vintageLabSubtitle">Tieni premuto per selezionare • Tocca per modificare</span>
         </div>
       </div>
       <button class="pop-pill-btn" id="vintageLabHomeBtn" style="flex-shrink:0;">Home</button>
@@ -941,6 +957,17 @@
       <button type="button" class="btn" id="vintageSelectAllBtn">★ Tutte</button>
       <button type="button" class="btn btn-gold-outline" id="vintageSaveSelectedBtn">Salva Selezionate (0)</button>
       <button type="button" class="btn btn-gold" id="vintageSaveAllBtn">Salva Tutte</button>
+      <button type="button" class="btn gallery-trash-btn" id="vintageLabTrashBtn"
+        title="Seleziona foto da salvare o cancellare" aria-label="Seleziona ed elimina">🗑</button>
+    </div>
+
+    <div class="multi-select-toolbar" id="vintageMultiToolbar" style="display:none;">
+      <span class="multi-count-pill" id="vintageMultiCount">0 selezionate</span>
+      <button type="button" class="pop-mini-btn" id="vintageMultiSelectAllBtn">Tutte</button>
+      <button type="button" class="pop-btn pop-btn-dark multi-save-btn" id="vintageMultiSaveBtn">💾 Salva sul
+        dispositivo</button>
+      <button type="button" class="pop-btn pop-btn-danger multi-del-btn" id="vintageMultiDeleteBtn">🗑 Cancella</button>
+      <button type="button" class="pop-mini-btn multi-cancel-btn" id="vintageMultiCancelBtn" title="Esci">✕</button>
     </div>
 
     <div class="scroll-body pop-light-bacheca">
@@ -951,7 +978,7 @@
     </div>
   </div>
 
-  <!-- Modal dettaglio + Editor Effetti Vintage Post-Scatto (FLAT POP CHIARO) -->
+  <!-- Modal dettaglio + Editor Effetti Vintage Post-Scatto (SCORRIMENTO + CESTINO) -->
   <div id="vintageDetailModal" class="full-modal pop-light-modal">
     <header class="pop-modal-header">
       <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
@@ -963,14 +990,18 @@
         </div>
       </div>
       <div style="display:flex; gap:5px; align-items:center; flex-shrink:0;">
-        <button type="button" class="pop-hdr-btn pop-hdr-soft" id="vintageDetailStarBtn">☆</button>
+        <button type="button" class="pop-hdr-btn pop-hdr-soft" id="vintageDetailStarBtn" title="Preferita">☆</button>
+        <button type="button" class="pop-hdr-btn pop-hdr-danger" id="vintageDeleteShotBtn"
+          title="Elimina foto">🗑</button>
         <button type="button" class="pop-hdr-btn pop-hdr-dark" id="vintageDetailSaveBtn">Salva</button>
       </div>
     </header>
 
     <div class="print-stage pol-light-stage" id="vintageDetailStage">
+      <button type="button" class="detail-nav-arrow left" id="vintagePrevBtn" aria-label="Foto precedente">‹</button>
       <canvas id="vintageDetailCanvas"
         style="max-width:100%; max-height:100%; object-fit:contain; box-shadow:0 12px 35px rgba(24,24,27,0.28);"></canvas>
+      <button type="button" class="detail-nav-arrow right" id="vintageNextBtn" aria-label="Foto successiva">›</button>
     </div>
 
     <div class="vintage-editor-panel pop-light-editor">
@@ -988,6 +1019,8 @@
       <div class="vintage-decade-strip" id="vEditDecadeStrip"></div>
 
       <div class="vintage-editor-sliders">
+        <div class="slider-row"><label>Fuoco (&lt;1m)</label><input type="range" id="vEditFocusSlider" min="0" max="1.0"
+            step="0.05" value="0" /><span id="vEditFocusVal">0%</span></div>
         <div class="slider-row"><label>Light Leaks</label><input type="range" id="vEditLeakSlider" min="0" max="1.0"
             step="0.05" value="0" /><span id="vEditLeakVal">0%</span></div>
         <div class="slider-row"><label>Bloom / Alone</label><input type="range" id="vEditBloomSlider" min="0" max="1.0"
@@ -1006,7 +1039,7 @@
             step="0.1" value="0" /><span id="vEditEvVal">0.0</span></div>
       </div>
       <div class="print-footer-hint">
-        <span>Tieni premuto sulla foto = originale • Le modifiche si salvano in automatico</span>
+        <span>Scorri per cambiare foto • Tieni premuto = originale • Salvataggio automatico</span>
       </div>
     </div>
   </div>
@@ -1608,8 +1641,9 @@
             ~1
             minuto sventolando col dito!), dedica scritta a mano con 10 font, sticker personalizzati e invio diretto su
             WhatsApp (come Foto o Documento PDF senza compressione).</div>
-          <div><b>⚡ Usa &amp; Getta:</b> fotocamera compatta con rotella da girare e condensatore flash; rullini per
-            ogni epoca (dagli anni '40 ai 2000) con corpo macchina, tasto scatto e datario fedeli all'epoca scelta.
+          <div><b>⚡ Usa &amp; Getta:</b> fotocamera compatta con rotella da girare, condensatore flash e messa a fuoco
+            fissa 1m–∞; rullini per ogni epoca (dagli anni '40 ai 2000) con corpo macchina, tasto scatto e datario
+            fedeli all'epoca scelta.
           </div>
           <div><b>🎞️ Pellicole 35mm:</b> simulazione meccanica completa (leva caricamento, modalità M/Av/Tv/Auto,
             riavvolgimento, sviluppo in Camera Oscura con negativi sul tavolo luminoso e stampa all'Ingranditore).</div>
@@ -1623,6 +1657,8 @@
           <div class="diag-stat"><small>Fotocamere Rilevate</small><strong id="diagCams">—</strong></div>
           <div class="diag-stat"><small>Max Texture WebGL</small><strong id="diagWebgl">—</strong></div>
           <div class="diag-stat"><small>Memoria Storage Usata</small><strong id="diagMem">—</strong></div>
+          <div class="diag-stat" style="grid-column: span 2;"><small>Lente Principale Selezionata</small><strong
+              id="diagBestLens">In attesa di rilevamento...</strong></div>
         </div>
       </div>
 
@@ -2148,10 +2184,10 @@
     }
   </script>
 
-  <script src="app.js?v=3.3"></script>
-  <script src="polaroid.js?v=3.3"></script>
-  <script src="vintage-presets.js?v=3.3"></script>
-  <script src="film35mm.js?v=3.3"></script>
+  <script src="app.js?v=3.4"></script>
+  <script src="polaroid.js?v=3.4"></script>
+  <script src="vintage-presets.js?v=3.4"></script>
+  <script src="film35mm.js?v=3.4"></script>
 
 </body>
 

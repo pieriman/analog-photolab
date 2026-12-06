@@ -1,6 +1,7 @@
 /* =========================================================
-   ANALOG PHOTOLAB v3.3 — APP.JS (CORE CONDIVISO)
-   Gestione generale, DB, Memoria/Backup, Camera/Flash, WebGL Core & Navigazione
+   ANALOG PHOTOLAB v3.4 — APP.JS (CORE CONDIVISO)
+   Gestione generale, DB, Memoria/Backup, Selezione Lente Ottimale,
+   Camera/Flash, WebGL Core & Navigazione
    ========================================================= */
 
 function onId(id, event, handler) {
@@ -998,7 +999,7 @@ function renderFrameWithWebGL(imgElement, film, frameData, pushStops = 0, printO
 }
 
 /* =========================================================
-   6. FOTOCAMERA CONDIVISA, TORCIA LED & CATTURA FOTO
+   6. FOTOCAMERA CONDIVISA, SELEZIONE LENTE OTTIMALE, TORCIA & CATTURA
    ========================================================= */
 let mediaStream = null;
 let facingMode = "environment";
@@ -1011,6 +1012,9 @@ let isCameraRestarting = false;
 let knownBackTorchSupported = false;
 let meterInterval = null;
 let thirdsVisible = localStorage.getItem("analog_lab_thirds_v7") === "1";
+
+let bestCameraDeviceCache = { environment: null, user: null };
+let lastSelectedLensInfo = "Automatica (predefinita)";
 
 function syncThirdsUI() {
     const vfGrid = document.getElementById("vfThirdsGrid");
@@ -1067,17 +1071,143 @@ function stopCamera() {
     stopActiveMediaTracks();
 }
 
-async function openCameraStreamWithRetry(videoConstraints, expectedSession = cameraSessionSeq) {
+/* Selezione automatica della lente principale più prestazionale su smartphone multi-camera */
+async function analyzeAndPickBestCamera(targetFacingMode) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return null;
+    try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoDevs = devices.filter(d => d.kind === "videoinput");
+        if (!videoDevs.length) return null;
+
+        const isEnv = targetFacingMode === "environment";
+        const scored = [];
+
+        for (let idx = 0; idx < videoDevs.length; idx++) {
+            const dev = videoDevs[idx];
+            const label = (dev.label || "").toLowerCase();
+            let caps = null;
+            if (typeof dev.getCapabilities === "function") {
+                try { caps = dev.getCapabilities(); } catch (e) { caps = null; }
+            }
+
+            let devFacing = null;
+            if (caps && Array.isArray(caps.facingMode) && caps.facingMode.length > 0) {
+                devFacing = caps.facingMode[0];
+            } else if (/front|user|selfie|facetime|anterior/.test(label)) {
+                devFacing = "user";
+            } else if (/back|rear|environment|posterior/.test(label)) {
+                devFacing = "environment";
+            }
+
+            if (devFacing && devFacing !== targetFacingMode) continue;
+            if (!devFacing && !label && videoDevs.length > 1) continue;
+
+            let score = 0;
+            const maxW = (caps && caps.width && caps.width.max) ? caps.width.max : 0;
+            const maxH = (caps && caps.height && caps.height.max) ? caps.height.max : 0;
+            const mp = (maxW * maxH) / 1000000;
+            score += Math.min(280, mp * 14);
+
+            if (isEnv) {
+                if (caps && caps.torch === true) score += 1000;
+                if (caps && Array.isArray(caps.focusMode) && caps.focusMode.includes("continuous")) score += 80;
+                if (/macro|depth|tof|bokeh|ir\b|infrared|mono/.test(label)) score -= 850;
+                if (/ultra|0\.5x|0\.6x|super\s*wide/.test(label)) score -= 240;
+                if (/tele|periscope|3x|5x|10x/.test(label)) score -= 160;
+                if (/camera2?\s*0|main|primary|wide/.test(label) && !/ultra/.test(label)) score += 130;
+            } else {
+                if (/wide|main|primary/.test(label)) score += 40;
+                if (/ir\b|depth/.test(label)) score -= 800;
+            }
+            score -= idx * 2;
+
+            scored.push({
+                deviceId: dev.deviceId,
+                label: dev.label || `Sensore #${idx + 1}`,
+                maxW,
+                maxH,
+                hasTorch: !!(caps && caps.torch === true),
+                score
+            });
+        }
+
+        if (!scored.length) return null;
+        scored.sort((a, b) => b.score - a.score);
+        const best = scored[0];
+        if (best.deviceId) bestCameraDeviceCache[targetFacingMode] = best;
+        return best;
+    } catch (e) {
+        return null;
+    }
+}
+
+async function getCameraConstraintsForMode(targetFacingMode) {
+    // 4000x3000 (4:3 pieno) per evitare ritagli 16:9 sul sensore principale
+    const best = await analyzeAndPickBestCamera(targetFacingMode);
+    if (best && best.deviceId) {
+        const resStr = (best.maxW && best.maxH) ? ` • ${best.maxW}×${best.maxH}` : "";
+        const torchStr = best.hasTorch ? " • Torcia" : "";
+        lastSelectedLensInfo = `${best.label}${resStr}${torchStr}`;
+        return {
+            deviceId: { exact: best.deviceId },
+            width: { ideal: best.maxW ? Math.min(4096, best.maxW) : 4000 },
+            height: { ideal: best.maxH ? Math.min(3072, best.maxH) : 3000 }
+        };
+    }
+    lastSelectedLensInfo = targetFacingMode === "user" ? "Frontale (auto OS)" : "Posteriore principale (auto OS)";
+    return {
+        facingMode: targetFacingMode,
+        width: { ideal: 4000 },
+        height: { ideal: 3000 }
+    };
+}
+
+/* Blocca la lente in iperfocale (~2.2m) quando il browser Android lo supporta */
+async function applyHyperfocal1mConstraint(track) {
+    if (!track || typeof track.getCapabilities !== "function" || typeof track.applyConstraints !== "function") {
+        return { applied: false, reason: "unsupported" };
+    }
+    try {
+        const caps = track.getCapabilities();
+        if (!caps || !Array.isArray(caps.focusMode) || !caps.focusMode.includes("manual")) {
+            return { applied: false, reason: "no-manual-focus" };
+        }
+        const fd = caps.focusDistance;
+        if (!fd || typeof fd.min !== "number" || typeof fd.max !== "number" || fd.max < 2.5 || fd.min > 0.7) {
+            return { applied: false, reason: "no-meter-range" };
+        }
+        const targetDist = Math.max(fd.min, Math.min(fd.max, 2.2));
+        await withTimeout(
+            track.applyConstraints({ advanced: [{ focusMode: "manual", focusDistance: targetDist }] }),
+            600,
+            null
+        );
+        const settings = typeof track.getSettings === "function" ? track.getSettings() : {};
+        if (settings.focusMode === "manual") {
+            return { applied: true, distance: settings.focusDistance || targetDist };
+        }
+        return { applied: false, reason: "not-accepted" };
+    } catch (e) {
+        return { applied: false, reason: "error" };
+    }
+}
+
+async function openCameraStreamWithRetry(videoConstraints, expectedSession = cameraSessionSeq, fallbackFacingMode = null) {
     const elapsedSinceStop = performance.now() - lastCameraStopAt;
     if (lastCameraStopAt > 0 && elapsedSinceStop < 380) {
         await new Promise(r => setTimeout(r, 380 - elapsedSinceStop));
     }
     if (expectedSession !== cameraSessionSeq) return null;
 
+    const tryFacing = fallbackFacingMode || facingMode;
     for (let attempt = 0; attempt < 3; attempt++) {
         if (expectedSession !== cameraSessionSeq) return null;
+        const activeConstraints = (attempt > 0 && videoConstraints && videoConstraints.deviceId)
+            ? { facingMode: tryFacing, width: { ideal: 4000 }, height: { ideal: 3000 } }
+            : videoConstraints;
+
         const stream = await withTimeout(
-            navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false }),
+            navigator.mediaDevices.getUserMedia({ video: activeConstraints, audio: false }),
             4500,
             null
         );
@@ -1086,6 +1216,13 @@ async function openCameraStreamWithRetry(videoConstraints, expectedSession = cam
                 stream.getTracks().forEach(t => { try { t.stop(); } catch (e) { } });
                 return null;
             }
+            const track = stream.getVideoTracks()[0];
+            if (track && track.label) {
+                const s = typeof track.getSettings === "function" ? track.getSettings() : {};
+                const resTag = (s.width && s.height) ? ` • ${s.width}×${s.height}` : "";
+                lastSelectedLensInfo = `${track.label}${resTag}`;
+            }
+            analyzeAndPickBestCamera(tryFacing).catch(() => { });
             return stream;
         }
         await new Promise(r => setTimeout(r, 350));
@@ -1279,7 +1416,6 @@ async function captureFrameWithSyncedFlash(video, targetRatio, opts = {}) {
         setTimeout(() => curtainEl.classList.remove("blink"), ms);
     };
 
-    // mirror = false sempre: anche con la camera frontale mantiene l'immagine dritta e non ribaltata
     if (!useFlash) {
         if (onShutterFire) onShutterFire();
         blinkCurtain(curtainMinMs);
@@ -1469,6 +1605,10 @@ async function navigateBackOneStep() {
         return;
     }
     if (isViewActive("view-polaroid-gallery")) {
+        if (typeof polaroidMultiMode !== "undefined" && polaroidMultiMode && typeof exitPolaroidMultiMode === "function") {
+            exitPolaroidMultiMode();
+            return;
+        }
         if (typeof stopGalleryDevTicker === "function") stopGalleryDevTicker();
         if (typeof polaroidGalleryOrigin !== "undefined" && polaroidGalleryOrigin === "view-polaroid") {
             enterPolaroidMode();
@@ -1511,6 +1651,10 @@ async function navigateBackOneStep() {
         return;
     }
     if (isViewActive("view-vintage-lab")) {
+        if (typeof vintageMultiMode !== "undefined" && vintageMultiMode && typeof exitVintageMultiMode === "function") {
+            exitVintageMultiMode();
+            return;
+        }
         if (typeof currentVintageRoll !== "undefined") currentVintageRoll = null;
         if (typeof refreshVintageArchiveList === "function") await refreshVintageArchiveList();
         await refreshStorageSummary();
@@ -1607,6 +1751,17 @@ async function refreshDiagSummary() {
             const devs = await navigator.mediaDevices.enumerateDevices();
             const cams = devs.filter(d => d.kind === "videoinput");
             document.getElementById("diagCams").textContent = `${cams.length} sensori`;
+            await analyzeAndPickBestCamera("environment");
+            const lensEl = document.getElementById("diagBestLens");
+            if (lensEl) {
+                const best = bestCameraDeviceCache.environment;
+                if (best) {
+                    const res = (best.maxW && best.maxH) ? ` • ${best.maxW}×${best.maxH}` : "";
+                    lensEl.textContent = `${best.label}${res}${best.hasTorch ? " • Torcia OK" : ""}`;
+                } else {
+                    lensEl.textContent = lastSelectedLensInfo;
+                }
+            }
         } else {
             document.getElementById("diagCams").textContent = "Non supportato";
         }
@@ -1690,14 +1845,12 @@ function initCoreEventListeners() {
 
     onId("runDiagTestBtn", "click", async () => {
         const log = document.getElementById("diagLog");
-        log.textContent = "1/2 Verifica apertura sensore fotocamera ad alta risoluzione...";
+        log.textContent = "1/2 Ricerca lente principale e apertura sensore ad alta risoluzione...";
 
         try {
+            const bestConstraints = await getCameraConstraintsForMode("environment");
             const stream = await withTimeout(
-                navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: "environment", width: { ideal: 2560 }, height: { ideal: 1920 } },
-                    audio: false
-                }),
+                navigator.mediaDevices.getUserMedia({ video: bestConstraints, audio: false }),
                 5000,
                 null
             );
@@ -1716,12 +1869,19 @@ function initCoreEventListeners() {
 
             const track = stream.getVideoTracks()[0];
             const hasTorch = await checkTrackSupportsTorch(track);
-            const flashCapsTxt = hasTorch ? "Torcia LED OK" : "Torcia non esposta dal browser";
+            const focusRes = await applyHyperfocal1mConstraint(track);
+            const focusTxt = focusRes.applied ? "Fuoco manuale 1m–∞ OK" : "Autofocus OS";
+            const flashCapsTxt = hasTorch ? "Torcia LED OK" : "Torcia non esposta";
+
+            const lensEl = document.getElementById("diagBestLens");
+            if (lensEl && track) {
+                lensEl.textContent = `${track.label || "Sensore"} • ${sw}×${sh}${hasTorch ? " • Torcia OK" : ""}`;
+            }
 
             tempVid.srcObject = null;
             stream.getTracks().forEach(t => t.stop());
             lastCameraStopAt = performance.now();
-            log.textContent = `Sensore OK: ${sw}×${sh}px | ${flashCapsTxt}. 2/2 Benchmark GPU WebGL...`;
+            log.textContent = `Sensore OK: ${sw}×${sh}px | ${flashCapsTxt} | ${focusTxt}. 2/2 Benchmark GPU WebGL...`;
         } catch (err) {
             document.getElementById("diagSensorRes").textContent = "Bloccato (Serve HTTPS)";
             log.textContent = `Camera non accessibile (${err.name || err.message}). 2/2 Benchmark GPU WebGL...`;
@@ -1865,7 +2025,7 @@ function initCoreEventListeners() {
         }
 
         const backupPayload = {
-            app: "AnalogPhotoLab", version: "3.3", exportedAt: new Date().toISOString(),
+            app: "AnalogPhotoLab", version: "3.4", exportedAt: new Date().toISOString(),
             films, rolls: serRolls, vintageRolls: serVRolls, polaroidShots: serPShots
         };
         const blob = new Blob([JSON.stringify(backupPayload)], { type: "application/json" });

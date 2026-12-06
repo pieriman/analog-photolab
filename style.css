@@ -5656,3 +5656,228 @@ textarea#jsonArea {
 #view-vintage-camera[data-era="y2k"] .mech-label {
   color: #2b4259;
 }
+
+
+/* =========================================================
+   AGGIORNAMENTO v3.4 — MULTI-SELEZIONE, SCORRIMENTO FULLSCREEN,
+   7 DATARI DISTINTI & FOCUS 1m-INF USA & GETTA
+   ========================================================= */
+
+#view-polaroid .pol-card-inner,
+#polaroidEjectCard {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.contact-frame {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 0.12s, box-shadow 0.15s, border-color 0.15s;
+}
+
+.contact-frame.multi-selected {
+  border-color: #e63946 !important;
+  box-shadow: 0 0 0 2.5px #e63946, 0 8px 18px rgba(230, 57, 70, 0.25) !important;
+  transform: scale(0.96) !important;
+}
+
+.frame-check-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: rgba(24, 24, 27, 0.68);
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.contact-frame.multi-selected .frame-check-badge {
+  background-color: #e63946;
+  border-color: #ffffff;
+}
+
+.gallery-trash-btn {
+  background-color: #fde4e2 !important;
+  border-color: #f4b7b2 !important;
+  color: #c92633 !important;
+  min-width: 36px;
+  padding: 7px 9px !important;
+  font-size: 14px !important;
+}
+
+.multi-select-toolbar {
+  padding: 8px 12px;
+  background-color: #fff6f5;
+  border-bottom: 1.5px solid #f0cac6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+
+.multi-count-pill {
+  font-size: 11px;
+  font-weight: 800;
+  color: #18181b;
+  white-space: nowrap;
+  margin-right: auto;
+}
+
+.multi-save-btn,
+.multi-del-btn {
+  padding: 7px 10px !important;
+  font-size: 11px !important;
+  border-radius: 10px !important;
+  white-space: nowrap;
+}
+
+.multi-cancel-btn {
+  padding: 7px 10px !important;
+  font-size: 12px !important;
+}
+
+/* Frecce navigazione avanti/indietro nel dettaglio a tutto schermo */
+.detail-nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 52px;
+  border-radius: 12px;
+  background-color: rgba(24, 24, 27, 0.56);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+
+.detail-nav-arrow.left {
+  left: 8px;
+}
+
+.detail-nav-arrow.right {
+  right: 8px;
+}
+
+.detail-nav-arrow:disabled {
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+/* Badge messa a fuoco 1m-infinito nella Usa & Getta */
+.vintage-focus-badge {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: rgba(16, 16, 20, 0.78);
+  color: #e6dfd2;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-family: "Courier New", monospace;
+  font-size: 9px;
+  font-weight: 800;
+  z-index: 7;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  white-space: nowrap;
+}
+
+.vintage-focus-badge.near-warn {
+  background-color: rgba(230, 57, 70, 0.90);
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.vintage-focus-badge.hw-locked {
+  border-color: rgba(124, 232, 162, 0.72);
+  color: #b8f5cd;
+}
+
+/* 7 Stili Data Distintivi nell'anteprima live Usa & Getta */
+#view-vintage-camera .vintage-date-preview {
+  transition: all 0.2s;
+}
+
+#view-vintage-camera[data-era="1940s"] .vintage-date-preview {
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  padding: 2px 5px;
+  border: 1px solid rgba(232, 207, 160, 0.7);
+  border-radius: 2px;
+  background-color: rgba(20, 16, 12, 0.45);
+  transform: rotate(-1.6deg);
+  text-shadow: none;
+}
+
+#view-vintage-camera[data-era="1950s"] .vintage-date-preview {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+#view-vintage-camera[data-era="1960s"] .vintage-date-preview {
+  font-family: "Plus Jakarta Sans", "Arial Black", sans-serif;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 2.2px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+#view-vintage-camera[data-era="1970s"] .vintage-date-preview {
+  font-family: "Righteous", "Trebuchet MS", sans-serif;
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  text-shadow: 1px 1px 0 #2b180b, 0 0 8px rgba(255, 120, 36, 0.85);
+}
+
+#view-vintage-camera[data-era="1980s"] .vintage-date-preview {
+  font-family: "Share Tech Mono", "Courier New", monospace;
+  font-size: 13.5px;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 1px;
+  text-shadow: 0 0 9px rgba(255, 98, 31, 0.95), 0 0 2px #000;
+}
+
+#view-vintage-camera[data-era="1990s"] .vintage-date-preview {
+  font-family: "Share Tech Mono", "Courier New", monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: 2px;
+  text-shadow: 0 0 7px rgba(255, 85, 20, 0.95), 0 0 2px #000;
+}
+
+#view-vintage-camera[data-era="y2k"] .vintage-date-preview {
+  font-family: "Courier New", monospace;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 2.4px;
+  text-shadow: 0 0 8px rgba(255, 51, 34, 0.95);
+}
