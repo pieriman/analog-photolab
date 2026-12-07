@@ -1,5 +1,5 @@
 /* =========================================================
-   VINTAGE-PRESETS.JS v3.5.0 — USA & GETTA
+   VINTAGE-PRESETS.JS — USA & GETTA v4.0.0-phase6
    (MOTORE WEBGL MULTI-PASS + FUOCO FISSO 1m–∞ + 7 DATARI DISTINTI +
    MULTI-SELEZIONE LONG-PRESS + CESTINO + SCORRIMENTO FULLSCREEN)
    ========================================================= */
@@ -17,7 +17,7 @@ const VINTAGE_DECADES = [
         textColor: "#14120e",
         stampColor: "#e8cfa0",
         evBase: 0.0,
-        optics: { ca: 0.0, barrel: 0.018, softness: 0.12, vignette: 0.26, bloom: 0.055 },
+        optics: { ca: 0.0, barrel: 0.025, softness: 0.24, vignette: 0.44, bloom: 0.22 },
         grade: {
             isBW: true, orthoBW: true,
             blackCrush: 0.03, contrast: 0.48, shoulder: 0.34,
@@ -29,7 +29,7 @@ const VINTAGE_DECADES = [
             bloomThresh: 0.64, halationWarmth: 0.20,
             grain: 0.044, grainSize: 1.28
         },
-        exceptions: { leakProb: 0.08, chemProb: 0.04, agedProb: 0.10, scratchProb: 0.10 }
+        exceptions: { leakProb: 0.20, chemProb: 0.16, agedProb: 0.42, scratchProb: 0.30 }
     },
     {
         id: "1950s",
@@ -43,11 +43,11 @@ const VINTAGE_DECADES = [
         textColor: "#ffffff",
         stampColor: "#ffd07a",
         evBase: 0.02,
-        optics: { ca: 0.05, barrel: 0.014, softness: 0.07, vignette: 0.18, bloom: 0.045 },
+        optics: { ca: 0.14, barrel: 0.020, softness: 0.12, vignette: 0.30, bloom: 0.18 },
         grade: {
             isBW: false, orthoBW: false,
             blackCrush: 0.03, contrast: 0.44, shoulder: 0.38,
-            saturation: 1.08, vibrance: 0.06,
+            saturation: 1.18, vibrance: 0.14,
             matrix: [1.09, -0.05, -0.04, 0.01, 0.99, 0.00, -0.05, 0.03, 1.02],
             shadowTint: [0.92, 0.95, 1.06],
             midTint: [1.03, 0.99, 0.96],
@@ -55,7 +55,7 @@ const VINTAGE_DECADES = [
             bloomThresh: 0.66, halationWarmth: 0.45,
             grain: 0.020, grainSize: 1.00
         },
-        exceptions: { leakProb: 0.10, chemProb: 0.03, agedProb: 0.07, scratchProb: 0.05 }
+        exceptions: { leakProb: 0.24, chemProb: 0.06, agedProb: 0.20, scratchProb: 0.12 }
     },
     {
         id: "1960s",
@@ -69,11 +69,11 @@ const VINTAGE_DECADES = [
         textColor: "#141004",
         stampColor: "#ff9933",
         evBase: 0.02,
-        optics: { ca: 0.07, barrel: 0.018, softness: 0.09, vignette: 0.20, bloom: 0.065 },
+        optics: { ca: 0.22, barrel: 0.028, softness: 0.18, vignette: 0.32, bloom: 0.26 },
         grade: {
             isBW: false, orthoBW: false,
             blackCrush: 0.015, contrast: 0.36, shoulder: 0.42,
-            saturation: 1.06, vibrance: 0.06,
+            saturation: 1.12, vibrance: 0.12,
             matrix: [1.06, -0.03, -0.03, -0.01, 1.02, -0.01, -0.04, 0.04, 1.00],
             shadowTint: [0.92, 1.01, 1.06],
             midTint: [1.03, 1.00, 0.94],
@@ -81,7 +81,7 @@ const VINTAGE_DECADES = [
             bloomThresh: 0.62, halationWarmth: 0.55,
             grain: 0.024, grainSize: 1.08
         },
-        exceptions: { leakProb: 0.12, chemProb: 0.04, agedProb: 0.09, scratchProb: 0.06 }
+        exceptions: { leakProb: 0.34, chemProb: 0.08, agedProb: 0.26, scratchProb: 0.14 }
     },
     {
         id: "1970s",
@@ -95,11 +95,11 @@ const VINTAGE_DECADES = [
         textColor: "#ffffff",
         stampColor: "#ff8c2e",
         evBase: 0.02,
-        optics: { ca: 0.09, barrel: 0.020, softness: 0.10, vignette: 0.22, bloom: 0.075 },
+        optics: { ca: 0.26, barrel: 0.032, softness: 0.24, vignette: 0.34, bloom: 0.30 },
         grade: {
             isBW: false, orthoBW: false,
             blackCrush: 0.010, contrast: 0.32, shoulder: 0.48,
-            saturation: 1.04, vibrance: 0.05,
+            saturation: 0.98, vibrance: 0.10,
             matrix: [1.07, 0.00, -0.07, 0.02, 0.99, -0.01, -0.06, 0.02, 1.04],
             shadowTint: [1.02, 0.97, 0.90],
             midTint: [1.05, 0.99, 0.89],
@@ -107,7 +107,7 @@ const VINTAGE_DECADES = [
             bloomThresh: 0.60, halationWarmth: 0.65,
             grain: 0.028, grainSize: 1.18
         },
-        exceptions: { leakProb: 0.14, chemProb: 0.05, agedProb: 0.10, scratchProb: 0.06 }
+        exceptions: { leakProb: 0.40, chemProb: 0.12, agedProb: 0.34, scratchProb: 0.16 }
     },
     {
         id: "1980s",
@@ -121,11 +121,11 @@ const VINTAGE_DECADES = [
         textColor: "#ffffff",
         stampColor: "#ff621f",
         evBase: 0.04,
-        optics: { ca: 0.10, barrel: 0.020, softness: 0.09, vignette: 0.19, bloom: 0.055 },
+        optics: { ca: 0.32, barrel: 0.038, softness: 0.24, vignette: 0.34, bloom: 0.28 },
         grade: {
             isBW: false, orthoBW: false,
             blackCrush: 0.028, contrast: 0.40, shoulder: 0.38,
-            saturation: 1.07, vibrance: 0.07,
+            saturation: 1.18, vibrance: 0.16,
             matrix: [1.06, -0.04, -0.02, -0.03, 0.98, 0.05, 0.00, 0.01, 0.99],
             shadowTint: [0.97, 0.93, 1.07],
             midTint: [1.03, 0.97, 1.01],
@@ -133,7 +133,7 @@ const VINTAGE_DECADES = [
             bloomThresh: 0.62, halationWarmth: 0.45,
             grain: 0.026, grainSize: 1.10
         },
-        exceptions: { leakProb: 0.10, chemProb: 0.02, agedProb: 0.02, scratchProb: 0.04 }
+        exceptions: { leakProb: 0.38, chemProb: 0.06, agedProb: 0.06, scratchProb: 0.08 }
     },
     {
         id: "1990s",
@@ -147,11 +147,11 @@ const VINTAGE_DECADES = [
         textColor: "#ffffff",
         stampColor: "#ff5514",
         evBase: 0.08,
-        optics: { ca: 0.13, barrel: 0.026, softness: 0.13, vignette: 0.25, bloom: 0.085 },
+        optics: { ca: 0.46, barrel: 0.055, softness: 0.38, vignette: 0.42, bloom: 0.42 },
         grade: {
             isBW: false, orthoBW: false,
             blackCrush: 0.034, contrast: 0.42, shoulder: 0.38,
-            saturation: 1.06, vibrance: 0.07,
+            saturation: 1.18, vibrance: 0.22,
             matrix: [1.09, -0.04, -0.05, -0.03, 0.99, 0.04, -0.05, 0.02, 1.03],
             shadowTint: [0.92, 0.97, 1.06],
             midTint: [1.03, 0.97, 0.98],
@@ -159,7 +159,7 @@ const VINTAGE_DECADES = [
             bloomThresh: 0.58, halationWarmth: 0.50,
             grain: 0.025, grainSize: 1.05
         },
-        exceptions: { leakProb: 0.12, chemProb: 0.0, agedProb: 0.0, scratchProb: 0.0 }
+        exceptions: { leakProb: 0.48, chemProb: 0.0, agedProb: 0.0, scratchProb: 0.0 }
     },
 
 ];
@@ -594,20 +594,29 @@ const DisposableFXEngine = (() => {
     let srcTex = null, quadPosBuf = null, quadUvBuf = null;
     let fboA = null, fboB = null, texA = null, texB = null;
     let curFboW = 0, curFboH = 0;
+
+    // Le location WebGL restano valide per tutta la vita del programma shader.
+    // Memorizzarle evita decine di interrogazioni ripetute a ogni rendering.
     const uniformLocationCaches = new WeakMap();
     const attribLocationCaches = new WeakMap();
 
-    function uniformLocation(prog, name) {
-        let cache = uniformLocationCaches.get(prog);
-        if (!cache) { cache = new Map(); uniformLocationCaches.set(prog, cache); }
-        if (!cache.has(name)) cache.set(name, gl.getUniformLocation(prog, name));
+    function uniformLocation(program, name) {
+        let cache = uniformLocationCaches.get(program);
+        if (!cache) {
+            cache = new Map();
+            uniformLocationCaches.set(program, cache);
+        }
+        if (!cache.has(name)) cache.set(name, gl.getUniformLocation(program, name));
         return cache.get(name);
     }
 
-    function attribLocation(prog, name) {
-        let cache = attribLocationCaches.get(prog);
-        if (!cache) { cache = new Map(); attribLocationCaches.set(prog, cache); }
-        if (!cache.has(name)) cache.set(name, gl.getAttribLocation(prog, name));
+    function attribLocation(program, name) {
+        let cache = attribLocationCaches.get(program);
+        if (!cache) {
+            cache = new Map();
+            attribLocationCaches.set(program, cache);
+        }
+        if (!cache.has(name)) cache.set(name, gl.getAttribLocation(program, name));
         return cache.get(name);
     }
 
@@ -773,18 +782,18 @@ const DisposableFXEngine = (() => {
             bindQuadAttribs(progBlur);
             gl.uniform1i(uniformLocation(progBlur, "u_tex"), 0);
 
-            // Un passaggio orizzontale e uno verticale sono sufficienti per una diffusione
-            // morbida in preview mobile; la seconda coppia duplicava il costo GPU.
-            const radMul = params.bloom > 0.45 ? 2.0 : 1.55;
-            gl.bindFramebuffer(gl.FRAMEBUFFER, fboB);
-            gl.bindTexture(gl.TEXTURE_2D, texA);
-            gl.uniform2f(uniformLocation(progBlur, "u_step"), radMul / fboW, 0.0);
-            gl.drawArrays(gl.TRIANGLES, 0, 6);
+            for (let pass = 0; pass < 2; pass++) {
+                const radMul = pass === 0 ? 1.35 : 2.15;
+                gl.bindFramebuffer(gl.FRAMEBUFFER, fboB);
+                gl.bindTexture(gl.TEXTURE_2D, texA);
+                gl.uniform2f(uniformLocation(progBlur, "u_step"), radMul / fboW, 0.0);
+                gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-            gl.bindFramebuffer(gl.FRAMEBUFFER, fboA);
-            gl.bindTexture(gl.TEXTURE_2D, texB);
-            gl.uniform2f(uniformLocation(progBlur, "u_step"), 0.0, radMul / fboH);
-            gl.drawArrays(gl.TRIANGLES, 0, 6);
+                gl.bindFramebuffer(gl.FRAMEBUFFER, fboA);
+                gl.bindTexture(gl.TEXTURE_2D, texB);
+                gl.uniform2f(uniformLocation(progBlur, "u_step"), 0.0, radMul / fboH);
+                gl.drawArrays(gl.TRIANGLES, 0, 6);
+            }
         } else {
             gl.bindFramebuffer(gl.FRAMEBUFFER, fboA);
             gl.viewport(0, 0, fboW, fboH);
@@ -870,7 +879,20 @@ const SEVEN_SEG_MAP = {
     "9": [1, 1, 1, 1, 0, 1, 1]
 };
 
-
+const DOT_MATRIX_5X7 = {
+    "0": [14, 17, 19, 21, 25, 17, 14],
+    "1": [4, 12, 4, 4, 4, 4, 14],
+    "2": [14, 17, 1, 6, 8, 16, 31],
+    "3": [31, 2, 4, 2, 1, 17, 14],
+    "4": [2, 6, 10, 18, 31, 2, 2],
+    "5": [31, 16, 30, 1, 1, 17, 14],
+    "6": [6, 8, 16, 30, 17, 17, 14],
+    "7": [31, 1, 2, 4, 8, 8, 8],
+    "8": [14, 17, 17, 14, 17, 17, 14],
+    "9": [14, 17, 17, 15, 1, 2, 12],
+    "'": [4, 4, 8, 0, 0, 0, 0],
+    ".": [0, 0, 0, 0, 0, 12, 12]
+};
 
 let vintageStampFontsLoaded = false;
 async function ensureVintageStampFontsLoaded() {
@@ -1042,6 +1064,73 @@ function drawCompactLcdDateStamp(ctx, canvasW, canvasH, text, glowColor = "#ff55
     renderPass("rgba(255, 224, 175, 0.90)", glowColor, Math.round(digitH * 0.12));
 }
 
+function drawDotMatrixDateStamp(ctx, canvasW, canvasH, text, glowColor = "#ff3322") {
+    if (!text) return;
+    const minSide = Math.min(canvasW, canvasH);
+    const digitH = Math.max(16, Math.round(minSide * 0.028));
+    const cell = digitH / 7;
+    const dotR = cell * 0.40;
+    const charW = cell * 5;
+    const gap = cell * 2.1;
+
+    let totalW = 0;
+    for (let i = 0; i < text.length; i++) {
+        totalW += text[i] === " " ? cell * 3.5 : (charW + (i < text.length - 1 ? gap : 0));
+    }
+
+    const padX = Math.round(canvasW * 0.044);
+    const padY = Math.round(canvasH * 0.038);
+    const startX = canvasW - padX - totalW;
+    const startY = canvasH - padY - digitH;
+
+    ctx.save();
+    ctx.shadowColor = glowColor;
+    ctx.shadowBlur = Math.round(digitH * 0.45);
+    ctx.fillStyle = glowColor;
+
+    let cx = startX;
+    for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (ch === " ") { cx += cell * 3.5; continue; }
+        const rows = DOT_MATRIX_5X7[ch];
+        if (rows) {
+            for (let r = 0; r < 7; r++) {
+                const mask = rows[r];
+                for (let c = 0; c < 5; c++) {
+                    if (mask & (1 << (4 - c))) {
+                        ctx.beginPath();
+                        ctx.arc(cx + c * cell + cell * 0.5, startY + r * cell + cell * 0.5, dotR, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+        }
+        cx += charW + gap;
+    }
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "rgba(255, 224, 188, 0.85)";
+    cx = startX;
+    for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (ch === " ") { cx += cell * 3.5; continue; }
+        const rows = DOT_MATRIX_5X7[ch];
+        if (rows) {
+            for (let r = 0; r < 7; r++) {
+                const mask = rows[r];
+                for (let c = 0; c < 5; c++) {
+                    if (mask & (1 << (4 - c))) {
+                        ctx.beginPath();
+                        ctx.arc(cx + c * cell + cell * 0.5, startY + r * cell + cell * 0.5, dotR * 0.55, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+        }
+        cx += charW + gap;
+    }
+    ctx.restore();
+}
 
 function drawSpacedTextRight(ctx, text, rightX, baseY, trackingPx) {
     const chars = Array.from(text);
@@ -1066,6 +1155,10 @@ function drawEraDateStamp(ctx, canvasW, canvasH, text, decade) {
     }
     if (style === "compact-lcd") {
         drawCompactLcdDateStamp(ctx, canvasW, canvasH, text, glowColor);
+        return;
+    }
+    if (style === "dotmatrix") {
+        drawDotMatrixDateStamp(ctx, canvasW, canvasH, text, glowColor);
         return;
     }
 
@@ -1144,7 +1237,7 @@ function drawEraDateStamp(ctx, canvasW, canvasH, text, decade) {
 const savedVintageDecadeId = localStorage.getItem("analog_photolab_vintage_decade");
 let selectedVintageDecadeId = VINTAGE_DECADES.some(d => d.id === savedVintageDecadeId) ? savedVintageDecadeId : "1990s";
 let selectedVintageExposures = 12;
-let vintageRandomEnabled = false;
+let vintageRandomEnabled = true;
 let vintageDateMode = "era";
 let vintageFlashState = "off";
 let vintageFlashChargeTimer = null;
@@ -1509,9 +1602,8 @@ function updateVintageFlashButtonUI() {
     } else if (vintageFlashState === "ready") {
         btn.classList.add("ready");
         if (facingMode === "user") lbl.textContent = "⚡ FLASH SCHERMO";
-        else if (hardwareFlashSupport.hasFlash) lbl.textContent = "⚡ FLASH PRONTO";
         else if (hardwareFlashSupport.hasTorch) lbl.textContent = "⚡ LED PRONTO";
-        else lbl.textContent = "⚡ NON DISPONIBILE";
+        else lbl.textContent = "⚡ FLASH PRONTO";
     } else {
         lbl.textContent = "⚡ CARICA FLASH";
     }
@@ -1679,7 +1771,7 @@ function enterVintageCameraMode() {
     startVintageCameraStream();
 }
 
-function enqueueVintageLatentFrame(sourceCanvas, usedFlash = false, hardwareFlashFired = false) {
+function enqueueVintageLatentFrame(sourceCanvas, flashFired = false, hardwareFlashFired = false, flashRequested = flashFired, flashMode = "off") {
     if (!currentVintageRoll || getEffectiveVintageCount() >= currentVintageRoll.capacity) {
         sourceCanvas.width = 0; sourceCanvas.height = 0;
         return Promise.resolve();
@@ -1696,7 +1788,7 @@ function enqueueVintageLatentFrame(sourceCanvas, usedFlash = false, hardwareFlas
 
     vintagePendingCount++;
     setVintageWheelArmedState(false);
-    if (usedFlash && vintageFlashState === "ready") {
+    if (flashFired && vintageFlashState === "ready") {
         vintageFlashState = "charging";
         updateVintageFlashButtonUI();
         clearTimeout(vintageFlashChargeTimer);
@@ -1718,9 +1810,10 @@ function enqueueVintageLatentFrame(sourceCanvas, usedFlash = false, hardwareFlas
             rollRef.frames.push({
                 number: rollRef.frames.length + 1,
                 decadeId,
-                flash: !!hardwareFlashFired,
-                flashRequested: !!usedFlash,
-                hardwareFlashFired,
+                flash: !!flashFired,
+                flashRequested: !!flashRequested,
+                hardwareFlashFired: !!hardwareFlashFired,
+                flashMode: flashMode || "off",
                 randomAtShot,
                 nearFocusSoftness: nearFocusAtShot,
                 shotSeed,
@@ -1826,7 +1919,7 @@ async function renderVintageShotWithEdit(srcImg, frame, maxDimOverride = null) {
     const decade = getActiveVintageDecade(edit.decadeId || frame.decadeId);
     const g = decade.grade;
     const rot = edit.rotation || 0;
-    // L'illuminazione reale è già registrata nel frame: non aggiungere flash sintetico in sviluppo.
+    // La luce effettivamente raccolta è già nel frame: niente flash sintetico in sviluppo.
     const flashBoost = 0.0;
     const flashFalloff = 0.0;
 
@@ -2592,7 +2685,7 @@ function initVintageEventListeners() {
         const curtain = document.getElementById("vintageCurtain");
 
         try {
-            const { canvas: capCanvas, hardwareFlashFired } = await captureFrameWithSyncedFlash(video, targetRatio, {
+            const { canvas: capCanvas, hardwareFlashFired, flashFired, flashRequested, flashMode } = await captureFrameWithSyncedFlash(video, targetRatio, {
                 useFlash,
                 maxLongSide: 2400,
                 curtainEl: curtain,
@@ -2603,7 +2696,7 @@ function initVintageEventListeners() {
             if (!capCanvas) return;
             setVintageWheelArmedState(false);
             await vWaitPaint();
-            enqueueVintageLatentFrame(capCanvas, useFlash, hardwareFlashFired);
+            enqueueVintageLatentFrame(capCanvas, flashFired, hardwareFlashFired, flashRequested, flashMode);
         } finally {
             vintageCapturing = false;
         }
@@ -2618,7 +2711,7 @@ function initVintageEventListeners() {
         e.target.value = "";
         if (!files.length) return;
 
-        const useFlash = vintageFlashState === "ready";
+        const useFlash = false; // Un file già scattato non può ricevere il flash della fotocamera.
         for (const file of files) {
             if (getEffectiveVintageCount() >= currentVintageRoll.capacity) {
                 alert(`Rullino Usa & Getta pieno (${currentVintageRoll.capacity} pose)! Premi Sviluppa.`);
@@ -2630,7 +2723,7 @@ function initVintageEventListeners() {
             c.height = img.naturalHeight || img.height;
             c.getContext("2d").drawImage(img, 0, 0);
             playShutterSound(1 / 125, useFlash);
-            await enqueueVintageLatentFrame(c, useFlash, false);
+            await enqueueVintageLatentFrame(c, false, false, false, "file");
         }
     });
 

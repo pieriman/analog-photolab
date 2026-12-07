@@ -21,6 +21,7 @@ body {
   background-color: var(--bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
   display: flex;
@@ -105,6 +106,7 @@ input[type="file"] {
 .view {
   display: none;
   flex-direction: column;
+  height: 100vh;
   height: 100dvh;
   width: 100%;
   overflow: hidden;
@@ -5556,6 +5558,81 @@ textarea#jsonArea {
   color: #ff5514;
 }
 
+/* --- Y2K (2000s): Argento Metallizzato & Blu Ghiaccio Traslucido --- */
+#view-vintage-camera[data-era="y2k"] {
+  color: #0d1b2a;
+}
+
+#view-vintage-camera[data-era="y2k"] .vintage-top-bar,
+#view-vintage-camera[data-era="y2k"] .vintage-deck {
+  background: linear-gradient(180deg, #e3ebf3 0%, #c9d7e6 100%);
+  color: #0d1b2a;
+  border-color: #3ea3d8;
+}
+
+#view-vintage-camera[data-era="y2k"] .disp-round-ctrl,
+#view-vintage-camera[data-era="y2k"] .disp-action-pill {
+  background-color: #ffffff;
+  color: #0d1b2a;
+  border: 1px solid #b5c7d9;
+}
+
+#view-vintage-camera[data-era="y2k"] .vintage-chip,
+#view-vintage-camera[data-era="y2k"] .disp-flash-charge-btn,
+#view-vintage-camera[data-era="y2k"] .vintage-era-btn {
+  background-color: #ffffff;
+  color: #1f3347;
+  border-color: #b5c7d9;
+}
+
+#view-vintage-camera[data-era="y2k"] .vintage-chip.active,
+#view-vintage-camera[data-era="y2k"] .vintage-era-btn.active {
+  background-color: #3ea3d8;
+  color: #ffffff;
+  border-color: #3ea3d8;
+}
+
+#view-vintage-camera[data-era="y2k"] .mech-label {
+  color: #2b4259;
+}
+
+#view-vintage-camera[data-era="y2k"] .disp-era-stage {
+  background: #cddae6;
+}
+
+#view-vintage-camera[data-era="y2k"] .vintage-vf-frame {
+  border-color: #ffffff;
+}
+
+#view-vintage-camera[data-era="y2k"] .vintage-shutter-btn {
+  width: 68px;
+  height: 48px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #5cc0f2 0%, #2488c2 100%);
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 14px rgba(62, 163, 216, 0.45);
+}
+
+#view-vintage-camera[data-era="y2k"] .disp-wheel-housing {
+  background-color: #b7cde0;
+  border-color: #ffffff;
+  border-radius: 14px;
+}
+
+#view-vintage-camera[data-era="y2k"] .disp-wheel-disc {
+  background: repeating-linear-gradient(90deg, #4b94c4 0 4px, #d6ebf7 4 7px);
+}
+
+#view-vintage-camera[data-era="y2k"] .disp-wheel-marker {
+  background-color: #ffffff;
+}
+
+#view-vintage-camera[data-era="y2k"] .vintage-date-preview {
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #ff3322;
+}
 
 /* Stato locked comune tasto scatto */
 #view-vintage-camera .vintage-shutter-btn.locked {
@@ -5577,6 +5654,11 @@ textarea#jsonArea {
 #view-vintage-camera[data-era="1960s"] .mech-label {
   color: #5c4b37;
 }
+
+#view-vintage-camera[data-era="y2k"] .mech-label {
+  color: #2b4259;
+}
+
 
 /* =========================================================
    AGGIORNAMENTO v3.4 — MULTI-SELEZIONE, SCORRIMENTO FULLSCREEN,
@@ -5794,33 +5876,10 @@ textarea#jsonArea {
   text-shadow: 0 0 7px rgba(255, 85, 20, 0.95), 0 0 2px #000;
 }
 
-/* Superficie carta in anteprima: riflesso orientativo non incorporato nel file esportato. */
-#printWrapper { position: relative; isolation: isolate; }
-.paper-surface-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  opacity: 0;
-  mix-blend-mode: soft-light;
-  background-size: 100% 100%;
-}
-#printWrapper[data-paper-surface="glossy"] .paper-surface-overlay,
-#printWrapper[data-paper-surface="fiber-gloss"] .paper-surface-overlay {
-  opacity: var(--paper-sheen, .16);
-  background: linear-gradient(132deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.05) 18%, transparent 42%, rgba(0,0,0,.035) 100%);
-}
-#printWrapper[data-paper-surface="pearl"] .paper-surface-overlay,
-#printWrapper[data-paper-surface="lustre"] .paper-surface-overlay {
-  opacity: var(--paper-sheen, .10);
-  background: repeating-linear-gradient(135deg, rgba(255,255,255,.11) 0 1px, rgba(0,0,0,.025) 1px 3px), linear-gradient(125deg, rgba(255,255,255,.20), transparent 50%);
-}
-#printWrapper[data-paper-surface="matte"] .paper-surface-overlay {
-  opacity: var(--paper-matte-opacity, .08);
-  background: repeating-linear-gradient(0deg, rgba(80,70,50,.025) 0 1px, transparent 1px 3px);
-  mix-blend-mode: multiply;
-}
-#printWrapper[data-paper-surface="metallic"] .paper-surface-overlay {
-  opacity: var(--paper-sheen, .28);
-  background: linear-gradient(118deg, transparent 5%, rgba(255,255,255,.34) 22%, rgba(175,190,205,.10) 38%, transparent 56%, rgba(255,255,255,.24) 77%, transparent 90%);
+#view-vintage-camera[data-era="y2k"] .vintage-date-preview {
+  font-family: "Courier New", monospace;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 2.4px;
+  text-shadow: 0 0 8px rgba(255, 51, 34, 0.95);
 }

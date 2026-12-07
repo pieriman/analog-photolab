@@ -1,5 +1,5 @@
 /* =========================================================
-   FILM35MM.JS v3.5.0 — SIMULAZIONE PELLICOLE 35MM
+   FILM35MM.JS v4.0.0-phase6 — MODULO SIMULAZIONE PELLICOLE 35MM
    Fotocamera M/Av/Tv/Auto con selezione lente ottimale,
    Camera Oscura, Tavolo Luminoso, Ingranditore & Lab Emulsioni
    ========================================================= */
@@ -189,9 +189,8 @@ function recalculateExposureTriangle() {
 
     if (flashActive) {
         if (facingMode === "user") hudSt.textContent = "FLASH SCHERMO ⚡";
-        else if (hardwareFlashSupport.hasFlash) hudSt.textContent = "FLASH NATIVO PRONTO ⚡";
-        else if (hardwareFlashSupport.hasTorch) hudSt.textContent = "LUCE LED PRONTA ⚡";
-        else hudSt.textContent = "FLASH NON DISPONIBILE";
+        else if (hardwareFlashSupport.hasTorch) hudSt.textContent = "FLASH LED PRONTO ⚡";
+        else hudSt.textContent = "FLASH SIMULATO ⚡";
         hudSt.className = "meter-status meter-warn";
     } else if (exposureErrorEV < -0.7) {
         hudSt.textContent = `SOTTO ${exposureErrorEV.toFixed(1)} EV`;
@@ -415,7 +414,7 @@ function enterCameraMode() {
     meterInterval = setInterval(sampleLiveSceneEV, 400);
 }
 
-function enqueueLatentFrame(sourceCanvas, expInfo, usedFlash = false, hardwareFlashFired = false) {
+function enqueueLatentFrame(sourceCanvas, expInfo, flashFired = false, hardwareFlashFired = false, flashRequested = flashFired, flashMode = "off") {
     if (!currentRoll || getEffectiveRollCount() >= currentRoll.capacity) {
         sourceCanvas.width = 0; sourceCanvas.height = 0;
         return Promise.resolve();
@@ -434,7 +433,7 @@ function enqueueLatentFrame(sourceCanvas, expInfo, usedFlash = false, hardwareFl
         try {
             let encodeCanvas = sourceCanvas;
 
-            if (!usedFlash && expInfo.shutter.sec >= 1 / 15) {
+            if (!flashFired && expInfo.shutter.sec >= 1 / 15) {
                 const ctx = encodeCanvas.getContext("2d");
                 const snapCanvas = document.createElement("canvas");
                 snapCanvas.width = encodeCanvas.width;
@@ -450,9 +449,9 @@ function enqueueLatentFrame(sourceCanvas, expInfo, usedFlash = false, hardwareFl
             }
 
             const clampedErrEV = Math.max(-2.5, Math.min(2.5, expInfo.exposureErrorEV));
-            // La luce del flash/torcia è già contenuta nel frame catturato: non aggiungere EV fittizi.
-            const flashFillBoost = 0.0;
-            const effectiveFrameEV = Math.max(-2.5, Math.min(2.5, (modeSnap === "M" ? 0 : compSnap) + clampedErrEV + flashFillBoost));
+            // Il frame contiene già la luce raccolta dal sensore: lo sviluppo non deve
+            // aggiungere un secondo flash digitale quando il LED non è disponibile.
+            const effectiveFrameEV = Math.max(-2.5, Math.min(2.5, (modeSnap === "M" ? 0 : compSnap) + clampedErrEV));
             const seed = Math.random();
 
             const rawBlob = await canvasToBlob(encodeCanvas, "image/jpeg", 0.90);
@@ -464,8 +463,10 @@ function enqueueLatentFrame(sourceCanvas, expInfo, usedFlash = false, hardwareFl
                 aperture: expInfo.aperture,
                 shutterLabel: expInfo.shutter.label,
                 mode: modeSnap,
-                flash: !!hardwareFlashFired,
-                flashRequested: !!usedFlash,
+                flash: !!flashFired,
+                flashRequested: !!flashRequested,
+                hardwareFlashFired: !!hardwareFlashFired,
+                flashMode: flashMode || "off",
                 optics: { flashFalloff: 0.0 },
                 starred: false,
                 savedLocally: false,
@@ -533,7 +534,7 @@ let devAgedPaper = false;
 
 function getRollNegativeMode(roll) {
     if (!roll || !roll.film) return 1;
-    if (roll.film.mode === "slide") return 0;
+    if (roll.film.mode === "slide") return 3;
     if (roll.film.mode === "bw") return 2;
     return 1;
 }
@@ -585,7 +586,7 @@ function updateContactSelectionUI() {
 async function openContactSheet() {
     const negMode = getRollNegativeMode(currentRoll);
     document.getElementById("csTitle").textContent = currentRoll.film.name;
-    document.getElementById("csSubtitle").textContent = negMode === 0
+    document.getElementById("csSubtitle").textContent = negMode === 3
         ? "Diapositive positive su tavolo luminoso • Tocca per ispezionare"
         : "Negativi sviluppati • Tocca per carosello zoom e stampa";
     document.getElementById("csFilmEdge").textContent = `${currentRoll.film.name.toUpperCase()} • ISO ${currentRoll.film.iso}`;
@@ -594,7 +595,7 @@ async function openContactSheet() {
 
     const hintEl = document.getElementById("csLightTableHint");
     if (hintEl) {
-        if (negMode === 0) {
+        if (negMode === 3) {
             hintEl.innerHTML = `<b>Tavolo Luminoso (Diapositiva E-6):</b> questa pellicola è invertita e mostra subito immagini positive trasparenti. Tocca una diapositiva per ispezionarla o passare all'Ingranditore; i tasti <b>Stampa</b> in alto esportano direttamente i file in positivo.`;
         } else if (negMode === 2) {
             hintEl.innerHTML = `<b>Tavolo Luminoso (Negativo B&amp;N):</b> le zone scure del negativo rappresentano le luci brillanti della scena, quelle chiare le ombre. Tocca un negativo per zoomare/scorrere o passare all'Ingranditore; <b>Stampa</b> esporta già in positivo.`;
@@ -689,7 +690,7 @@ async function renderNegativeSlideAtIdx(idx) {
     const negMode = getRollNegativeMode(currentRoll);
     const total = currentRoll.frames.length;
 
-    document.getElementById("negModalTitle").textContent = negMode === 0
+    document.getElementById("negModalTitle").textContent = negMode === 3
         ? `Diapositiva #${String(frame.number).padStart(2, "0")} (${idx + 1}/${total})`
         : `Negativo #${String(frame.number).padStart(2, "0")} (${idx + 1}/${total})`;
 
@@ -705,8 +706,8 @@ async function renderNegativeSlideAtIdx(idx) {
     document.getElementById("negNextBtn").disabled = idx >= total - 1;
 
     const noteEl = document.getElementById("negDidacticNote");
-    if (negMode === 0) {
-        noteEl.textContent = "Diapositiva E-6: colori e densità sono già positivi e pronti da osservare sul tavolo luminoso o da stampare su Ilfochrome.";
+    if (negMode === 3) {
+        noteEl.textContent = "Diapositiva E-6: positivo diretto dell'emulsione, senza simulazione della carta. Per la stampa scegli Ilfochrome nel laboratorio.";
     } else if (negMode === 2) {
         noteEl.textContent = "Negativo Bianco & Nero: più argento metallico scuro vedi, più luminosa sarà quell'area nella stampa finale positiva.";
     } else {
@@ -775,7 +776,7 @@ let activeFrameDirty = false;
 
 let activePrintPresetDefaults = {
     time: 12.0, grade: 2.5, cyan: 0, mag: 0, yel: 0, burn: 0.10,
-    enlargerApIdx: 3, tonerType: 0, tonerAmount: 0.6,
+    enlargerApIdx: 3, tonerType: 0, tonerAmount: 0,
     zoom: 1.0, rotation: 0, borderThickness: 0.06, grainScale: 1.0, paperTexScale: 1.0
 };
 
@@ -789,7 +790,7 @@ let printState = {
     mag: 0,
     yel: 0,
     tonerType: 0,
-    tonerAmount: 0.6,
+    tonerAmount: 0,
     testStrip: false,
     burn: 0.10,
     border: "none",
@@ -890,7 +891,7 @@ function renderPrintPresetsAndPapers() {
       <div class="paper-swatch" style="background:${pk.swatch};"></div>
       <div>
         <strong>${pk.name}</strong>
-        <small>${pk.desc}</small>
+        <small>${pk.surfaceLabel ? pk.surfaceLabel + " • " : ""}${pk.desc}</small>
       </div>
     `;
         card.addEventListener("click", () => {
@@ -1005,9 +1006,6 @@ function syncPrintControlsUI() {
     const wrap = document.getElementById("printWrapper");
     const effectiveSwatch = (d.agedPaper.active && d.agedPaper.intensity > 0) ? "#e8d6b3" : paper.swatch;
     wrap.style.setProperty("--paper-bg", effectiveSwatch);
-    wrap.style.setProperty("--paper-sheen", String(Math.max(0, Math.min(0.4, Number(paper.sheen) || 0))));
-    wrap.style.setProperty("--paper-matte-opacity", String(Math.max(0.02, Math.min(0.12, (Number(paper.roughness) || 0.2) * 0.12))));
-    wrap.dataset.paperSurface = paper.finish || "lustre";
     wrap.className = "print-frame-wrapper";
     if (printState.border === "white") wrap.classList.add("border-white");
 
@@ -1239,10 +1237,11 @@ function renderLabPreview() {
 }
 
 function applyIsoPhysics(film, newIso) {
-    // EI/ISO cambia la misurazione e l'esposizione, non la formulazione dell'emulsione.
-    // La grana e la curva si affinano separatamente nei controlli di post-produzione.
+    // ISO/EI è la sensibilità nominale usata dall'esposimetro: non riscrive la chimica
+    // dell'emulsione. Gli effetti di sviluppo push/pull sono gestiti separatamente.
     film.iso = Math.max(12, Math.min(12800, Math.round(newIso)));
 }
+
 function openLabModal() {
     labSnapshotFilms = JSON.parse(JSON.stringify(films));
     labSnapshotSelectedId = selectedLoadFilmId;
@@ -1373,10 +1372,7 @@ function initFilm35mmEventListeners() {
         const btn = document.getElementById("flashToggleBtn");
         if (btn) btn.classList.toggle("active", flashActive);
         const lbl = document.getElementById("flashBtnLabel");
-        if (lbl) {
-            const available = hardwareFlashSupport.hasFlash || hardwareFlashSupport.hasTorch || facingMode === "user";
-            lbl.textContent = !flashActive ? "FLASH: OFF" : (available ? "FLASH: ON" : "FLASH: NON DISP.");
-        }
+        if (lbl) lbl.textContent = flashActive ? "FLASH: ON" : "FLASH: OFF";
         playLockedShutterTick();
         recalculateExposureTriangle();
     });
@@ -1514,7 +1510,7 @@ function initFilm35mmEventListeners() {
 
         isCapturing = true;
         try {
-            const { canvas: capCanvas, hardwareFlashFired } = await captureFrameWithSyncedFlash(video, targetRatio, {
+            const { canvas: capCanvas, hardwareFlashFired, flashFired, flashRequested, flashMode } = await captureFrameWithSyncedFlash(video, targetRatio, {
                 useFlash,
                 maxLongSide: 2400,
                 curtainEl: curtain,
@@ -1525,7 +1521,7 @@ function initFilm35mmEventListeners() {
             if (!capCanvas) return;
             setShutterArmedState(false);
             await appWaitPaint();
-            enqueueLatentFrame(capCanvas, expInfo, useFlash, hardwareFlashFired);
+            enqueueLatentFrame(capCanvas, expInfo, flashFired, hardwareFlashFired, flashRequested, flashMode);
         } finally {
             isCapturing = false;
         }
@@ -1542,12 +1538,12 @@ function initFilm35mmEventListeners() {
         try {
             const img = await loadImageFromSource(file);
             const expInfo = recalculateExposureTriangle();
-            playShutterSound(expInfo.shutter.sec, flashActive);
+            playShutterSound(expInfo.shutter.sec, false);
             const c = document.createElement("canvas");
             c.width = img.naturalWidth || img.width;
             c.height = img.naturalHeight || img.height;
             c.getContext("2d").drawImage(img, 0, 0);
-            await enqueueLatentFrame(c, expInfo, flashActive, false);
+            await enqueueLatentFrame(c, expInfo, false, false, false, "file");
         } catch (err) {
             alert("Impossibile caricare l'immagine selezionata.");
         }
