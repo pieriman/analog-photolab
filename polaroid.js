@@ -1,7 +1,7 @@
 /* =========================================================
-   POLAROID.JS — v3.4 (SVILUPPO CROSS-BROWSER iOS/ANDROID,
-   MULTI-SELEZIONE CON PRESSIONE PROLUNGATA, CESTINO GALLERY,
-   SCORRIMENTO FULLSCREEN, 10 FONT, STICKER & WHATSAPP)
+   POLAROID.JS — v3.5 (SVILUPPO CROSS-BROWSER iOS/ANDROID,
+   FIX COMPLETA ORA & TORNA INDIETRO ISTANTANEO, ZERO LAG,
+   MULTI-SELEZIONE LONG-PRESS, CESTINO GALLERY, SCORRIMENTO FULLSCREEN)
    ========================================================= */
 
 const POLAROID_STOCKS = [
@@ -303,6 +303,8 @@ let polaroidSelectedIds = new Set();
 
 let activePolaroidShot = null;
 let activeDetailInnerImg = null;
+let activeDetailPreviewImg = null;
+let polDetailDirty = false;
 let activeStickerCatId = "analog";
 let defaultStickerWhiteBorder = true;
 let selectedStickerId = null;
@@ -311,9 +313,10 @@ let stickerSpriteCache = new Map();
 let twemojiImgCache = new Map();
 let analogSvgImgCache = new Map();
 let loadedFontsCache = new Set();
+let paperGrainTileCache = new Map();
 
 let polEditSaveTimer = null;
-let isRenderingDetailPreview = false;
+let detailRenderPromise = null;
 let queuedDetailPreview = false;
 let detailPreviewRafPending = false;
 let detailDevTicker = null;
@@ -385,6 +388,35 @@ function applyWaveBoostToShot(shot, deltaX) {
     return true;
 }
 
+function buildFastPreviewSource(imgOrCanvas, maxDim = 880) {
+    const w = imgOrCanvas.naturalWidth || imgOrCanvas.width;
+    const h = imgOrCanvas.naturalHeight || imgOrCanvas.height;
+    if (!w || !h) return imgOrCanvas;
+    if (w <= maxDim && h <= maxDim) return imgOrCanvas;
+    const sc = Math.min(maxDim / w, maxDim / h);
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * sc));
+    c.height = Math.max(1, Math.round(h * sc));
+    c.getContext("2d").drawImage(imgOrCanvas, 0, 0, c.width, c.height);
+    return c;
+}
+
+function getPaperGrainTile(frameId) {
+    if (paperGrainTileCache.has(frameId)) return paperGrainTileCache.get(frameId);
+    const c = document.createElement("canvas");
+    c.width = 128;
+    c.height = 128;
+    const gctx = c.getContext("2d");
+    gctx.fillStyle = frameId === "matte-ivory" ? "rgba(120, 95, 50, 0.028)" : "rgba(0,0,0,0.014)";
+    for (let i = 0; i < 120; i++) {
+        const rx = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1;
+        const ry = ((Math.sin(i * 78.233) * 43758.5453) % 1 + 1) % 1;
+        gctx.fillRect(Math.floor(rx * 128), Math.floor(ry * 128), 2, 2);
+    }
+    paperGrainTileCache.set(frameId, c);
+    return c;
+}
+
 /* Sviluppo progressivo cross-browser (funziona anche su Safari iOS senza ctx.filter) */
 function drawDevelopingPhotoRegion(ctx, imgSource, x, y, w, h, progress, isBW = false, srcDrawParams = null) {
     const p = Math.max(0, Math.min(1, progress));
@@ -413,7 +445,6 @@ function drawDevelopingPhotoRegion(ctx, imgSource, x, y, w, h, progress, isBW = 
             ctx.drawImage(imgSource, x, y, w, h);
         }
 
-        // Desaturazione compatibile Safari per pellicole B&N
         if (isBW) {
             ctx.globalCompositeOperation = "saturation";
             ctx.globalAlpha = 1.0;
@@ -423,7 +454,6 @@ function drawDevelopingPhotoRegion(ctx, imgSource, x, y, w, h, progress, isBW = 
         ctx.restore();
     }
 
-    // Sfumatura iniziale verde-ciano da reazione chimica che si dissolve
     const chemTintA = Math.max(0, 0.36 * (1 - p));
     if (chemTintA > 0.01) {
         ctx.fillStyle = `rgba(38, 86, 80, ${chemTintA.toFixed(3)})`;
@@ -606,7 +636,7 @@ async function ensureFontLoadedForCanvas(fontObj) {
     try {
         await Promise.race([
             document.fonts.load(`${fontObj.weight} 48px "${fontObj.family}"`),
-            new Promise(r => setTimeout(r, 1200))
+            new Promise(r => setTimeout(r, 900))
         ]);
         loadedFontsCache.add(fontObj.id);
     } catch (e) { }
@@ -636,11 +666,10 @@ async function renderPolaroidSheetCanvas(innerImgOrCanvas, stock, frameStyle, op
     ctx.fillRect(0, 0, geo.totalW, geo.totalH);
 
     if (frameStyle.id === "matte-ivory" || frameStyle.id === "classic-white") {
-        ctx.fillStyle = frameStyle.id === "matte-ivory" ? "rgba(120, 95, 50, 0.025)" : "rgba(0,0,0,0.012)";
-        for (let i = 0; i < 650; i++) {
-            const rx = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1;
-            const ry = ((Math.sin(i * 78.233) * 43758.5453) % 1 + 1) % 1;
-            ctx.fillRect(rx * geo.totalW, ry * geo.totalH, 2, 2);
+        const pat = ctx.createPattern(getPaperGrainTile(frameStyle.id), "repeat");
+        if (pat) {
+            ctx.fillStyle = pat;
+            ctx.fillRect(0, 0, geo.totalW, geo.totalH);
         }
     } else if (frameStyle.id === "gold-frame") {
         const gGrad = ctx.createLinearGradient(0, 0, geo.totalW, geo.totalH);
@@ -1209,6 +1238,7 @@ function startLivePolaroidDevelopment(previewImgOrCanvas, stock, frameStyle, pen
     const ctx = canvas.getContext("2d");
     let lastWaveX = null;
     let lastVibrateAt = 0;
+    let lastDrawAt = 0;
 
     function onWavePointerMove(e) {
         if (devFinished) return;
@@ -1260,7 +1290,7 @@ function startLivePolaroidDevelopment(previewImgOrCanvas, stock, frameStyle, pen
 
     livePolForceFinish = finishNow;
 
-    function tick() {
+    function tick(now) {
         if (!tray.classList.contains("open")) {
             if (livePolActiveShot) {
                 livePolActiveShot.devBoostMs = Math.max(livePolActiveShot.devBoostMs || 0, localBoostMs);
@@ -1269,6 +1299,12 @@ function startLivePolaroidDevelopment(previewImgOrCanvas, stock, frameStyle, pen
             livePolAnimId = null;
             return;
         }
+
+        if (now - lastDrawAt < 90) {
+            livePolAnimId = requestAnimationFrame(tick);
+            return;
+        }
+        lastDrawAt = now;
 
         const elapsed = Math.max(0, Date.now() - devStartedAtMs);
         const effBoost = Math.min(devDurationMs * 0.52, localBoostMs);
@@ -1392,8 +1428,9 @@ function captureAndDevelopPolaroidInstant(croppedCanvas, usedFlash = false, hard
 
     const previewCanvas = buildPolaroidFastPreview(croppedCanvas, stock);
 
+    // Lascia scorrere via fluida l'animazione della cartolina (450ms) prima dell'encoding HD
     const bgJob = polSaveQueue.then(async () => {
-        await new Promise(r => setTimeout(r, 80));
+        await new Promise(r => setTimeout(r, 450));
         return processPolaroidInQueue(croppedCanvas, stock, frameStyle, ldSnapshot, usedFlash, hardwareFlashFired, devStartedAtMs);
     });
     polSaveQueue = bgJob.catch(() => null);
@@ -1488,7 +1525,6 @@ async function openPolaroidGallery(origin = null) {
     const shots = (await getAllPolaroidShotsFromDB()).sort((a, b) => b.createdAt - a.createdAt);
     polaroidGalleryShotIds = shots.map(s => s.id);
 
-    // Ripulisci eventuali ID selezionati non più esistenti
     const existingSet = new Set(polaroidGalleryShotIds);
     Array.from(polaroidSelectedIds).forEach(id => {
         if (!existingSet.has(id)) polaroidSelectedIds.delete(id);
@@ -1574,7 +1610,6 @@ async function openPolaroidGallery(origin = null) {
             numSpan.textContent = `${stock.tag}${shot.flash ? " ⚡" : ""}`;
             cell.appendChild(numSpan);
 
-            // Gestione Long-Press per selezione multipla vs Tap per aprire a tutto schermo
             let lpTimer = null;
             let lpTriggered = false;
             let startX = 0, startY = 0;
@@ -1624,46 +1659,53 @@ async function openPolaroidGallery(origin = null) {
     syncPolaroidMultiCellsInPlace();
 
     if (developingCells.length > 0) {
+        let isGalTicking = false;
         const renderDevelopingCells = async () => {
+            if (isGalTicking) return;
             const galView = document.getElementById("view-polaroid-gallery");
             if (!galView || !galView.classList.contains("active")) {
                 stopGalleryDevTicker();
                 return;
             }
-            let anyStillDeveloping = false;
-            for (const item of developingCells) {
-                const prog = getShotDevProgress(item.shot);
-                const img = await item.innerImgPromise;
-                if (!img) continue;
-                const sheetRes = await renderPolaroidSheetCanvas(img, item.stock, item.frameStyle, {
-                    caption: item.shot.caption || "",
-                    fontId: item.shot.fontId,
-                    inkColor: item.shot.inkColor,
-                    stickers: item.shot.stickers,
-                    maxSideOverride: 280,
-                    devProgress: prog
-                });
-                item.miniCanvas.width = sheetRes.canvas.width;
-                item.miniCanvas.height = sheetRes.canvas.height;
-                item.miniCanvas.getContext("2d").drawImage(sheetRes.canvas, 0, 0);
-                sheetRes.canvas.width = 0; sheetRes.canvas.height = 0;
+            isGalTicking = true;
+            try {
+                let anyStillDeveloping = false;
+                for (const item of developingCells) {
+                    const prog = getShotDevProgress(item.shot);
+                    const img = await item.innerImgPromise;
+                    if (!img) continue;
+                    const sheetRes = await renderPolaroidSheetCanvas(img, item.stock, item.frameStyle, {
+                        caption: item.shot.caption || "",
+                        fontId: item.shot.fontId,
+                        inkColor: item.shot.inkColor,
+                        stickers: item.shot.stickers,
+                        maxSideOverride: 280,
+                        devProgress: prog
+                    });
+                    item.miniCanvas.width = sheetRes.canvas.width;
+                    item.miniCanvas.height = sheetRes.canvas.height;
+                    item.miniCanvas.getContext("2d").drawImage(sheetRes.canvas, 0, 0);
+                    sheetRes.canvas.width = 0; sheetRes.canvas.height = 0;
 
-                if (prog >= 1.0) {
-                    item.devBadge.style.display = "none";
-                    if (!item.shot.devCompleted) {
-                        item.shot.devCompleted = true;
-                        await savePolaroidShotToDB(item.shot);
-                        refreshPolaroidGalleryBadge().catch(() => { });
+                    if (prog >= 1.0) {
+                        item.devBadge.style.display = "none";
+                        if (!item.shot.devCompleted) {
+                            item.shot.devCompleted = true;
+                            await savePolaroidShotToDB(item.shot);
+                            refreshPolaroidGalleryBadge().catch(() => { });
+                        }
+                    } else {
+                        anyStillDeveloping = true;
+                        item.devBadge.textContent = `⏳ ${Math.round(prog * 100)}%`;
                     }
-                } else {
-                    anyStillDeveloping = true;
-                    item.devBadge.textContent = `⏳ ${Math.round(prog * 100)}%`;
                 }
+                if (!anyStillDeveloping) stopGalleryDevTicker();
+            } finally {
+                isGalTicking = false;
             }
-            if (!anyStillDeveloping) stopGalleryDevTicker();
         };
         await renderDevelopingCells();
-        galleryDevTicker = setInterval(renderDevelopingCells, 900);
+        galleryDevTicker = setInterval(renderDevelopingCells, 1200);
     }
 
     await updatePolaroidSelectionUI();
@@ -1704,45 +1746,55 @@ function updateDetailDevBannerUI(shot) {
 }
 
 async function runCoalescedDetailPreviewRender() {
-    if (!activeDetailInnerImg || !activePolaroidShot) return;
-    if (isRenderingDetailPreview) {
+    if ((!activeDetailPreviewImg && !activeDetailInnerImg) || !activePolaroidShot) return;
+    if (detailRenderPromise) {
         queuedDetailPreview = true;
-        return;
+        return detailRenderPromise;
     }
-    isRenderingDetailPreview = true;
-    try {
-        do {
-            queuedDetailPreview = false;
-            const shot = activePolaroidShot;
-            if (!shot) break;
-            ensureShotDefaults(shot);
-            const stock = getPolaroidStock(shot.stockId);
-            const frameStyle = getPolaroidFrameStyle(shot.frameId);
-            const devP = getShotDevProgress(shot);
-            updateDetailDevBannerUI(shot);
 
-            const res = await renderPolaroidSheetCanvas(activeDetailInnerImg, stock, frameStyle, {
-                caption: shot.caption || "",
-                fontId: shot.fontId,
-                inkColor: shot.inkColor,
-                stickers: shot.stickers,
-                maxSideOverride: 950,
-                selectedStickerIdForUi: selectedStickerId,
-                devProgress: devP
-            });
+    detailRenderPromise = (async () => {
+        try {
+            do {
+                queuedDetailPreview = false;
+                const shot = activePolaroidShot;
+                const srcImg = activeDetailPreviewImg || activeDetailInnerImg;
+                if (!shot || !srcImg) break;
+                ensureShotDefaults(shot);
+                const stock = getPolaroidStock(shot.stockId);
+                const frameStyle = getPolaroidFrameStyle(shot.frameId);
+                const devP = getShotDevProgress(shot);
+                updateDetailDevBannerUI(shot);
 
-            const detailCanvas = document.getElementById("polaroidDetailCanvas");
-            if (detailCanvas && res.canvas.width > 0) {
-                detailCanvas.width = res.canvas.width;
-                detailCanvas.height = res.canvas.height;
-                detailCanvas.getContext("2d").drawImage(res.canvas, 0, 0);
-                layoutPolaroidDetailCanvas(detailCanvas);
-            }
-            res.canvas.width = 0; res.canvas.height = 0;
-        } while (queuedDetailPreview);
-    } finally {
-        isRenderingDetailPreview = false;
-    }
+                const res = await renderPolaroidSheetCanvas(srcImg, stock, frameStyle, {
+                    caption: shot.caption || "",
+                    fontId: shot.fontId,
+                    inkColor: shot.inkColor,
+                    stickers: shot.stickers,
+                    maxSideOverride: 880,
+                    selectedStickerIdForUi: selectedStickerId,
+                    devProgress: devP
+                });
+
+                if (!activePolaroidShot || activePolaroidShot.id !== shot.id) {
+                    res.canvas.width = 0; res.canvas.height = 0;
+                    break;
+                }
+
+                const detailCanvas = document.getElementById("polaroidDetailCanvas");
+                if (detailCanvas && res.canvas.width > 0) {
+                    detailCanvas.width = res.canvas.width;
+                    detailCanvas.height = res.canvas.height;
+                    detailCanvas.getContext("2d").drawImage(res.canvas, 0, 0);
+                    layoutPolaroidDetailCanvas(detailCanvas);
+                }
+                res.canvas.width = 0; res.canvas.height = 0;
+            } while (queuedDetailPreview);
+        } finally {
+            detailRenderPromise = null;
+        }
+    })();
+
+    return detailRenderPromise;
 }
 
 function schedulePolaroidPreviewRender() {
@@ -1754,12 +1806,12 @@ function schedulePolaroidPreviewRender() {
     });
 }
 
-async function commitPolaroidEditsToFullRes(shot) {
+async function commitPolaroidEditsToFullRes(shot, explicitInnerImg = null) {
     if (!shot || !shot.innerBlob) return shot;
     ensureShotDefaults(shot);
-    const innerImg = (activePolaroidShot && activePolaroidShot.id === shot.id && activeDetailInnerImg)
-        ? activeDetailInnerImg
-        : await loadImageFromSource(shot.innerBlob);
+    const innerImg = explicitInnerImg
+        || ((activePolaroidShot && activePolaroidShot.id === shot.id && activeDetailInnerImg) ? activeDetailInnerImg : null)
+        || await loadImageFromSource(shot.innerBlob);
     const stock = getPolaroidStock(shot.stockId);
     const frameStyle = getPolaroidFrameStyle(shot.frameId);
 
@@ -1788,10 +1840,13 @@ async function commitPolaroidEditsToFullRes(shot) {
 }
 
 function schedulePolaroidEditSave(shot) {
+    polDetailDirty = true;
     clearTimeout(polEditSaveTimer);
     polEditSaveTimer = setTimeout(() => {
-        commitPolaroidEditsToFullRes(shot).catch(() => { });
-    }, 320);
+        commitPolaroidEditsToFullRes(shot).then(() => {
+            if (activePolaroidShot && activePolaroidShot.id === shot.id) polDetailDirty = false;
+        }).catch(() => { });
+    }, 400);
 }
 
 function syncPolaroidDetailNavArrows() {
@@ -1987,6 +2042,7 @@ async function openPolaroidDetail(shotId) {
     ensureShotDefaults(shot);
     activePolaroidShot = shot;
     activePolaroidDetailId = shot.id;
+    polDetailDirty = false;
     selectedStickerId = null;
 
     if (shot.innerBlob) {
@@ -1994,6 +2050,7 @@ async function openPolaroidDetail(shotId) {
     } else if (shot.sheetBlob) {
         activeDetailInnerImg = await loadImageFromSource(shot.sheetBlob);
     }
+    activeDetailPreviewImg = activeDetailInnerImg ? buildFastPreviewSource(activeDetailInnerImg, 880) : null;
 
     const inp = document.getElementById("polaroidCaptionInput");
     if (inp) inp.value = shot.caption || "";
@@ -2020,7 +2077,7 @@ async function openPolaroidDetail(shotId) {
                 await savePolaroidShotToDB(activePolaroidShot);
                 refreshPolaroidGalleryBadge().catch(() => { });
             }
-        }, 160);
+        }, 450);
     }
 }
 
@@ -2031,10 +2088,11 @@ async function navigatePolaroidDetail(delta) {
     if (idx < 0 || nextIdx < 0 || nextIdx >= polaroidGalleryShotIds.length) return;
 
     clearTimeout(polEditSaveTimer);
-    if (activePolaroidShot) {
+    if (polDetailDirty && activePolaroidShot) {
         const inp = document.getElementById("polaroidCaptionInput");
         if (inp) activePolaroidShot.caption = inp.value || "";
-        await commitPolaroidEditsToFullRes(activePolaroidShot);
+        await commitPolaroidEditsToFullRes(activePolaroidShot, activeDetailInnerImg);
+        polDetailDirty = false;
     }
     await openPolaroidDetail(polaroidGalleryShotIds[nextIdx]);
 }
@@ -2042,16 +2100,31 @@ async function navigatePolaroidDetail(delta) {
 async function closePolaroidDetailModal() {
     clearTimeout(polEditSaveTimer);
     stopDetailDevTicker();
-    if (activePolaroidShot) {
+    queuedDetailPreview = false;
+
+    const shotToCommit = activePolaroidShot;
+    const innerToCommit = activeDetailInnerImg;
+    const shouldCommit = polDetailDirty && !!shotToCommit;
+    if (shotToCommit) {
         const inp = document.getElementById("polaroidCaptionInput");
-        if (inp) activePolaroidShot.caption = inp.value || "";
-        await commitPolaroidEditsToFullRes(activePolaroidShot);
+        if (inp) shotToCommit.caption = inp.value || "";
     }
+
+    // Chiudi IMMEDIATAMENTE il modale così il tasto indietro è istantaneo
     selectedStickerId = null;
     activePolaroidShot = null;
     activePolaroidDetailId = null;
     activeDetailInnerImg = null;
+    activeDetailPreviewImg = null;
+    polDetailDirty = false;
     document.getElementById("polaroidDetailModal").classList.remove("open");
+
+    if (shouldCommit) {
+        await commitPolaroidEditsToFullRes(shotToCommit, innerToCommit);
+    } else if (shotToCommit) {
+        await savePolaroidShotToDB(shotToCommit);
+    }
+
     await refreshPolaroidGalleryBadge();
     const galView = document.getElementById("view-polaroid-gallery");
     if (galView && galView.classList.contains("active")) {
@@ -2089,6 +2162,7 @@ async function sharePolaroidWithMode(mode) {
 
     shot.devCompleted = true;
     await commitPolaroidEditsToFullRes(shot);
+    polDetailDirty = false;
     if (!shot.sheetBlob) return;
 
     const stock = getPolaroidStock(shot.stockId);
@@ -2214,7 +2288,6 @@ function initPolaroidEventListeners() {
         switchView("view-home");
     });
 
-    // Multi-selezione Gallery Polaroid & Cestino
     pOn("polaroidGalleryTrashBtn", "click", () => {
         if (!polaroidGalleryShotIds.length) return;
         enterPolaroidMultiMode();
@@ -2239,10 +2312,10 @@ function initPolaroidEventListeners() {
         await exportPolaroidBatch(chosen, "polaroid-selezionate.zip");
     });
 
-    pOn("polaroidMultiDeleteBtn", "click", async () => {
+    pOn("polaroidMultiDeleteBtn", async () => {
         const cnt = polaroidSelectedIds.size;
         if (!cnt) return;
-        if (!confirm(`Eliminare definitivamente ${cnt} ${cnt === 1 ? "Polaroid" : "Polaroid"} dalla memoria?`)) return;
+        if (!confirm(`Eliminare definitivamente ${cnt} Polaroid dalla memoria?`)) return;
         for (const id of Array.from(polaroidSelectedIds)) {
             await deletePolaroidShotFromDB(id);
         }
@@ -2327,10 +2400,17 @@ function initPolaroidEventListeners() {
 
     pOn("polaroidDetailCompleteDevBtn", async () => {
         if (!activePolaroidShot) return;
-        activePolaroidShot.devCompleted = true;
+        const shot = activePolaroidShot;
+        shot.devCompleted = true;
+        polDetailDirty = true;
         stopDetailDevTicker();
-        await savePolaroidShotToDB(activePolaroidShot);
+
+        const banner = document.getElementById("polaroidDetailDevBanner");
+        if (banner) banner.style.display = "none";
+
+        queuedDetailPreview = true;
         await runCoalescedDetailPreviewRender();
+        await savePolaroidShotToDB(shot);
         refreshPolaroidGalleryBadge().catch(() => { });
     });
 
@@ -2455,6 +2535,7 @@ function initPolaroidEventListeners() {
             inp.blur();
         }
         await commitPolaroidEditsToFullRes(activePolaroidShot);
+        polDetailDirty = false;
         await runCoalescedDetailPreviewRender();
         syncPolaroidEditorControlsUI();
     });
@@ -2548,15 +2629,20 @@ function initPolaroidEventListeners() {
                 if (dCanvas.setPointerCapture) {
                     try { dCanvas.setPointerCapture(e.pointerId); } catch (err) { }
                 }
+                syncPolaroidEditorControlsUI();
+                schedulePolaroidPreviewRender();
             } else {
+                const hadSelected = !!selectedStickerId;
                 selectedStickerId = null;
                 stickerDrag.active = false;
                 if (activePolaroidShot.devCompleted) {
                     detailSwipe = { active: true, startX: e.clientX, startY: e.clientY };
                 }
+                if (hadSelected) {
+                    syncPolaroidEditorControlsUI();
+                    schedulePolaroidPreviewRender();
+                }
             }
-            syncPolaroidEditorControlsUI();
-            schedulePolaroidPreviewRender();
         });
 
         dCanvas.addEventListener("pointermove", (e) => {
@@ -2577,7 +2663,7 @@ function initPolaroidEventListeners() {
 
             if (!activePolaroidShot.devCompleted && detailWaveLastX !== null) {
                 const dx = Math.abs(e.clientX - detailWaveLastX);
-                if (dx > 8) {
+                if (dx > 10) {
                     applyWaveBoostToShot(activePolaroidShot, dx);
                     const now = performance.now();
                     if (navigator.vibrate && now - detailLastVib > 140) {
@@ -2629,6 +2715,7 @@ function initPolaroidEventListeners() {
         const inp = document.getElementById("polaroidCaptionInput");
         if (inp) activePolaroidShot.caption = inp.value || "";
         await commitPolaroidEditsToFullRes(activePolaroidShot);
+        polDetailDirty = false;
         await exportPolaroidBatch([activePolaroidShot], "polaroid-hd.zip");
         syncPolaroidEditorControlsUI();
     });
@@ -2643,7 +2730,6 @@ function initPolaroidEventListeners() {
         await refreshPolaroidGalleryBadge();
         await refreshStorageSummary();
 
-        // Se ci sono altre foto nella gallery, passa alla successiva/precedente invece di chiudere per forza
         if (polaroidGalleryShotIds.length > 0) {
             const nextId = polaroidGalleryShotIds[Math.min(oldIdx, polaroidGalleryShotIds.length - 1)];
             await openPolaroidDetail(nextId);
@@ -2653,6 +2739,8 @@ function initPolaroidEventListeners() {
         activePolaroidDetailId = null;
         selectedStickerId = null;
         activeDetailInnerImg = null;
+        activeDetailPreviewImg = null;
+        polDetailDirty = false;
         document.getElementById("polaroidDetailModal").classList.remove("open");
         const galView = document.getElementById("view-polaroid-gallery");
         if (galView && galView.classList.contains("active")) {

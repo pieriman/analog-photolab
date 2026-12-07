@@ -1,7 +1,7 @@
 /* =========================================================
-   VINTAGE-PRESETS.JS — USA & GETTA v3.4
-   (MOTORE WEBGL MULTI-PASS + FUOCO FISSO 1m–∞ + 7 DATARI DISTINTI +
-   MULTI-SELEZIONE LONG-PRESS + CESTINO + SCORRIMENTO FULLSCREEN)
+   VINTAGE-PRESETS.JS — USA & GETTA v3.5
+   (MOTORE WEBGL MULTI-PASS + PREVIEW FLUIDA COALESCITA +
+   FUOCO FISSO 1m–∞ + 7 DATARI DISTINTI + MULTI-SELEZIONE & SWIPE)
    ========================================================= */
 
 const VINTAGE_DECADES = [
@@ -1001,7 +1001,6 @@ function drawQuartzDateStamp(ctx, canvasW, canvasH, text, glowColor = "#ff621f")
     renderPass("rgba(255, 218, 158, 0.92)", glowColor, Math.round(digitH * 0.14));
 }
 
-/* Stile specifico Anni '90: LCD/VFD dritto (0°), tratti sottili e spaziati stile compatta '96 */
 function drawCompactLcdDateStamp(ctx, canvasW, canvasH, text, glowColor = "#ff5514") {
     if (!text) return;
     const minSide = Math.min(canvasW, canvasH);
@@ -1172,7 +1171,6 @@ function drawEraDateStamp(ctx, canvasW, canvasH, text, decade) {
     ctx.textBaseline = "bottom";
 
     if (style === "archival-stamp") {
-        // Anni '40: Timbro da archivio incorniciato, leggermente inclinato
         const fSz = Math.round(fontSize * 0.88);
         ctx.font = `800 ${fSz}px "Courier New", monospace`;
         const tw = ctx.measureText(text).width;
@@ -1197,7 +1195,6 @@ function drawEraDateStamp(ctx, canvasW, canvasH, text, decade) {
         ctx.fillStyle = glowColor;
         ctx.fillText(text, 0, 1);
     } else if (style === "kodachrome-serif") {
-        // Anni '50: Corsivo serif caldo tipo stampa Kodachrome di laboratorio
         ctx.font = `italic 700 ${Math.round(fontSize * 1.02)}px Georgia, "Times New Roman", serif`;
         ctx.textAlign = "right";
         ctx.fillStyle = "rgba(18, 10, 4, 0.72)";
@@ -1206,7 +1203,6 @@ function drawEraDateStamp(ctx, canvasW, canvasH, text, decade) {
         ctx.globalAlpha = 0.92;
         ctx.fillText(text, canvasW - padX, canvasH - padY);
     } else if (style === "mod-geometric") {
-        // Anni '60: Sans geometrico ampio Space-Age con barre oblique
         const fSz = Math.round(fontSize * 0.90);
         ctx.font = `800 ${fSz}px "Plus Jakarta Sans", "Futura", "Century Gothic", sans-serif`;
         const tracking = fSz * 0.18;
@@ -1215,7 +1211,6 @@ function drawEraDateStamp(ctx, canvasW, canvasH, text, decade) {
         ctx.fillStyle = glowColor;
         drawSpacedTextRight(ctx, text, canvasW - padX, canvasH - padY, tracking);
     } else if (style === "retro-groovy") {
-        // Anni '70: Font morbido arrotondato con contorno scuro + glow ambrato
         const fSz = Math.round(fontSize * 1.04);
         ctx.font = `400 ${fSz}px "Righteous", "Trebuchet MS", sans-serif`;
         ctx.textAlign = "right";
@@ -1259,9 +1254,15 @@ let currentVintageRoll = null;
 let memoryVintageRolls = [];
 let activeVintageDetailIdx = 0;
 let activeVintageRawImg = null;
+let activeVintagePreviewImg = null;
 let vintageDetailShowOriginal = false;
 let vintageDetailDirty = false;
 let vintageEditSaveTimer = null;
+
+let vintagePreviewRafPending = false;
+let vintagePreviewPromise = null;
+let queuedVintagePreview = false;
+let vintageInteractivePreview = false;
 
 let vintageMultiMode = false;
 let vintageSelectedIndices = new Set();
@@ -1309,6 +1310,19 @@ function resolveFrameStampString(frame, decade) {
     if (frame.stamp) return frame.stamp;
     const { mm, dd } = getVintageDateParts();
     return formatDateForDecade(decade.yearStamp, mm, dd, decade);
+}
+
+function buildVintageFastPreviewSource(img, maxDim = 1200) {
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    if (!w || !h) return img;
+    if (w <= maxDim && h <= maxDim) return img;
+    const sc = Math.min(maxDim / w, maxDim / h);
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * sc));
+    c.height = Math.max(1, Math.round(h * sc));
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c;
 }
 
 function playPlasticWheelClick(notch = 1) {
@@ -2326,7 +2340,7 @@ function syncVintageEditorUI(frame) {
             edit.ev = item.evBase || 0.0;
             vintageDetailDirty = true;
             syncVintageEditorUI(frame);
-            refreshVintageDetailPreview(frame);
+            scheduleVintagePreviewRender(false);
             scheduleSaveVintageEditedFrame(frame);
         });
         strip.appendChild(b);
@@ -2350,42 +2364,78 @@ function syncVintageEditorUI(frame) {
     setS("vEditEvSlider", "vEditEvVal", edit.ev, v => (v > 0 ? "+" : "") + v.toFixed(1));
 }
 
-async function refreshVintageDetailPreview(frame) {
-    if (!activeVintageRawImg) return;
-    const detailCanvas = document.getElementById("vintageDetailCanvas");
-    if (vintageDetailShowOriginal) {
-        const edit = ensureFrameVintageEdit(frame);
-        const rot = ((edit.rotation || 0) % 360 + 360) % 360;
-        const isQ = rot === 90 || rot === 270;
-        const w = activeVintageRawImg.naturalWidth || activeVintageRawImg.width;
-        const h = activeVintageRawImg.naturalHeight || activeVintageRawImg.height;
-        const scale = Math.min(1, 1400 / Math.max(w, h));
-        const dw = Math.round((isQ ? h : w) * scale);
-        const dh = Math.round((isQ ? w : h) * scale);
-        detailCanvas.width = dw;
-        detailCanvas.height = dh;
-        const dCtx = detailCanvas.getContext("2d");
-        dCtx.save();
-        dCtx.translate(dw / 2, dh / 2);
-        dCtx.rotate((rot * Math.PI) / 180);
-        const drawW = isQ ? dh : dw;
-        const drawH = isQ ? dw : dh;
-        dCtx.drawImage(activeVintageRawImg, -drawW / 2, -drawH / 2, drawW, drawH);
-        dCtx.restore();
-        layoutVintageDetailCanvas(detailCanvas);
-        return;
+async function runCoalescedVintagePreviewRender() {
+    if ((!activeVintagePreviewImg && !activeVintageRawImg) || !currentVintageRoll) return;
+    if (vintagePreviewPromise) {
+        queuedVintagePreview = true;
+        return vintagePreviewPromise;
     }
-    const rendered = await renderVintageShotWithEdit(activeVintageRawImg, frame, 1400);
-    detailCanvas.width = rendered.width;
-    detailCanvas.height = rendered.height;
-    detailCanvas.getContext("2d").drawImage(rendered, 0, 0);
-    rendered.width = 0; rendered.height = 0;
-    layoutVintageDetailCanvas(detailCanvas);
+
+    vintagePreviewPromise = (async () => {
+        try {
+            do {
+                queuedVintagePreview = false;
+                const frame = currentVintageRoll ? currentVintageRoll.frames[activeVintageDetailIdx] : null;
+                const srcImg = activeVintagePreviewImg || activeVintageRawImg;
+                if (!frame || !srcImg) break;
+
+                const detailCanvas = document.getElementById("vintageDetailCanvas");
+                if (vintageDetailShowOriginal) {
+                    const edit = ensureFrameVintageEdit(frame);
+                    const rot = ((edit.rotation || 0) % 360 + 360) % 360;
+                    const isQ = rot === 90 || rot === 270;
+                    const w = srcImg.naturalWidth || srcImg.width;
+                    const h = srcImg.naturalHeight || srcImg.height;
+                    const scale = Math.min(1, 1200 / Math.max(w, h));
+                    const dw = Math.round((isQ ? h : w) * scale);
+                    const dh = Math.round((isQ ? w : h) * scale);
+                    detailCanvas.width = dw;
+                    detailCanvas.height = dh;
+                    const dCtx = detailCanvas.getContext("2d");
+                    dCtx.save();
+                    dCtx.translate(dw / 2, dh / 2);
+                    dCtx.rotate((rot * Math.PI) / 180);
+                    const drawW = isQ ? dh : dw;
+                    const drawH = isQ ? dw : dh;
+                    dCtx.drawImage(srcImg, -drawW / 2, -drawH / 2, drawW, drawH);
+                    dCtx.restore();
+                    layoutVintageDetailCanvas(detailCanvas);
+                } else {
+                    const targetDim = vintageInteractivePreview ? 840 : 1200;
+                    const rendered = await renderVintageShotWithEdit(srcImg, frame, targetDim);
+                    if (!currentVintageRoll) {
+                        rendered.width = 0; rendered.height = 0;
+                        break;
+                    }
+                    detailCanvas.width = rendered.width;
+                    detailCanvas.height = rendered.height;
+                    detailCanvas.getContext("2d").drawImage(rendered, 0, 0);
+                    rendered.width = 0; rendered.height = 0;
+                    layoutVintageDetailCanvas(detailCanvas);
+                }
+            } while (queuedVintagePreview);
+        } finally {
+            vintagePreviewPromise = null;
+        }
+    })();
+
+    return vintagePreviewPromise;
 }
 
-async function commitVintageFrameFullRes(frame) {
-    if (!frame || !activeVintageRawImg || !currentVintageRoll) return;
-    const fullCanvas = await renderVintageShotWithEdit(activeVintageRawImg, frame, null);
+function scheduleVintagePreviewRender(isInteractive = false) {
+    vintageInteractivePreview = !!isInteractive;
+    if (vintagePreviewRafPending) return;
+    vintagePreviewRafPending = true;
+    requestAnimationFrame(() => {
+        vintagePreviewRafPending = false;
+        runCoalescedVintagePreviewRender();
+    });
+}
+
+async function commitVintageFrameFullRes(frame, explicitRawImg = null) {
+    const rawImg = explicitRawImg || activeVintageRawImg;
+    if (!frame || !rawImg || !currentVintageRoll) return;
+    const fullCanvas = await renderVintageShotWithEdit(rawImg, frame, null);
     frame.developedBlob = await canvasToBlob(fullCanvas, "image/jpeg", 0.95);
 
     const tCanvas = document.createElement("canvas");
@@ -2408,7 +2458,7 @@ function scheduleSaveVintageEditedFrame(frame) {
     clearTimeout(vintageEditSaveTimer);
     vintageEditSaveTimer = setTimeout(() => {
         commitVintageFrameFullRes(frame).catch(() => { });
-    }, 280);
+    }, 360);
 }
 
 async function openVintageShotDetail(idx) {
@@ -2420,12 +2470,14 @@ async function openVintageShotDetail(idx) {
 
     const srcObj = frame.rawBlob || frame.rawDataUrl || frame.developedBlob;
     activeVintageRawImg = await loadImageFromSource(srcObj);
+    activeVintagePreviewImg = buildVintageFastPreviewSource(activeVintageRawImg, 1200);
     vintageDetailShowOriginal = false;
+    vintageInteractivePreview = false;
 
     syncVintageEditorUI(frame);
     document.getElementById("vintageDetailModal").classList.add("open");
     if (typeof ensureBackGuard === "function") ensureBackGuard();
-    await refreshVintageDetailPreview(frame);
+    await runCoalescedVintagePreviewRender();
 }
 
 async function navigateVintageDetail(delta) {
@@ -2436,20 +2488,28 @@ async function navigateVintageDetail(delta) {
     clearTimeout(vintageEditSaveTimer);
     if (vintageDetailDirty && activeVintageRawImg) {
         const curFrame = currentVintageRoll.frames[activeVintageDetailIdx];
-        if (curFrame) await commitVintageFrameFullRes(curFrame);
+        if (curFrame) await commitVintageFrameFullRes(curFrame, activeVintageRawImg);
     }
     await openVintageShotDetail(nextIdx);
 }
 
 async function closeVintageDetailModal() {
     clearTimeout(vintageEditSaveTimer);
-    if (vintageDetailDirty && currentVintageRoll && activeVintageRawImg) {
-        const frame = currentVintageRoll.frames[activeVintageDetailIdx];
-        if (frame) await commitVintageFrameFullRes(frame);
-    }
+    queuedVintagePreview = false;
+
+    const frameToCommit = currentVintageRoll ? currentVintageRoll.frames[activeVintageDetailIdx] : null;
+    const rawToCommit = activeVintageRawImg;
+    const shouldCommit = vintageDetailDirty && !!frameToCommit && !!rawToCommit;
+
+    // Chiudi IMMEDIATAMENTE il modale senza aspettare la codifica full-res
     activeVintageRawImg = null;
+    activeVintagePreviewImg = null;
     vintageDetailDirty = false;
     document.getElementById("vintageDetailModal").classList.remove("open");
+
+    if (shouldCommit) {
+        await commitVintageFrameFullRes(frameToCommit, rawToCommit);
+    }
     openVintageLabRoll();
 }
 
@@ -2497,7 +2557,7 @@ function initVintageEventListeners() {
         const edit = ensureFrameVintageEdit(fr);
         edit.rotation = (((edit.rotation || 0) + deltaDeg) % 360 + 360) % 360;
         syncVintageEditorUI(fr);
-        refreshVintageDetailPreview(fr);
+        scheduleVintagePreviewRender(false);
         scheduleSaveVintageEditedFrame(fr);
     }
 
@@ -2742,15 +2802,14 @@ function initVintageEventListeners() {
         switchView("view-home");
     });
 
-    // Multi-selezione Gallery Usa & Getta + Cestino
-    vOn("vintageLabTrashBtn", "click", () => {
+    vOn("vintageLabTrashBtn", () => {
         if (!currentVintageRoll || !currentVintageRoll.frames.length) return;
         enterVintageMultiMode();
     });
 
-    vOn("vintageMultiCancelBtn", "click", exitVintageMultiMode);
+    vOn("vintageMultiCancelBtn", exitVintageMultiMode);
 
-    vOn("vintageMultiSelectAllBtn", "click", () => {
+    vOn("vintageMultiSelectAllBtn", () => {
         if (!currentVintageRoll) return;
         if (vintageSelectedIndices.size === currentVintageRoll.frames.length) {
             vintageSelectedIndices.clear();
@@ -2760,7 +2819,7 @@ function initVintageEventListeners() {
         syncVintageMultiCellsInPlace();
     });
 
-    vOn("vintageMultiSaveBtn", "click", async () => {
+    vOn("vintageMultiSaveBtn", async () => {
         if (!currentVintageRoll || !vintageSelectedIndices.size) return;
         const chosen = currentVintageRoll.frames.filter((_, idx) => vintageSelectedIndices.has(idx));
         exitVintageMultiMode();
@@ -2770,7 +2829,7 @@ function initVintageEventListeners() {
     vOn("vintageMultiDeleteBtn", async () => {
         if (!currentVintageRoll || !vintageSelectedIndices.size) return;
         const cnt = vintageSelectedIndices.size;
-        if (!confirm(`Eliminare definitivamente ${cnt} ${cnt === 1 ? "foto" : "foto"} da questo rullino?`)) return;
+        if (!confirm(`Eliminare definitivamente ${cnt} foto da questo rullino?`)) return;
         currentVintageRoll.frames = currentVintageRoll.frames.filter((_, idx) => !vintageSelectedIndices.has(idx));
         exitVintageMultiMode();
         await saveVintageRollToDB(currentVintageRoll);
@@ -2788,13 +2847,13 @@ function initVintageEventListeners() {
         openVintageLabRoll();
     });
 
-    vOn("vintageSaveSelectedBtn", "click", async () => {
+    vOn("vintageSaveSelectedBtn", async () => {
         if (!currentVintageRoll) return;
         const selected = currentVintageRoll.frames.filter(f => f.starred);
         await exportVintageFrames(selected, `${currentVintageRoll.decadeId}-scelte`);
     });
 
-    vOn("vintageSaveAllBtn", "click", async () => {
+    vOn("vintageSaveAllBtn", async () => {
         if (!currentVintageRoll) return;
         await exportVintageFrames(currentVintageRoll.frames, `${currentVintageRoll.decadeId}-tutte`);
     });
@@ -2805,7 +2864,7 @@ function initVintageEventListeners() {
     vOn("vEditRotateCWBtn", "click", () => rotateActiveVintageShot(90));
     vOn("vEditRotateCCWBtn", "click", () => rotateActiveVintageShot(-90));
 
-    vOn("vintageDetailStarBtn", "click", async () => {
+    vOn("vintageDetailStarBtn", async () => {
         if (!currentVintageRoll) return;
         const fr = currentVintageRoll.frames[activeVintageDetailIdx];
         fr.starred = !fr.starred;
@@ -2813,7 +2872,7 @@ function initVintageEventListeners() {
         syncVintageEditorUI(fr);
     });
 
-    vOn("vintageDeleteShotBtn", "click", async () => {
+    vOn("vintageDeleteShotBtn", async () => {
         if (!currentVintageRoll || !currentVintageRoll.frames[activeVintageDetailIdx]) return;
         if (!confirm("Eliminare questa foto dal rullino Usa & Getta?")) return;
         clearTimeout(vintageEditSaveTimer);
@@ -2828,6 +2887,7 @@ function initVintageEventListeners() {
             await openVintageShotDetail(nextIdx);
         } else {
             activeVintageRawImg = null;
+            activeVintagePreviewImg = null;
             vintageDetailDirty = false;
             document.getElementById("vintageDetailModal").classList.remove("open");
             openVintageLabRoll();
@@ -2849,7 +2909,7 @@ function initVintageEventListeners() {
         const edit = ensureFrameVintageEdit(fr);
         edit.enabled = !edit.enabled;
         syncVintageEditorUI(fr);
-        refreshVintageDetailPreview(fr);
+        scheduleVintagePreviewRender(false);
         scheduleSaveVintageEditedFrame(fr);
     });
 
@@ -2858,7 +2918,7 @@ function initVintageEventListeners() {
         const edit = ensureFrameVintageEdit(fr);
         edit.showStamp = !edit.showStamp;
         syncVintageEditorUI(fr);
-        refreshVintageDetailPreview(fr);
+        scheduleVintagePreviewRender(false);
         scheduleSaveVintageEditedFrame(fr);
     });
 
@@ -2872,7 +2932,7 @@ function initVintageEventListeners() {
         fr.vintageEdit = buildInitialVintageEdit(dec, true, keepStamp, true, Math.random(), keepFocus);
         fr.vintageEdit.rotation = keepRot;
         syncVintageEditorUI(fr);
-        refreshVintageDetailPreview(fr);
+        scheduleVintagePreviewRender(false);
         scheduleSaveVintageEditedFrame(fr);
     });
 
@@ -2885,7 +2945,7 @@ function initVintageEventListeners() {
         fr.vintageEdit = buildInitialVintageEdit(dec, false, keepStamp, false, prevEdit.seed, 0.0);
         fr.vintageEdit.rotation = keepRot;
         syncVintageEditorUI(fr);
-        refreshVintageDetailPreview(fr);
+        scheduleVintagePreviewRender(false);
         scheduleSaveVintageEditedFrame(fr);
     });
 
@@ -2906,12 +2966,14 @@ function initVintageEventListeners() {
             edit[prop] = parseFloat(e.target.value);
             edit.enabled = true;
             syncVintageEditorUI(fr);
-            refreshVintageDetailPreview(fr);
+            scheduleVintagePreviewRender(true);
             scheduleSaveVintageEditedFrame(fr);
+        });
+        vOn(id, "change", () => {
+            scheduleVintagePreviewRender(false);
         });
     });
 
-    // Swipe orizzontale per cambiare foto vs Tieni premuto (220ms) per originale
     const vStage = document.getElementById("vintageDetailStage");
     let vStageState = { active: false, moved: false, startX: 0, startY: 0, holdTimer: null };
 
@@ -2926,7 +2988,7 @@ function initVintageEventListeners() {
             vStageState.holdTimer = setTimeout(() => {
                 if (vStageState.active && !vStageState.moved && currentVintageRoll) {
                     vintageDetailShowOriginal = true;
-                    refreshVintageDetailPreview(currentVintageRoll.frames[activeVintageDetailIdx]);
+                    scheduleVintagePreviewRender(false);
                 }
             }, 220);
         });
@@ -2938,7 +3000,7 @@ function initVintageEventListeners() {
                 clearTimeout(vStageState.holdTimer);
                 if (vintageDetailShowOriginal) {
                     vintageDetailShowOriginal = false;
-                    if (currentVintageRoll) refreshVintageDetailPreview(currentVintageRoll.frames[activeVintageDetailIdx]);
+                    if (currentVintageRoll) scheduleVintagePreviewRender(false);
                 }
             }
         });
@@ -2951,7 +3013,7 @@ function initVintageEventListeners() {
 
         if (vintageDetailShowOriginal) {
             vintageDetailShowOriginal = false;
-            if (currentVintageRoll) refreshVintageDetailPreview(currentVintageRoll.frames[activeVintageDetailIdx]);
+            if (currentVintageRoll) scheduleVintagePreviewRender(false);
             return;
         }
         if (vStageState.moved && e && typeof e.clientX === "number") {
@@ -2969,7 +3031,7 @@ function initVintageEventListeners() {
         clearTimeout(vStageState.holdTimer);
         if (vintageDetailShowOriginal) {
             vintageDetailShowOriginal = false;
-            if (currentVintageRoll) refreshVintageDetailPreview(currentVintageRoll.frames[activeVintageDetailIdx]);
+            if (currentVintageRoll) scheduleVintagePreviewRender(false);
         }
     });
 

@@ -1,7 +1,7 @@
 /* =========================================================
-   ANALOG PHOTOLAB v3.4 — APP.JS (CORE CONDIVISO)
-   Gestione generale, DB, Memoria/Backup, Selezione Lente Ottimale,
-   Camera/Flash, WebGL Core & Navigazione
+   ANALOG PHOTOLAB v3.5 — APP.JS (CORE CONDIVISO)
+   Fix Flash/Torcia, Stream 2560x1920 fluido, Selezione Lente
+   Ottimale con cache, DB, Backup & Navigazione
    ========================================================= */
 
 function onId(id, event, handler) {
@@ -1014,6 +1014,7 @@ let meterInterval = null;
 let thirdsVisible = localStorage.getItem("analog_lab_thirds_v7") === "1";
 
 let bestCameraDeviceCache = { environment: null, user: null };
+let bestCameraScanDone = false;
 let lastSelectedLensInfo = "Automatica (predefinita)";
 
 function syncThirdsUI() {
@@ -1052,17 +1053,23 @@ function stopActiveMediaTracks() {
     if (activeTorchTrack) tracksToStop.add(activeTorchTrack);
     clearAllVideoSrcObjects();
 
-    if (tracksToStop.size > 0) {
-        tracksToStop.forEach(t => {
-            if (t === activeTorchTrack && typeof t.applyConstraints === "function") {
-                try { t.applyConstraints({ advanced: [{ torch: false }] }).catch(() => { }); } catch (e) { }
-            }
-            try { t.stop(); } catch (e) { }
-        });
-        lastCameraStopAt = performance.now();
-    }
+    const torchTrackRef = activeTorchTrack;
     activeTorchTrack = null;
     hardwareFlashSupport = { hasTorch: false };
+
+    if (tracksToStop.size > 0) {
+        if (torchTrackRef && torchTrackRef.readyState !== "ended" && typeof torchTrackRef.applyConstraints === "function") {
+            try { torchTrackRef.applyConstraints({ advanced: [{ torch: false }] }).catch(() => { }); } catch (e) { }
+            try { torchTrackRef.applyConstraints({ torch: false }).catch(() => { }); } catch (e) { }
+            // Dai 100ms al driver Camera2 per spegnere fisicamente il LED prima di chiudere il track
+            setTimeout(() => {
+                tracksToStop.forEach(t => { try { t.stop(); } catch (e) { } });
+            }, 110);
+        } else {
+            tracksToStop.forEach(t => { try { t.stop(); } catch (e) { } });
+        }
+        lastCameraStopAt = performance.now();
+    }
 }
 
 function stopCamera() {
@@ -1072,13 +1079,17 @@ function stopCamera() {
 }
 
 /* Selezione automatica della lente principale più prestazionale su smartphone multi-camera */
-async function analyzeAndPickBestCamera(targetFacingMode) {
+async function analyzeAndPickBestCamera(targetFacingMode, forceRescan = false) {
+    if (!forceRescan && bestCameraDeviceCache[targetFacingMode]) {
+        return bestCameraDeviceCache[targetFacingMode];
+    }
     if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return null;
     try {
         const devices = await navigator.mediaDevices.enumerateDevices();
         const videoDevs = devices.filter(d => d.kind === "videoinput");
         if (!videoDevs.length) return null;
 
+        const hasLabels = videoDevs.some(d => !!(d.label && d.label.trim()));
         const isEnv = targetFacingMode === "environment";
         const scored = [];
 
@@ -1134,7 +1145,10 @@ async function analyzeAndPickBestCamera(targetFacingMode) {
         if (!scored.length) return null;
         scored.sort((a, b) => b.score - a.score);
         const best = scored[0];
-        if (best.deviceId) bestCameraDeviceCache[targetFacingMode] = best;
+        if (best.deviceId && hasLabels) {
+            bestCameraDeviceCache[targetFacingMode] = best;
+            bestCameraScanDone = true;
+        }
         return best;
     } catch (e) {
         return null;
@@ -1142,23 +1156,23 @@ async function analyzeAndPickBestCamera(targetFacingMode) {
 }
 
 async function getCameraConstraintsForMode(targetFacingMode) {
-    // 4000x3000 (4:3 pieno) per evitare ritagli 16:9 sul sensore principale
+    // Mantiene 2560x1920 (4:3 fluido a 30fps, evita lag di stream 12MP)
     const best = await analyzeAndPickBestCamera(targetFacingMode);
     if (best && best.deviceId) {
-        const resStr = (best.maxW && best.maxH) ? ` • ${best.maxW}×${best.maxH}` : "";
+        const resStr = (best.maxW && best.maxH) ? ` • max ${best.maxW}×${best.maxH}` : "";
         const torchStr = best.hasTorch ? " • Torcia" : "";
         lastSelectedLensInfo = `${best.label}${resStr}${torchStr}`;
         return {
             deviceId: { exact: best.deviceId },
-            width: { ideal: best.maxW ? Math.min(4096, best.maxW) : 4000 },
-            height: { ideal: best.maxH ? Math.min(3072, best.maxH) : 3000 }
+            width: { ideal: best.maxW ? Math.min(2560, best.maxW) : 2560 },
+            height: { ideal: best.maxH ? Math.min(1920, best.maxH) : 1920 }
         };
     }
     lastSelectedLensInfo = targetFacingMode === "user" ? "Frontale (auto OS)" : "Posteriore principale (auto OS)";
     return {
         facingMode: targetFacingMode,
-        width: { ideal: 4000 },
-        height: { ideal: 3000 }
+        width: { ideal: 2560 },
+        height: { ideal: 1920 }
     };
 }
 
@@ -1178,11 +1192,19 @@ async function applyHyperfocal1mConstraint(track) {
         }
         const targetDist = Math.max(fd.min, Math.min(fd.max, 2.2));
         await withTimeout(
-            track.applyConstraints({ advanced: [{ focusMode: "manual", focusDistance: targetDist }] }),
-            600,
+            track.applyConstraints({ focusMode: "manual", focusDistance: targetDist }),
+            450,
             null
-        );
-        const settings = typeof track.getSettings === "function" ? track.getSettings() : {};
+        ).catch(() => { });
+        let settings = typeof track.getSettings === "function" ? track.getSettings() : {};
+        if (settings.focusMode !== "manual") {
+            await withTimeout(
+                track.applyConstraints({ advanced: [{ focusMode: "manual", focusDistance: targetDist }] }),
+                450,
+                null
+            ).catch(() => { });
+            settings = typeof track.getSettings === "function" ? track.getSettings() : {};
+        }
         if (settings.focusMode === "manual") {
             return { applied: true, distance: settings.focusDistance || targetDist };
         }
@@ -1194,8 +1216,8 @@ async function applyHyperfocal1mConstraint(track) {
 
 async function openCameraStreamWithRetry(videoConstraints, expectedSession = cameraSessionSeq, fallbackFacingMode = null) {
     const elapsedSinceStop = performance.now() - lastCameraStopAt;
-    if (lastCameraStopAt > 0 && elapsedSinceStop < 380) {
-        await new Promise(r => setTimeout(r, 380 - elapsedSinceStop));
+    if (lastCameraStopAt > 0 && elapsedSinceStop < 420) {
+        await new Promise(r => setTimeout(r, 420 - elapsedSinceStop));
     }
     if (expectedSession !== cameraSessionSeq) return null;
 
@@ -1203,7 +1225,7 @@ async function openCameraStreamWithRetry(videoConstraints, expectedSession = cam
     for (let attempt = 0; attempt < 3; attempt++) {
         if (expectedSession !== cameraSessionSeq) return null;
         const activeConstraints = (attempt > 0 && videoConstraints && videoConstraints.deviceId)
-            ? { facingMode: tryFacing, width: { ideal: 4000 }, height: { ideal: 3000 } }
+            ? { facingMode: tryFacing, width: { ideal: 2560 }, height: { ideal: 1920 } }
             : videoConstraints;
 
         const stream = await withTimeout(
@@ -1217,12 +1239,20 @@ async function openCameraStreamWithRetry(videoConstraints, expectedSession = cam
                 return null;
             }
             const track = stream.getVideoTracks()[0];
-            if (track && track.label) {
+            if (track) {
                 const s = typeof track.getSettings === "function" ? track.getSettings() : {};
-                const resTag = (s.width && s.height) ? ` • ${s.width}×${s.height}` : "";
-                lastSelectedLensInfo = `${track.label}${resTag}`;
+                if (track.label) {
+                    const resTag = (s.width && s.height) ? ` • ${s.width}×${s.height}` : "";
+                    lastSelectedLensInfo = `${track.label}${resTag}`;
+                }
+                // Assicura che la torcia parta spenta sul nuovo stream
+                if (tryFacing === "environment" && typeof track.applyConstraints === "function") {
+                    track.applyConstraints({ advanced: [{ torch: false }] }).catch(() => { });
+                }
             }
-            analyzeAndPickBestCamera(tryFacing).catch(() => { });
+            if (!bestCameraScanDone) {
+                analyzeAndPickBestCamera(tryFacing, true).catch(() => { });
+            }
             return stream;
         }
         await new Promise(r => setTimeout(r, 350));
@@ -1318,9 +1348,10 @@ function triggerFlashStrobeVisual(durationMs = 70) {
 
 async function setTrackTorch(track, enabled) {
     if (!track || track.readyState === "ended" || typeof track.applyConstraints !== "function") return false;
+    const timeoutMs = enabled ? 700 : 1200;
     const okAdv = await withTimeout(
         track.applyConstraints({ advanced: [{ torch: enabled }] }).then(() => true),
-        700,
+        timeoutMs,
         false
     );
     if (okAdv) {
@@ -1329,7 +1360,7 @@ async function setTrackTorch(track, enabled) {
     }
     const okDirect = await withTimeout(
         track.applyConstraints({ torch: enabled }).then(() => true),
-        500,
+        enabled ? 500 : 900,
         false
     );
     if (okDirect) {
@@ -1340,7 +1371,7 @@ async function setTrackTorch(track, enabled) {
     return false;
 }
 
-function waitForLitVideoFrames(video, minMs = 520, minFrames = 6, maxMs = 850) {
+function waitForLitVideoFrames(video, minMs = 240, minFrames = 3, maxMs = 450) {
     return new Promise((resolve) => {
         const start = performance.now();
         let frames = 0;
@@ -1369,9 +1400,13 @@ function waitForLitVideoFrames(video, minMs = 520, minFrames = 6, maxMs = 850) {
 
 async function stopTorchAndResetStream(track, restartStreamFn, mySession) {
     await setTrackTorch(track, false);
-    await new Promise(r => setTimeout(r, 60));
-    if (track && track.readyState !== "ended") await setTrackTorch(track, false);
+    await new Promise(r => setTimeout(r, 120));
+    if (track && track.readyState !== "ended") {
+        await setTrackTorch(track, false);
+        await new Promise(r => setTimeout(r, 80));
+    }
 
+    activeTorchTrack = null;
     stopActiveMediaTracks();
     if (track && track.readyState !== "ended") {
         try { track.stop(); } catch (e) { }
@@ -1384,7 +1419,7 @@ async function stopTorchAndResetStream(track, restartStreamFn, mySession) {
         isCameraRestarting = true;
         const restartJob = (async () => {
             try {
-                await new Promise(r => setTimeout(r, 380));
+                await new Promise(r => setTimeout(r, 420));
                 if (mySession !== cameraSessionSeq) return;
                 await restartStreamFn();
             } catch (e) {
@@ -1427,7 +1462,7 @@ async function captureFrameWithSyncedFlash(video, targetRatio, opts = {}) {
         const frontFlash = document.getElementById("frontScreenFlash");
         if (frontFlash) frontFlash.classList.add("lit");
         try {
-            await waitForLitVideoFrames(video, 220, 3, 420);
+            await waitForLitVideoFrames(video, 200, 3, 380);
             if (mySession !== cameraSessionSeq) return { canvas: null, hardwareFlashFired: false };
             if (onShutterFire) onShutterFire();
             blinkCurtain(curtainMinMs);
@@ -1447,7 +1482,7 @@ async function captureFrameWithSyncedFlash(video, targetRatio, opts = {}) {
             let capturedCanvas = null;
             const curtainStart = performance.now();
             try {
-                await waitForLitVideoFrames(video, 520, 6, 850);
+                await waitForLitVideoFrames(video, 240, 3, 450);
                 if (mySession !== cameraSessionSeq || !video.videoWidth) {
                     return { canvas: null, hardwareFlashFired: false };
                 }
@@ -1457,7 +1492,7 @@ async function captureFrameWithSyncedFlash(video, targetRatio, opts = {}) {
                     curtainEl.classList.add("blink");
                 }
                 capturedCanvas = drawCroppedToCanvas(video, video.videoWidth, video.videoHeight, targetRatio, false, maxLongSide);
-                await new Promise(r => setTimeout(r, 50));
+                await new Promise(r => setTimeout(r, 35));
             } finally {
                 try {
                     await stopTorchAndResetStream(track, restartStreamFn, mySession);
@@ -1751,7 +1786,7 @@ async function refreshDiagSummary() {
             const devs = await navigator.mediaDevices.enumerateDevices();
             const cams = devs.filter(d => d.kind === "videoinput");
             document.getElementById("diagCams").textContent = `${cams.length} sensori`;
-            await analyzeAndPickBestCamera("environment");
+            await analyzeAndPickBestCamera("environment", true);
             const lensEl = document.getElementById("diagBestLens");
             if (lensEl) {
                 const best = bestCameraDeviceCache.environment;
@@ -2025,7 +2060,7 @@ function initCoreEventListeners() {
         }
 
         const backupPayload = {
-            app: "AnalogPhotoLab", version: "3.4", exportedAt: new Date().toISOString(),
+            app: "AnalogPhotoLab", version: "3.5", exportedAt: new Date().toISOString(),
             films, rolls: serRolls, vintageRolls: serVRolls, polaroidShots: serPShots
         };
         const blob = new Blob([JSON.stringify(backupPayload)], { type: "application/json" });
