@@ -11,12 +11,12 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Gloria+Hallelujah&family=Homemade+Apple&family=Indie+Flower&family=Kalam:wght@400;700&family=Nothing+You+Could+Do&family=Patrick+Hand&family=Permanent+Marker&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Reenie+Beanie&family=Righteous&family=Shadows+Into+Light&family=Share+Tech+Mono&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=4.0.0-phase6" />
+  <link rel="stylesheet" href="style.css?v=4.0" />
 </head>
 
 <body>
 
-  <!-- Lampo flash Xenon / pre-flash schermo camera frontale -->
+  <!-- Flash schermo per camera frontale -->
   <div id="frontScreenFlash"></div>
 
   <!-- =========================================================
@@ -73,7 +73,7 @@
                 <strong>Polaroid</strong>
                 <span class="shelf-badge" id="homePolaroidStatusBadge">0 scatti</span>
               </div>
-              <small>Scatto istantaneo con sviluppo dal vivo, dedica scritta a mano, sticker e WhatsApp.</small>
+              <small>Scatto istantaneo con sviluppo accelerato, dedica scritta a mano, sticker e WhatsApp.</small>
               <div class="shelf-foot">
                 <span class="shelf-cta">Scatta ora →</span>
                 <button type="button" class="shelf-sub-btn" id="homePolaroidGalleryBtn">Galleria (0)</button>
@@ -114,8 +114,7 @@
                 <strong>Usa &amp; Getta</strong>
                 <span class="shelf-badge" id="homeDisposableStatusBadge">Pronto</span>
               </div>
-              <small>Rullini automatici per ogni epoca (dagli anni '40 ai 2000), rotella meccanica e light
-                leaks.</small>
+              <small>Rullini per ogni epoca (dagli anni '40 agli anni '90), rotella meccanica e fuoco 1m–∞.</small>
               <div class="shelf-foot">
                 <span class="shelf-cta" id="homeDisposableCta">Carica Usa &amp; Getta →</span>
                 <button type="button" class="shelf-sub-btn" id="homeDisposableArchiveBtn">Archivio (0)</button>
@@ -249,8 +248,8 @@
         </div>
         <div class="helper-tip">
           Le pellicole <b>Negativo Colore (C-41)</b> e <b>Bianco &amp; Nero</b> dopo lo sviluppo appariranno come veri
-          negativi sul tavolo luminoso. Le <b>Diapositive</b> mostrano subito il positivo trasparente. Acquisizione ed
-          esportazione lavorano sempre alla <b>massima risoluzione nativa</b>.
+          negativi sul tavolo luminoso. Le <b>Diapositive</b> mostrano subito il positivo trasparente. Pellicola e carta
+          sono ora completamente separate.
         </div>
         <div class="film-grid" id="loadFilmGrid"></div>
 
@@ -546,7 +545,7 @@
         <div class="pol-card-ejecting" id="polaroidEjectCard">
           <div class="pol-card-inner" id="polaroidEjectFrame">
             <canvas id="polaroidLiveCanvas"></canvas>
-            <div class="pol-card-chin" id="polaroidEjectChin">Sviluppo chimico...</div>
+            <div class="pol-card-chin" id="polaroidEjectChin">Sviluppo accelerato...</div>
           </div>
           <div class="pol-dev-bar-row">
             <span id="polaroidDevStatusTxt">👋 Sventola col dito per rivelare... 0%</span>
@@ -615,7 +614,7 @@
   </div>
 
   <!-- =========================================================
-       VIEW 2PG: GALLERIA POLAROID (STILE BACHECA CHIARA + MULTI-SELEZIONE)
+       VIEW 2PG: GALLERIA POLAROID (MULTI-SELEZIONE + CESTINO)
        ========================================================= -->
   <div id="view-polaroid-gallery" class="view">
     <header>
@@ -655,7 +654,7 @@
     </div>
   </div>
 
-  <!-- Modal dettaglio Polaroid (STILE FLAT POP CHIARO + SCORRIMENTO + CESTINO) -->
+  <!-- Modal dettaglio Polaroid -->
   <div id="polaroidDetailModal" class="full-modal pop-light-modal">
     <header class="pop-modal-header">
       <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
@@ -676,7 +675,7 @@
     </header>
 
     <div class="pol-detail-dev-banner" id="polaroidDetailDevBanner" style="display:none;">
-      <span id="polaroidDetailDevText">🧪 Sviluppo chimico in corso... 0% (sventola col dito!)</span>
+      <span id="polaroidDetailDevText">🧪 Sviluppo accelerato... 0% (sventola col dito!)</span>
       <button type="button" class="pop-btn pop-btn-accent" id="polaroidDetailCompleteDevBtn"
         style="padding:5px 10px; font-size:10.5px;">Completa ora</button>
     </div>
@@ -741,7 +740,7 @@
     </div>
   </div>
 
-  <!-- Modal Scelta Condivisione WhatsApp (STILE FLAT POP CHIARO) -->
+  <!-- Modal Scelta Condivisione WhatsApp -->
   <div id="polaroidShareModal" class="vf-modal-overlay" style="z-index:65; position:fixed;">
     <div class="pol-share-sheet pop-share-light">
       <div class="pol-share-header">
@@ -777,7 +776,7 @@
   </div>
 
   <!-- =========================================================
-       VIEW 2D: SETUP & ARCHIVIO — USA & GETTA (FLAT POP CHIARO)
+       VIEW 2D: SETUP & ARCHIVIO — USA & GETTA ('40–'90)
        ========================================================= -->
   <div id="view-disposable-load" class="view pop-light-view">
     <header class="pop-modal-header">
@@ -797,8 +796,8 @@
           <span>1. Scegli la Decade Iconica</span>
         </div>
         <p class="pop-card-desc">
-          Carica la macchinetta dell'epoca che preferisci: cambiano colori, ottica fissa (1m–∞), rotella e datario.
-          Potrai sempre regolare o togliere gli effetti su ogni foto dopo lo sviluppo!
+          Carica la macchinetta dell'epoca che preferisci: cambiano ottica (1m–∞), emulsione, rotella e datario. Potrai
+          sempre regolare o togliere ogni effetto dopo lo sviluppo!
         </p>
 
         <div class="vintage-decade-grid" id="vintageDecadeGrid"></div>
@@ -893,7 +892,7 @@
 
     <div class="vintage-deck">
       <div class="vintage-toggles-row">
-        <button type="button" class="vintage-chip active" id="vintageRandomBtn">✨ Casuali: ON</button>
+        <button type="button" class="vintage-chip" id="vintageRandomBtn">✨ Difetti: OFF</button>
         <button type="button" class="vintage-chip active" id="vintageDateBtn">📅 Data: Era</button>
         <button type="button" class="disp-flash-charge-btn" id="vintageFlashChargeBtn">
           <span class="neon-ready-led" id="vintageFlashNeonLed"></span>
@@ -938,7 +937,7 @@
   </div>
 
   <!-- =========================================================
-       VIEW 2C: GALLERIA RULLINO USA & GETTA SVILUPPATO (MULTI-SELEZIONE + CESTINO)
+       VIEW 2C: GALLERIA RULLINO USA & GETTA SVILUPPATO
        ========================================================= -->
   <div id="view-vintage-lab" class="view pop-light-view">
     <header class="pop-modal-header">
@@ -978,7 +977,7 @@
     </div>
   </div>
 
-  <!-- Modal dettaglio + Editor Effetti Vintage Post-Scatto (SCORRIMENTO + CESTINO) -->
+  <!-- Modal dettaglio + Editor Effetti Vintage Post-Scatto -->
   <div id="vintageDetailModal" class="full-modal pop-light-modal">
     <header class="pop-modal-header">
       <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
@@ -1024,11 +1023,11 @@
         <div class="slider-row"><label>Light Leaks</label><input type="range" id="vEditLeakSlider" min="0" max="1.0"
             step="0.05" value="0" /><span id="vEditLeakVal">0%</span></div>
         <div class="slider-row"><label>Bloom / Alone</label><input type="range" id="vEditBloomSlider" min="0" max="1.0"
-            step="0.05" value="0.40" /><span id="vEditBloomVal">40%</span></div>
+            step="0.05" value="0.22" /><span id="vEditBloomVal">22%</span></div>
         <div class="slider-row"><label>Aberr. Crom.</label><input type="range" id="vEditCaSlider" min="0" max="1.0"
-            step="0.05" value="0.45" /><span id="vEditCaVal">45%</span></div>
+            step="0.05" value="0.30" /><span id="vEditCaVal">30%</span></div>
         <div class="slider-row"><label>Vignetta Lente</label><input type="range" id="vEditVigSlider" min="0" max="1.0"
-            step="0.05" value="0.42" /><span id="vEditVigVal">42%</span></div>
+            step="0.05" value="0.34" /><span id="vEditVigVal">34%</span></div>
         <div class="slider-row"><label>Macchie Chim.</label><input type="range" id="vEditChemSlider" min="0" max="1.0"
             step="0.05" value="0" /><span id="vEditChemVal">0%</span></div>
         <div class="slider-row"><label>Patina Arch.</label><input type="range" id="vEditAgedSlider" min="0" max="1.0"
@@ -1206,7 +1205,7 @@
   </div>
 
   <!-- =========================================================
-       MODAL INGRANDITORE / STAMPA (SIMULAZIONE PELLICOLE DIDATTICA)
+       MODAL INGRANDITORE / STAMPA
        ========================================================= -->
   <div id="printModal">
     <header>
@@ -1244,15 +1243,14 @@
         <div class="preset-strip" id="printPresetStrip"></div>
 
         <div class="helper-tip" id="paperCompatibilityHint">
-          Scegli una carta fotografica reale: le carte <b>B&amp;N</b> stampano sempre in monocromia (anche da negativo
-          colore!) e usano i filtri <b>Grado 00–5</b>. Le carte <b>RA-4 Colore</b> usano la <b>Testa Dicromatica
-            C/M/Y</b>.
+          Scegli una carta fotografica reale: le carte <b>B&amp;N</b> stampano sempre in monocromia con le curve
+          <b>Grado 00–5</b>. Le carte <b>RA-4 / Positivo Diretto</b> usano la <b>Testa Dicromatica C/M/Y</b>.
         </div>
 
         <div class="card-title" style="margin-top:2px;"><span>Carte Bianco &amp; Nero (Gelatina d'Argento)</span></div>
         <div class="paper-grid" id="paperGroupBW"></div>
 
-        <div class="card-title" style="margin-top:4px;"><span>Carte Colore RA-4 &amp; Diapositive</span></div>
+        <div class="card-title" style="margin-top:4px;"><span>Carte Colore RA-4 &amp; Positivo Diretto</span></div>
         <div class="paper-grid" id="paperGroupColor"></div>
       </div>
 
@@ -1295,8 +1293,7 @@
           <span id="prTimeVal">12.0s</span>
           <button type="button" class="slider-reset-btn" data-reset-print="time" title="Reset Timer">↺</button>
         </div>
-        <div class="param-explain">Più secondi di esposizione = stampa più scura e profonda; meno secondi = stampa più
-          chiara.</div>
+        <div class="param-explain">Controllo relativo: raddoppiare i secondi = +1 stop di esposizione sulla carta.</div>
 
         <div class="slider-row">
           <label>Diaframma Ob.</label>
@@ -1304,23 +1301,25 @@
           <span id="prLensApVal">f/8.0</span>
           <button type="button" class="slider-reset-btn" data-reset-print="enlargerApIdx" title="Reset f/8.0">↺</button>
         </div>
-        <div class="param-explain">L'obiettivo dell'ingranditore rende al massimo a f/8–f/11; a f/2.8 aumenta luminosità
-          e caduta ai bordi.</div>
+        <div class="param-explain">Ogni stop reale dell'obiettivo (f/2.8–f/16) varia l'esposizione di ±1 EV; massima
+          nitidezza a f/8–f/11.</div>
 
         <div id="bwGradeBlock" class="enlarger-subblock">
-          <div class="card-title"><span>Filtro Multigrade (Contrasto Carta B&amp;N)</span></div>
+          <div class="card-title"><span>Filtro Multigrade (Curve Carta B&amp;N)</span></div>
           <div class="slider-row">
             <label>Filtro Grado</label>
             <input type="range" id="prGradeSlider" min="0" max="5" step="0.5" value="2.5" />
             <span id="prGradeVal">Gr. 2.5</span>
             <button type="button" class="slider-reset-btn" data-reset-print="grade" title="Reset Grado">↺</button>
           </div>
-          <div class="param-explain">Grado 00–1.5 (luce gialla) ammorbidisce i contrasti; Grado 2.5 è neutro; Grado 4–5
-            (luce magenta) rende neri e bianchi molto incisivi.</div>
+          <div class="param-explain">Grado 00–1.5 ammorbidisce luci/ombre; Grado 2.5 è neutro; Grado 4–5 spinge pendenza
+            centrale e neri profondi.</div>
         </div>
 
         <div id="ra4HeadBlock" class="enlarger-subblock">
           <div class="card-title"><span>Testa Dicromatica Colore (Filtrazione C/M/Y)</span></div>
+          <button type="button" class="btn btn-gold-outline" id="prLightingShiftBtn"
+            style="display:none; width:100%; font-size:11px;">💡 Luce: Tungsteno (Filtro 85B OFF)</button>
           <div class="param-explain" id="ra4PhysicsExplain">
             Nella stampa da <b>negativo colore</b> i filtri agiscono in modo sottrattivo: aggiungere <b>+Giallo (Y)</b>
             blocca la luce blu rendendo la stampa più <b>Blu</b>; <b>+Magenta (M)</b> la rende più <b>Verde</b>;
@@ -1367,8 +1366,8 @@
 
         <div class="slider-row" style="margin-top:2px;">
           <label>Bruciatura Bordi</label>
-          <input type="range" id="prBurnSlider" min="0" max="1" step="0.05" value="0.10" />
-          <span id="prBurnVal">10%</span>
+          <input type="range" id="prBurnSlider" min="0" max="1" step="0.05" value="0.08" />
+          <span id="prBurnVal">8%</span>
           <button type="button" class="slider-reset-btn" data-reset-print="burn" title="Reset Bruciatura">↺</button>
         </div>
         <div class="param-explain">Simula la mascheratura manuale con cartoncino per esporre di più gli angoli (burning)
@@ -1477,8 +1476,8 @@
           <span id="prPaperTexVal">100%</span>
           <button type="button" class="slider-reset-btn" data-reset-print="paperTexScale" title="Reset Fibra">↺</button>
         </div>
-        <div class="param-explain">La trama micro-fibrosa della superficie cartacea (quasi assente su carte lucide RC,
-          visibile su baritate cotone). L'esportazione avviene sempre alla massima risoluzione nativa.</div>
+        <div class="param-explain">La trama micro-fibrosa della superficie cartacea. L'esportazione avviene sempre alla
+          massima risoluzione nativa.</div>
       </div>
 
       <div class="print-footer-hint">
@@ -1496,7 +1495,7 @@
         <button class="btn back-nav-btn" id="cancelLabModalBtn">← Indietro</button>
         <div class="brand" style="min-width:0;">
           <h1>Lab Emulsioni</h1>
-          <span>Crea o modifica pellicole</span>
+          <span>Anteprima pura emulsione (senza carta)</span>
         </div>
       </div>
       <div style="display:flex; gap:5px; flex-shrink:0;">
@@ -1547,7 +1546,7 @@
           <button type="button" class="iso-chip" data-iso="3200">3200</button>
         </div>
         <span style="font-size:10px; color:var(--muted);" id="labIsoHint">
-          ISO/EI modifica la sensibilità di riferimento dell'esposimetro, non la formula dell'emulsione. Grana e curva tonale dipendono dalla pellicola; push/pull agisce invece sullo sviluppo.
+          Cambiare ISO scala grana e risposta rispetto alla base nominale dell'emulsione senza deriva cumulativa.
         </span>
 
         <div class="lab-brand-color-row">
@@ -1632,21 +1631,18 @@
           <span>📸 Cos'è Analog Lab — Le 3 Fotocamere</span>
         </div>
         <p class="pop-card-desc">
-          <b>Analog Lab</b> trasforma il tuo smartphone in tre diverse fotocamere analogiche reali, elaborando ogni
-          scatto
-          alla massima risoluzione nativa del sensore:
+          <b>Analog Lab</b> trasforma il tuo smartphone in tre fotocamere analogiche con motore WebGL FBO multi-pass ad
+          alta velocità:
         </p>
         <div class="diag-modes-list">
-          <div><b>📷 Polaroid:</b> scatto istantaneo con 6 pellicole classiche, sviluppo chimico dal vivo (~2 minuti, o
-            ~1
-            minuto sventolando col dito!), dedica scritta a mano con 10 font, sticker personalizzati e invio diretto su
-            WhatsApp (come Foto o Documento PDF senza compressione).</div>
+          <div><b>📷 Polaroid:</b> scatto istantaneo con 6 emulsioni autonome, sviluppo chimico accelerato (~2 min, o
+            ~1 min sventolando col dito!), dedica scritta a mano con 10 font, sticker e invio istantaneo su WhatsApp.
+          </div>
           <div><b>⚡ Usa &amp; Getta:</b> fotocamera compatta con rotella da girare, condensatore flash e messa a fuoco
-            fissa 1m–∞; rullini per ogni epoca (dagli anni '40 ai 2000) con corpo macchina, tasto scatto e datario
-            fedeli all'epoca scelta.
+            fissa 1m–∞; 6 rullini per epoca (dagli anni '40 agli anni '90) con corpo macchina e datario distintivi.
           </div>
           <div><b>🎞️ Pellicole 35mm:</b> simulazione meccanica completa (leva caricamento, modalità M/Av/Tv/Auto,
-            riavvolgimento, sviluppo in Camera Oscura con negativi sul tavolo luminoso e stampa all'Ingranditore).</div>
+            riavvolgimento, Camera Oscura, tavolo luminoso e Ingranditore con 9 carte fotografiche reali).</div>
         </div>
       </div>
 
@@ -1665,7 +1661,7 @@
       <div class="pop-card">
         <div class="pop-card-title"><span>⚡ Test Sensore &amp; Benchmark GPU</span></div>
         <p class="pop-card-desc">
-          Verifica la risoluzione reale concessa dal sensore e misura la velocità di sviluppo WebGL a piena risoluzione.
+          Verifica la risoluzione reale concessa dal sensore, il supporto Flash/Torcia e la velocità GPU WebGL.
         </p>
         <div class="diag-grid">
           <div class="diag-stat"><small>Risoluzione Sensore Live</small><strong id="diagSensorRes">Non testato</strong>
@@ -1680,513 +1676,14 @@
     </div>
   </div>
 
-  <!-- SHADERS WEBGL (SIMULAZIONE 35MM & POLAROID) -->
-  <script id="vs" type="x-shader/x-vertex">
-  attribute vec2 a_position;
-  attribute vec2 a_texCoord;
-  varying vec2 v_texCoord;
-  void main() {
-    gl_Position = vec4(a_position, 0.0, 1.0);
-    v_texCoord = a_texCoord;
-  }
-  </script>
-
-  <script id="fs" type="x-shader/x-fragment">
-    precision highp float;
-
-    uniform sampler2D u_image;
-    uniform vec2 u_srcResolution;
-    uniform vec2 u_outResolution;
-    uniform float u_zoom;
-    uniform float u_rotationRad;
-    uniform vec2 u_pan;
-    uniform float u_coverScale;
-    uniform bool u_showOriginal;
-
-    uniform float u_exposure;
-    uniform float u_toe;
-    uniform float u_shoulder;
-    uniform float u_contrast;
-    uniform float u_fadeBlack;
-
-    uniform bool u_isBW;
-    uniform bool u_orthoBW;
-    uniform vec3 u_wbGain;
-    uniform mat3 u_colorMatrix;
-    uniform float u_saturation;
-    uniform vec3 u_shadowTint;
-    uniform vec3 u_highlightTint;
-    uniform vec3 u_bwWeights;
-
-    uniform vec3 u_shadowLift;
-    uniform vec3 u_midGain;
-    uniform vec3 u_highGain;
-
-    uniform float u_halation;
-    uniform float u_halThreshold;
-    uniform vec3 u_halationColor;
-    uniform float u_bloom;
-    uniform float u_lensVignette;
-    uniform float u_lensSoftness;
-    uniform float u_chromaticAberration;
-    uniform float u_barrelDistort;
-    uniform float u_flashFalloff;
-
-    uniform bool u_paperIsBW;
-    uniform float u_paperDmax;
-    uniform vec3 u_paperBaseTint;
-    uniform vec3 u_paperShadowTint;
-    uniform vec3 u_paperHighTint;
-    uniform float u_paperTexture;
-    uniform float u_paperTextureScale;
-    uniform float u_edgeBurn;
-    uniform float u_tonerType;
-    uniform float u_tonerAmount;
-    uniform bool u_testStrip;
-    uniform int u_negativeMode;
-
-    uniform float u_defectSeed;
-    uniform float u_lightLeakAmount;
-    uniform float u_chemStainAmount;
-    uniform float u_agedPaperAmount;
-    uniform float u_scratchesAmount;
-
-    uniform float u_grain;
-    uniform float u_grainSize;
-
-    varying vec2 v_texCoord;
-
-    vec2 computeSourceUV(vec2 outUV) {
-      vec2 pOut = (outUV - 0.5) * u_outResolution;
-      float minOut = min(u_outResolution.x, u_outResolution.y);
-      vec2 pZoomed = (pOut / max(1.0, u_zoom * u_coverScale)) - (u_pan * minOut);
-      float c = cos(u_rotationRad);
-      float s = sin(u_rotationRad);
-      vec2 pRot = vec2(pZoomed.x * c - pZoomed.y * s, pZoomed.x * s + pZoomed.y * c);
-      vec2 uv = pRot / u_srcResolution + 0.5;
-      if (u_barrelDistort > 0.0005) {
-        vec2 d = uv - 0.5;
-        float r2 = dot(d, d);
-        float zoomComp = 1.0 - u_barrelDistort * 0.55;
-        uv = 0.5 + d * zoomComp * (1.0 + u_barrelDistort * r2);
-      }
-      return uv;
-    }
-
-    float hash12(vec2 p) {
-      vec3 p3  = fract(vec3(p.xyx) * 0.1031);
-      p3 += dot(p3, p3.yzx + 33.33);
-      return fract((p3.x + p3.y) * p3.z);
-    }
-
-    float valueNoise(vec2 p) {
-      vec2 i = floor(p);
-      vec2 f = fract(p);
-      f = f * f * (3.0 - 2.0 * f);
-      return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), f.x),
-                 mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), f.x), f.y);
-    }
-
-    float fbm(vec2 p) {
-      float v = 0.0;
-      float amp = 0.5;
-      for (int i = 0; i < 4; i++) {
-        v += amp * valueNoise(p);
-        p *= 2.03;
-        amp *= 0.5;
-      }
-      return v;
-    }
-
-    float organicGrain(vec2 uv, float seed) {
-      float fine = (hash12(uv + seed) + hash12(uv * 1.41 + seed + 13.7)) - 1.0;
-      float clump = (hash12(floor(uv * 0.52) + seed * 1.7) + hash12(floor(uv * 0.52) * 1.33 + seed)) - 1.0;
-      return mix(fine, clump, 0.45);
-    }
-
-    vec3 filmicCurve(vec3 x, float toeLift, float shoulderStrength, float contrast) {
-      x = max(x, vec3(0.0));
-      vec3 rolled = x / (1.0 + x * shoulderStrength);
-      rolled *= (1.0 + shoulderStrength * 0.88);
-      vec3 sCurve = smoothstep(0.0, 1.0, mix(rolled, rolled * rolled * (3.0 - 2.0 * rolled), contrast));
-      return mix(vec3(toeLift), vec3(1.0), sCurve);
-    }
-
-    vec3 sampleWithCA(vec2 uv, float distSqSrc) {
-      if (u_chromaticAberration <= 0.001) {
-        return texture2D(u_image, uv).rgb;
-      }
-      float edgeCA = smoothstep(0.28, 1.0, distSqSrc);
-      vec2 dir = (uv - 0.5) * edgeCA * (u_chromaticAberration * 0.0055);
-      float r = texture2D(u_image, clamp(uv + dir, 0.001, 0.999)).r;
-      float g = texture2D(u_image, uv).g;
-      float b = texture2D(u_image, clamp(uv - dir * 1.15, 0.001, 0.999)).b;
-      return vec3(r, g, b);
-    }
-
-    void computeOpticalEffects(vec2 uv, vec2 optUnit, float threshold, out vec3 halationOut, out vec3 bloomOut) {
-      vec3 halAccum = vec3(0.0);
-      vec3 bloomAccum = vec3(0.0);
-      float wHalTotal = 0.0;
-      float wBloomTotal = 0.0;
-
-      for (int i = 0; i < 16; i++) {
-        float angle = float(i) * 2.3999632;
-        float normDist = sqrt(float(i + 1) / 16.0);
-
-        vec2 offH = vec2(cos(angle), sin(angle)) * (normDist * 16.0) * optUnit;
-        vec3 sH = texture2D(u_image, clamp(uv + offH, 0.001, 0.999)).rgb;
-        float lumH = dot(sH, vec3(0.299, 0.587, 0.114));
-        float bright = max(0.0, lumH - threshold) / max(0.05, 1.0 - threshold);
-        float wH = 1.0 - normDist * 0.65;
-        halAccum += sH * (bright * bright) * wH;
-        wHalTotal += wH;
-
-        vec2 offB = vec2(cos(angle + 0.5), sin(angle + 0.5)) * (normDist * 18.0) * optUnit;
-        vec3 sB = texture2D(u_image, clamp(uv + offB, 0.001, 0.999)).rgb;
-        float lumB = dot(sB, vec3(0.299, 0.587, 0.114));
-        float bBright = max(0.0, lumB - 0.86) / 0.14;
-        float wB = 1.0 - normDist * 0.55;
-        bloomAccum += sB * (bBright * bBright) * wB;
-        wBloomTotal += wB;
-      }
-      halationOut = halAccum / max(wHalTotal, 0.0001);
-      bloomOut = bloomAccum / max(wBloomTotal, 0.0001);
-    }
-
-    void main() {
-      vec2 srcUV = computeSourceUV(v_texCoord);
-      if (srcUV.x < 0.0 || srcUV.x > 1.0 || srcUV.y < 0.0 || srcUV.y > 1.0) {
-        gl_FragColor = vec4(0.04, 0.04, 0.045, 1.0);
-        return;
-      }
-
-      if (u_showOriginal) {
-        gl_FragColor = vec4(texture2D(u_image, srcUV).rgb, 1.0);
-        return;
-      }
-
-      vec2 centeredSrc = srcUV - 0.5;
-      float distSqSrc = dot(centeredSrc, centeredSrc) * 2.0;
-
-      vec2 centeredOut = v_texCoord - 0.5;
-      float distSqOut = dot(centeredOut, centeredOut) * 2.0;
-
-      float srcAspect = u_srcResolution.x / max(1.0, u_srcResolution.y);
-      vec2 normAspect = vec2(1.0 / max(1.0, srcAspect), min(1.0, srcAspect));
-      vec2 optUnit = normAspect * 0.0011;
-      vec2 softUnit = normAspect * 0.00085;
-
-      vec3 baseRgb = sampleWithCA(srcUV, distSqSrc);
-
-      if (u_lensSoftness > 0.001) {
-        float edgeBlur = smoothstep(0.35, 1.0, distSqSrc);
-        float blurRad = u_lensSoftness * edgeBlur * 2.2;
-        if (blurRad > 0.04) {
-          vec3 bSum = baseRgb;
-          bSum += sampleWithCA(clamp(srcUV + vec2(blurRad, 0.0) * softUnit, 0.001, 0.999), distSqSrc);
-          bSum += sampleWithCA(clamp(srcUV - vec2(blurRad, 0.0) * softUnit, 0.001, 0.999), distSqSrc);
-          bSum += sampleWithCA(clamp(srcUV + vec2(0.0, blurRad) * softUnit, 0.001, 0.999), distSqSrc);
-          bSum += sampleWithCA(clamp(srcUV - vec2(0.0, blurRad) * softUnit, 0.001, 0.999), distSqSrc);
-          baseRgb = bSum * 0.2;
-        }
-      }
-
-      float stripEV = 0.0;
-      float stripDivider = 0.0;
-      if (u_testStrip) {
-        float xClamped = clamp(v_texCoord.x, 0.0, 0.9999);
-        float band = floor(xClamped * 5.0);
-        stripEV = (band - 2.0) * 0.5;
-        float fBand = fract(xClamped * 5.0);
-        if (band > 0.0 && fBand < 0.012) stripDivider = 1.0;
-      }
-
-      vec3 col = pow(max(baseRgb, vec3(0.0001)), vec3(2.2));
-      col *= pow(2.0, clamp(u_exposure + stripEV, -6.0, 6.0));
-      col *= u_wbGain;
-
-      if (u_flashFalloff > 0.001) {
-        float radial = smoothstep(0.02, 0.95, distSqSrc);
-        float flashGain = mix(2.05, 0.38, pow(radial, 0.85));
-        vec3 xenonTint = mix(vec3(0.99, 1.00, 1.05), vec3(1.00, 0.98, 0.95), radial);
-        col *= mix(vec3(1.0), xenonTint * flashGain, u_flashFalloff);
-      }
-
-      float lensVig = 1.0 - clamp(distSqSrc * u_lensVignette, 0.0, 0.58);
-      float paperBurn = 1.0 - clamp(distSqOut * (u_edgeBurn * 0.45), 0.0, 0.52);
-      col *= lensVig * paperBurn;
-
-      if (u_halation > 0.001 || u_bloom > 0.001) {
-        vec3 halVec, bloomVec;
-        computeOpticalEffects(srcUV, optUnit, u_halThreshold, halVec, bloomVec);
-        col += halVec * u_halationColor * u_halation;
-        col += bloomVec * u_bloom;
-      }
-
-      if (u_chemStainAmount > 0.001) {
-        float amt = clamp(u_chemStainAmount, 0.0, 1.0);
-        float surge1 = fbm(v_texCoord * vec2(2.8, 5.2) + vec2(u_defectSeed * 11.3, u_defectSeed * 7.1));
-        float surge2 = fbm(v_texCoord * vec2(6.5, 3.0) - vec2(u_defectSeed * 5.7, u_defectSeed * 13.9));
-        float blotchMask = smoothstep(0.32, 0.78, surge1 * 0.65 + surge2 * 0.35);
-
-        float streakCoord = v_texCoord.x * 14.0 + fbm(v_texCoord * 5.0 + u_defectSeed * 9.0) * 2.2;
-        float drip = smoothstep(0.74, 0.92, valueNoise(vec2(streakCoord, v_texCoord.y * 1.6 + u_defectSeed * 4.0)));
-
-        float spotField = fbm(v_texCoord * 8.5 + u_defectSeed * 23.0);
-        float spotCore = smoothstep(0.66, 0.84, spotField);
-        float spotRing = smoothstep(0.58, 0.66, spotField) * (1.0 - smoothstep(0.66, 0.74, spotField));
-
-        float densitySwing = mix(1.0, mix(0.45, 1.65, blotchMask), amt * 0.90);
-        col *= densitySwing;
-
-        vec3 chemTintShift = mix(vec3(1.18, 0.86, 0.72), vec3(0.76, 1.06, 1.22), surge2);
-        col = mix(col, col * chemTintShift, blotchMask * amt * 0.75);
-
-        col *= (1.0 - drip * amt * 0.40);
-        col += vec3(0.18, 0.11, 0.04) * drip * amt;
-        col = col * (1.0 - spotRing * amt * 0.50) + vec3(0.24, 0.17, 0.08) * spotCore * amt;
-      }
-
-      col = pow(max(col, vec3(0.0001)), vec3(1.0 / 2.2));
-      // Il toe appartiene alla curva dell'emulsione; la patina di carta non altera il negativo.
-      float effectiveToe = max(0.0, u_toe + u_fadeBlack);
-      col = filmicCurve(col, effectiveToe, u_shoulder, u_contrast);
-
-      if (u_isBW) {
-        vec3 weights = u_orthoBW ? vec3(0.14, 0.52, 0.34) : u_bwWeights;
-        float bw = dot(col, weights);
-        col = vec3(bw);
-        col = mix(col * u_shadowTint, col * u_highlightTint, bw);
-      } else {
-        col = u_colorMatrix * col;
-        float luma = dot(col, vec3(0.299, 0.587, 0.114));
-        col = mix(vec3(luma), col, u_saturation);
-        col = mix(col * u_shadowTint, col * u_highlightTint, clamp(luma, 0.0, 1.0));
-      }
-
-      float gLuma = clamp(dot(col, vec3(0.299, 0.587, 0.114)), 0.0, 1.0);
-      float shadowW = pow(max(1.0 - gLuma, 0.0001), 2.2);
-      float midW = 4.0 * gLuma * (1.0 - gLuma);
-      float highW = pow(max(gLuma, 0.0001), 1.8);
-      col += u_shadowLift * shadowW;
-      col = mix(col, col * u_midGain, midW);
-      col = mix(col, col * u_highGain, highW);
-      col = clamp(col, 0.0, 1.0);
-
-      if (u_lightLeakAmount > 0.001) {
-        float amt = clamp(u_lightLeakAmount, 0.0, 1.0);
-        float leakType = fract(u_defectSeed * 17.31);
-        float leakPos = 0.15 + fract(u_defectSeed * 31.73) * 0.70;
-        float nLeak = fbm(v_texCoord * 3.2 + u_defectSeed * 19.0);
-        vec3 leakRGB = vec3(0.0);
-
-        if (leakType < 0.38) {
-          float yTop = leakType < 0.20 ? (1.0 - v_texCoord.y) : v_texCoord.y;
-          float tBand = (yTop - 0.10) * 11.0;
-          float bandY = exp(-(tBand * tBand));
-          float cellX = fract(v_texCoord.x * 7.5 + fract(u_defectSeed * 9.1) + (nLeak - 0.5) * 0.25);
-          float sprocketBox = smoothstep(0.10, 0.34, cellX) * (1.0 - smoothstep(0.52, 0.76, cellX));
-          float fadeSide = smoothstep(0.05, 0.85, v_texCoord.x + 0.18 * nLeak);
-          float spMask = bandY * (0.28 + 0.72 * sprocketBox) * fadeSide * amt * 0.78;
-          vec3 spCol = mix(vec3(0.32, 0.80, 0.78), vec3(1.00, 0.48, 0.14), smoothstep(0.20, 0.85, v_texCoord.x));
-          leakRGB += spCol * spMask;
-
-          float cornerD = length(vec2(v_texCoord.x, yTop));
-          float tCorner = cornerD * 2.1;
-          float cornerGlow = exp(-(tCorner * tCorner)) * amt * 0.45;
-          leakRGB += vec3(0.95, 0.32, 0.36) * cornerGlow;
-        } else {
-          float edgeCoord = leakType < 0.62 ? v_texCoord.x : (leakType < 0.84 ? (1.0 - v_texCoord.x) : (1.0 - v_texCoord.y));
-          float alongCoord = leakType < 0.84 ? v_texCoord.y : v_texCoord.x;
-          float spread = mix(7.5, 3.2, amt);
-          float tEdge = (edgeCoord - 0.01) * (spread + nLeak * 2.2);
-          float edgeBand = exp(-(tEdge * tEdge));
-          float tFocal = (alongCoord - leakPos) * 1.7;
-          float focalSpot = exp(-(tFocal * tFocal));
-          float lMask = clamp(edgeBand * (0.42 + 0.75 * focalSpot) * (0.75 + 0.45 * nLeak) * (amt * 1.15), 0.0, 1.35);
-          leakRGB += vec3(0.98, 0.18, 0.04) * lMask + vec3(0.96, 0.62, 0.12) * pow(max(lMask, 0.0001), 1.65);
-        }
-
-        col = 1.0 - (1.0 - col) * (1.0 - clamp(leakRGB, 0.0, 0.92));
-      }
-
-      if (u_paperIsBW) {
-        float silverLuma = dot(col, vec3(0.30, 0.59, 0.11));
-        col = vec3(silverLuma);
-        if (u_tonerType > 0.5 && u_tonerAmount > 0.001) {
-          float tAmt = clamp(u_tonerAmount, 0.0, 1.0);
-          if (u_tonerType < 1.5) {
-            float deepened = pow(max(silverLuma, 0.0001), mix(1.0, 1.16, tAmt));
-            vec3 selShadow = vec3(0.95, 0.88, 1.04);
-            col = mix(vec3(silverLuma), vec3(deepened) * mix(selShadow, vec3(1.0), smoothstep(0.1, 0.7, silverLuma)), tAmt);
-          } else if (u_tonerType < 2.5) {
-            vec3 sepiaCol = mix(vec3(0.14, 0.08, 0.04), vec3(1.02, 0.93, 0.78), silverLuma);
-            col = mix(vec3(silverLuma), sepiaCol, tAmt * 0.85);
-          } else {
-            vec3 cyanoCol = mix(vec3(0.05, 0.14, 0.34), vec3(0.94, 0.97, 1.0), silverLuma);
-            col = mix(vec3(silverLuma), cyanoCol, tAmt * 0.92);
-          }
-        }
-      }
-
-      if (u_negativeMode == 0) {
-        float blackFloor = max(0.0, (1.0 - clamp(u_paperDmax, 0.60, 1.0)) * 0.24);
-        col = mix(vec3(blackFloor), vec3(1.0), col);
-
-        float paperLuma = clamp(dot(col, vec3(0.299, 0.587, 0.114)), 0.0, 1.0);
-        col *= u_paperBaseTint;
-        col = mix(col * u_paperShadowTint, col * u_paperHighTint, paperLuma);
-        if (u_paperTexture > 0.001) {
-          float fiber = (fbm(v_texCoord * vec2(125.0, 155.0) * max(0.35, u_paperTextureScale)) - 0.5) * u_paperTexture;
-          col += vec3(fiber);
-        }
-      }
-
-      if (u_agedPaperAmount > 0.001 && u_negativeMode == 0) {
-        float amt = clamp(u_agedPaperAmount, 0.0, 1.0);
-        float oldLuma = dot(col, vec3(0.299, 0.587, 0.114));
-        col = mix(col, vec3(oldLuma), amt * 0.34);
-
-        float borderDist = min(min(v_texCoord.x, 1.0 - v_texCoord.x), min(v_texCoord.y, 1.0 - v_texCoord.y));
-        float organicEdgeNoise = fbm(v_texCoord * 3.8 + u_defectSeed * 17.0);
-        float cornerBias = smoothstep(0.15, 1.15, length(v_texCoord - vec2(fract(u_defectSeed * 3.1), fract(u_defectSeed * 7.7))));
-        float patinaReach = mix(0.18, 0.42, organicEdgeNoise);
-        float edgePatina = smoothstep(patinaReach, 0.0, borderDist) * (0.55 + 0.65 * organicEdgeNoise);
-        float overallWarmth = (0.28 + 0.42 * cornerBias + 0.30 * organicEdgeNoise) * amt;
-
-        vec3 parchmentTint = vec3(1.03, 0.86, 0.58);
-        vec3 deepOxideEdge = vec3(0.86, 0.66, 0.38);
-        col = mix(col, col * parchmentTint, clamp(overallWarmth * 0.85, 0.0, 0.88));
-        col = mix(col, col * deepOxideEdge, clamp(edgePatina * amt * 0.92, 0.0, 0.90));
-
-        float foxMacro = fbm(v_texCoord * 7.5 + u_defectSeed * 31.0);
-        float foxMicro = fbm(v_texCoord * 24.0 + u_defectSeed * 53.0);
-        float foxWeight = foxMacro * 0.55 + foxMicro * 0.45 + edgePatina * 0.25;
-        float foxSpots = smoothstep(0.62, 0.82, foxWeight);
-        vec3 rustColor = vec3(0.46, 0.28, 0.13);
-        col = mix(col, rustColor, clamp(foxSpots * amt * 0.72, 0.0, 0.78));
-
-        float edgeWear = smoothstep(0.035, 0.0, borderDist) * smoothstep(0.45, 0.75, foxMicro);
-        col = mix(col, vec3(0.89, 0.83, 0.70), clamp(edgeWear * amt * 0.85, 0.0, 0.85));
-      }
-
-      if (u_scratchesAmount > 0.001) {
-        float amt = clamp(u_scratchesAmount, 0.0, 1.0);
-        float aspect = u_outResolution.x / max(1.0, u_outResolution.y);
-        vec2 uvA = vec2(v_texCoord.x * aspect, v_texCoord.y);
-
-        float wearNoise = fbm(v_texCoord * 5.5 + u_defectSeed * 14.0);
-        float borderDist = min(min(v_texCoord.x, 1.0 - v_texCoord.x), min(v_texCoord.y, 1.0 - v_texCoord.y));
-        float edgeWear = smoothstep(0.055, 0.0, borderDist) * smoothstep(0.38, 0.78, wearNoise);
-        col = mix(col, vec3(0.89, 0.85, 0.78), clamp(edgeWear * amt * 0.52, 0.0, 0.65));
-        col = mix(col, col * 0.94 + vec3(0.045, 0.042, 0.036), amt * 0.38);
-
-        float cPick = fract(u_defectSeed * 19.7);
-        vec2 corner1 = vec2(cPick < 0.5 ? 0.0 : 1.0, fract(u_defectSeed * 37.3) < 0.5 ? 0.0 : 1.0);
-        vec2 dc1 = abs(v_texCoord - corner1);
-        float creasePos1 = 0.11 + fract(u_defectSeed * 53.1) * 0.08;
-        float creaseJitter1 = (fbm(v_texCoord * 28.0 + u_defectSeed * 9.0) - 0.5) * 0.010;
-        float diagDist1 = dc1.x * 0.78 + dc1.y * 0.62 + creaseJitter1;
-        float tc1 = (diagDist1 - creasePos1) / 0.0045;
-        float creaseLine1 = exp(-(tc1 * tc1));
-        float tc1s = (diagDist1 - (creasePos1 + 0.006)) / 0.007;
-        float creaseShadow1 = exp(-(tc1s * tc1s));
-        float cornerTip1 = smoothstep(creasePos1 + 0.01, creasePos1 - 0.02, diagDist1);
-
-        vec2 corner2 = vec2(1.0 - corner1.x, 1.0 - corner1.y);
-        vec2 dc2 = abs(v_texCoord - corner2);
-        float creasePos2 = 0.07 + fract(u_defectSeed * 71.9) * 0.05;
-        float diagDist2 = dc2.x * 0.65 + dc2.y * 0.76 + creaseJitter1 * 0.8;
-        float creaseEnable2 = step(0.42, fract(u_defectSeed * 11.3));
-        float tc2 = (diagDist2 - creasePos2) / 0.0040;
-        float creaseLine2 = exp(-(tc2 * tc2)) * creaseEnable2;
-
-        col = mix(col, col * 0.90 + vec3(0.05, 0.045, 0.04), cornerTip1 * amt * 0.30);
-        col *= (1.0 - creaseShadow1 * amt * 0.18);
-        col = mix(col, vec3(0.93, 0.90, 0.84), clamp((creaseLine1 * 0.78 + creaseLine2 * 0.62) * amt, 0.0, 0.85));
-
-        float angS = (fract(u_defectSeed * 43.7) - 0.5) * 0.9;
-        vec2 rotS = vec2(uvA.x * cos(angS) - uvA.y * sin(angS), uvA.x * sin(angS) + uvA.y * cos(angS));
-        float scuffField = valueNoise(vec2(rotS.x * 26.0 + u_defectSeed * 17.0, rotS.y * 3.2));
-        float scuffMask = smoothstep(0.56, 0.82, fbm(v_texCoord * 5.2 + u_defectSeed * 29.0));
-        float scuffStreak = smoothstep(0.86, 0.96, scuffField) * scuffMask;
-        col = mix(col, vec3(0.91, 0.88, 0.82), clamp(scuffStreak * amt * 0.36, 0.0, 0.45));
-
-        float dustLayer = 0.0;
-        for (int dl = 0; dl < 2; dl++) {
-          float scale = dl == 0 ? 18.0 : 34.0;
-          vec2 p = uvA * scale + vec2(u_defectSeed * (dl == 0 ? 23.0 : 59.0));
-          vec2 id = floor(p);
-          vec2 f = fract(p) - 0.5;
-          float rnd = hash12(id + float(dl) * 17.3);
-          if (rnd > (dl == 0 ? 0.91 : 0.93)) {
-            vec2 jitter = vec2(hash12(id + 3.1) - 0.5, hash12(id + 7.9) - 0.5) * 0.55;
-            float rSize = 0.055 + hash12(id + 12.7) * 0.095;
-            float d = length(f - jitter);
-            float speck = smoothstep(rSize, rSize * 0.25, d);
-            dustLayer += speck * (0.28 + 0.35 * hash12(id + 19.4));
-          }
-        }
-        col = mix(col, vec3(0.95, 0.93, 0.88), clamp(dustLayer * amt * 0.65, 0.0, 0.68));
-
-        for (int hi = 0; hi < 2; hi++) {
-          float s = u_defectSeed + float(hi) * 0.371;
-          vec2 hOrigin = vec2(0.18 + fract(s * 19.3) * 0.64, 0.18 + fract(s * 41.7) * 0.64) * vec2(aspect, 1.0);
-          float hAng = fract(s * 67.1) * 6.28318;
-          vec2 dH = uvA - hOrigin;
-          vec2 hp = vec2(dH.x * cos(hAng) - dH.y * sin(hAng), dH.x * sin(hAng) + dH.y * cos(hAng));
-          float hLen = 0.032 + fract(s * 83.9) * 0.078;
-          float hFreq = 18.0 + fract(s * 29.7) * 28.0;
-          float hAmp = 0.008 + fract(s * 47.3) * 0.022;
-          float hPhase = fract(s * 13.9) * 6.28;
-          float hairCurve = abs(hp.y - sin(hp.x * hFreq + hPhase) * hAmp);
-          float hairEnds = smoothstep(hLen, hLen * 0.68, abs(hp.x));
-          float hairMask = smoothstep(0.0017, 0.0003, hairCurve) * hairEnds;
-          col = mix(col, vec3(0.07, 0.06, 0.055), clamp(hairMask * amt * 0.82, 0.0, 0.88));
-        }
-      }
-
-      float finalLuma = dot(col, vec3(0.299, 0.587, 0.114));
-      float midtoneMask = 4.0 * finalLuma * (1.0 - finalLuma);
-      float strength = u_grain * (0.22 + 0.78 * midtoneMask);
-
-      float refResScale = max(1.0, max(u_outResolution.x, u_outResolution.y) / 1400.0);
-      float grainPitch = max(0.5, u_grainSize * refResScale * max(1.0, u_zoom * 0.85));
-      vec2 grainCoord = gl_FragCoord.xy / grainPitch;
-      if (u_isBW || u_paperIsBW) {
-        float g = organicGrain(grainCoord, 1.3) * strength;
-        col += vec3(g);
-      } else {
-        float gR = organicGrain(grainCoord, 1.1) * strength;
-        float gG = organicGrain(grainCoord, 2.7) * strength * 0.88;
-        float gB = organicGrain(grainCoord, 4.3) * strength * 1.12;
-        col += vec3(gR, gG, gB);
-      }
-
-      col = clamp(col, 0.0, 1.0);
-
-      if (u_negativeMode == 1) {
-        vec3 inv = pow(max(clamp(1.0 - col, 0.0, 1.0), vec3(0.0001)), vec3(0.88));
-        vec3 orangeMask = vec3(0.95, 0.55, 0.27);
-        col = clamp(inv * orangeMask + vec3(0.04, 0.015, 0.0), 0.0, 1.0);
-      } else if (u_negativeMode == 2) {
-        float bwN = 1.0 - dot(col, vec3(0.299, 0.587, 0.114));
-        col = vec3(mix(0.06, 0.88, bwN)) * vec3(0.98, 0.99, 1.01);
-      }
-
-      if (stripDivider > 0.5) {
-        col = mix(col, vec3(0.96, 0.94, 0.88), 0.65);
-      }
-
-      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
-    }
-  </script>
-
-  <script src="app.js?v=4.0.0-phase6"></script>
-  <script src="polaroid.js?v=4.0.0-phase6"></script>
-  <script src="vintage-presets.js?v=4.0.0-phase6"></script>
-  <script src="film35mm.js?v=4.0.0-phase6"></script>
+  <!-- MODULI JS v4.0 IN ORDINE DI DIPENDENZA -->
+  <script src="catalog.js?v=4.0"></script>
+  <script src="camera-core.js?v=4.0"></script>
+  <script src="webgl-engine.js?v=4.0"></script>
+  <script src="app.js?v=4.0"></script>
+  <script src="polaroid.js?v=4.0"></script>
+  <script src="disposable.js?v=4.0"></script>
+  <script src="film35mm.js?v=4.0"></script>
 
 </body>
 

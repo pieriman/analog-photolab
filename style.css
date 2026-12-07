@@ -21,7 +21,6 @@ body {
   background-color: var(--bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-  height: 100vh;
   height: 100dvh;
   overflow: hidden;
   display: flex;
@@ -35,6 +34,11 @@ select,
 textarea {
   font-family: inherit;
   color: inherit;
+}
+
+button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
 }
 
 select option {
@@ -106,7 +110,6 @@ input[type="file"] {
 .view {
   display: none;
   flex-direction: column;
-  height: 100vh;
   height: 100dvh;
   width: 100%;
   overflow: hidden;
@@ -155,141 +158,291 @@ header {
 }
 
 /* =========================================================
-   HOME: 3 PERCORSI PRINCIPALI + MEMORIA
+   HOME: SCAFFALE FLAT POP
    ========================================================= */
+#view-home,
+#view-polaroid,
+#view-polaroid-gallery {
+  background-color: #f4efe6;
+  color: #18181b;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.home-pop-header {
+  background-color: #f4efe6;
+  border-bottom: 1px solid rgba(24, 24, 27, 0.08);
+  padding: 13px 16px;
+}
+
+.home-brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-brand-dots {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.home-brand-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: block;
+}
+
+.home-brand-wrap h1 {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  color: #18181b;
+  text-transform: none;
+}
+
+.home-brand-wrap span {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b655c;
+  display: block;
+}
+
+.home-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pop-pill-btn {
+  background-color: #e6e0d4;
+  color: #18181b;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 13px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pop-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: #e6e0d4;
+  border: none;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.pop-pill-btn:active,
+.pop-icon-btn:active {
+  transform: scale(0.95);
+}
+
+.home-shelf-body {
+  background-color: #f4efe6;
+  padding: 14px 16px 18px;
+  gap: 12px;
+}
+
 .home-paths-grid {
   display: flex;
   flex-direction: column;
   gap: 11px;
 }
 
-.path-card {
-  background: linear-gradient(180deg, #18181e 0%, #121216 100%);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px 15px 13px 17px;
+.shelf-card {
+  border-radius: 22px;
+  padding: 15px 15px;
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
   position: relative;
   overflow: hidden;
-  color: var(--text);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
-  transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+  transition: transform 0.12s;
+  box-shadow: 0 8px 20px rgba(24, 24, 27, 0.08);
 }
 
-.path-card::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--gold);
-  opacity: 0.85;
-}
-
-.path-card.polaroid-accent::before {
-  background: linear-gradient(180deg, #e63946, #f4a261, #e9c46a, #2a9d8f, #457b9d);
-  opacity: 1;
-}
-
-.path-card.disposable-accent::before {
-  background: #ff7e47;
-  opacity: 0.95;
-}
-
-.path-card:active {
+.shelf-card:active {
   transform: scale(0.985);
 }
 
-.path-card.has-active-roll {
-  border-color: rgba(224, 161, 60, 0.8);
-  box-shadow: 0 0 0 1px rgba(224, 161, 60, 0.22), 0 10px 24px rgba(0, 0, 0, 0.45);
+.shelf-card.has-active-roll {
+  box-shadow: 0 0 0 2.5px #e63946, 0 10px 24px rgba(24, 24, 27, 0.12);
 }
 
-.polaroid-rainbow-bar {
-  height: 3px;
-  width: 100%;
+.shelf-polaroid {
+  background-color: #ffffff;
+  color: #18181b;
+  border: 1px solid #e4ddd0;
+}
+
+.shelf-rainbow {
+  position: absolute;
+  top: 0;
+  left: 26px;
+  width: 32px;
+  height: 100%;
+  opacity: 0.14;
   background: linear-gradient(90deg,
       #e63946 0%, #e63946 20%,
       #f4a261 20%, #f4a261 40%,
       #e9c46a 40%, #e9c46a 60%,
       #2a9d8f 60%, #2a9d8f 80%,
       #457b9d 80%, #457b9d 100%);
-  border-radius: 2px;
+  pointer-events: none;
 }
 
-.polaroid-rainbow-bar.thick {
-  height: 3px;
-  border-radius: 0;
+.shelf-disposable {
+  background-color: #1d6b45;
+  color: #ffffff;
 }
 
-.path-card-top {
+.shelf-slr {
+  background-color: #1f1f24;
+  color: #f5f2eb;
+}
+
+.shelf-slr-topplate {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background-color: #d8d3c8;
+}
+
+.shelf-card-main {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  position: relative;
+  z-index: 2;
+}
+
+.shelf-cam-svg-box {
+  width: 82px;
+  height: 64px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shelf-cam-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.shelf-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.shelf-title-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 6px;
 }
 
-.path-icon {
-  font-size: 21px;
-  line-height: 1;
+.shelf-title-row strong {
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
 }
 
-.path-badge {
-  font-family: "Courier New", monospace;
+.shelf-badge {
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 800;
   padding: 3px 9px;
   border-radius: 999px;
-  background-color: #202026;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #b8b2a6;
+  background-color: rgba(0, 0, 0, 0.08);
+  color: inherit;
+  white-space: nowrap;
 }
 
-.path-badge.live {
-  background-color: rgba(84, 180, 122, 0.18);
-  border-color: rgba(84, 180, 122, 0.7);
-  color: #8cf0b2;
+.shelf-disposable .shelf-badge,
+.shelf-slr .shelf-badge {
+  background-color: rgba(255, 255, 255, 0.16);
 }
 
-.path-card-body strong {
-  display: block;
-  font-size: 15.5px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  color: var(--text);
-  margin-bottom: 3px;
+.shelf-badge.live {
+  background-color: #e63946;
+  color: #ffffff;
 }
 
-.path-card-body small {
-  display: block;
-  font-size: 11.5px;
-  color: var(--muted);
-  line-height: 1.38;
+.shelf-info small {
+  font-size: 11px;
+  line-height: 1.35;
+  opacity: 0.8;
 }
 
-.path-card-foot {
+.shelf-foot {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  margin-top: 2px;
 }
 
-.path-cta {
+.shelf-cta {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.shelf-polaroid .shelf-cta {
+  color: #e63946;
+}
+
+.shelf-disposable .shelf-cta {
+  color: #ffd18c;
+}
+
+.shelf-slr .shelf-cta {
+  color: #e0a13c;
+}
+
+.shelf-sub-btn {
+  background-color: rgba(0, 0, 0, 0.07);
+  color: inherit;
+  border: none;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.shelf-disposable .shelf-sub-btn,
+.shelf-slr .shelf-sub-btn {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.home-storage-strip {
+  margin-top: auto;
+  background-color: #e8e2d5;
+  color: #3f3b35;
+  border: none;
+  border-radius: 14px;
+  padding: 11px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   font-size: 12px;
   font-weight: 700;
-  color: var(--gold);
+  cursor: pointer;
 }
 
-.path-sub-btn {
-  padding: 5px 10px;
-  font-size: 10.5px;
-  background-color: #222229;
-  color: var(--text);
-  border-color: rgba(255, 255, 255, 0.16);
+.home-storage-strip strong {
+  color: #18181b;
+  font-size: 11.5px;
 }
 
 /* =========================================================
@@ -474,7 +627,7 @@ header {
 }
 
 /* =========================================================
-   VIEW 2: FOTOCAMERA ANALOGICA (MINIMAL TITANIO SCURO)
+   VIEW 2: FOTOCAMERA 35MM
    ========================================================= */
 #view-camera {
   background-color: #0d0d10;
@@ -1030,7 +1183,6 @@ header {
   z-index: 5;
 }
 
-/* DECK INFERIORE CAMERA MECCANICA */
 .wa-deck {
   background-color: #141418;
   color: var(--text);
@@ -1158,9 +1310,6 @@ header {
 }
 
 .dial-reset-btn.dark {
-  background-color: #26262e;
-  color: var(--text);
-  border-color: rgba(255, 255, 255, 0.18);
   width: 21px;
   height: 21px;
 }
@@ -1422,84 +1571,142 @@ header {
 }
 
 /* =========================================================
-   SEZIONE POLAROID
+   POLAROID ONESTEP FLAT-TACTILE
    ========================================================= */
-#view-polaroid {
-  background-color: #0d0d10;
-  color: var(--text);
-}
-
-.pol-top-bar {
-  padding: 8px 12px;
-  background-color: #141418;
+.pol-onestep-head {
+  background-color: #f4efe6;
+  border-bottom: 1.5px solid #e0d8c8;
+  padding: 10px 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 6px;
+  position: relative;
+  flex-shrink: 0;
+  z-index: 6;
 }
 
-.pol-btn-light {
-  background-color: #1c1c22;
-  color: var(--text);
-  border-color: rgba(255, 255, 255, 0.18);
-  padding: 6px 10px;
+.pol-head-left,
+.pol-head-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  z-index: 2;
 }
 
-.pol-spec-pill {
-  font-family: "Courier New", monospace;
-  font-size: 9.5px;
-  font-weight: 700;
-  color: #d6d1c7;
-  background-color: #1c1c22;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 999px;
-  padding: 4px 9px;
-  white-space: nowrap;
+.pol-head-rainbow {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 34px;
+  transform: translateX(-50%);
+  display: flex;
 }
 
-.pol-stage {
+.pol-head-rainbow span {
   flex: 1;
-  background: radial-gradient(circle at 50% 35%, #19191f 0%, #09090b 100%);
+  height: 100%;
+}
+
+.pol-round-ctrl {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: #e5dfd2;
+  color: #18181b;
+  border: none;
+  font-size: 15px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.pol-pill-ctrl {
+  background-color: #e5dfd2;
+  color: #4b463f;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 10px;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pol-pill-ctrl.active {
+  background-color: #f4b400;
+  color: #14120e;
+}
+
+.pol-stock-pill-mini {
+  background-color: #18181b;
+  color: #f4efe6;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  max-width: 118px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pol-counter-mech {
+  background-color: #18181b;
+  color: #ffd166;
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 5px 8px;
+  border-radius: 7px;
+  letter-spacing: 1px;
+}
+
+.pol-onestep-stage {
+  flex: 1;
+  background-color: #e8e2d5;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 10px 14px;
-  overflow: hidden;
+  padding: 12px 16px 8px;
   position: relative;
-  color: var(--text);
+  overflow: hidden;
 }
 
-.pol-body-shell {
+#view-polaroid .pol-body-shell {
   width: 100%;
-  height: 100%;
+  height: auto;
+  max-height: 100%;
   max-width: 390px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 12px;
 }
 
-.pol-viewfinder-wrap {
-  flex: 1;
+#view-polaroid .pol-viewfinder-wrap {
+  flex: 0 0 auto;
   width: 100%;
-  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.pol-viewfinder {
+#view-polaroid .pol-viewfinder {
   position: relative;
-  height: 100%;
-  max-height: 100%;
+  width: min(100%, 42dvh, 330px);
+  height: auto;
   max-width: 100%;
+  max-height: 44dvh;
   aspect-ratio: 907 / 932;
   background-color: #08080a;
-  border: 1.5px solid rgba(255, 255, 255, 0.24);
-  border-radius: 10px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+  border: 6px solid #18181b;
+  border-radius: 20px;
+  box-shadow: 0 12px 28px rgba(24, 24, 27, 0.22);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -1519,23 +1726,6 @@ header {
   display: block;
 }
 
-.pol-vf-stock-tag {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  background-color: rgba(14, 14, 18, 0.84);
-  color: var(--text);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 5px;
-  padding: 2px 7px;
-  font-family: "Courier New", monospace;
-  font-size: 9px;
-  font-weight: 800;
-  z-index: 6;
-  pointer-events: none;
-  backdrop-filter: blur(4px);
-}
-
 .pol-fallback-msg {
   display: none;
   position: absolute;
@@ -1550,30 +1740,63 @@ header {
   z-index: 5;
 }
 
+.pol-vf-ld-pill {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  background-color: rgba(24, 24, 27, 0.82);
+  color: #f4efe6;
+  border-radius: 999px;
+  padding: 3px 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 800;
+  z-index: 7;
+  backdrop-filter: blur(4px);
+}
+
+.pol-vf-ld-pill button {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
 .pol-ejection-slot {
   width: 100%;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
+  margin-top: 2px;
 }
 
 .pol-slot-lip {
-  width: 92%;
-  max-width: 280px;
-  height: 8px;
-  background: linear-gradient(180deg, #050506 0%, #24242a 100%);
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  z-index: 3;
+  width: 88%;
+  max-width: 290px;
+  height: 11px;
+  background-color: #18181b;
+  border-radius: 999px;
+  border: 2px solid #cfc8b8;
+  box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.85);
 }
 
 .pol-tray {
-  width: 100%;
+  position: absolute;
+  inset: 0;
+  background-color: rgba(244, 239, 230, 0.86);
+  backdrop-filter: blur(10px);
+  z-index: 25;
   display: none;
+  align-items: center;
   justify-content: center;
-  overflow: hidden;
-  padding-top: 3px;
+  padding: 14px;
 }
 
 .pol-tray.open {
@@ -1584,9 +1807,12 @@ header {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  transform: translateY(-95%);
+  gap: 10px;
+  transform: translateY(-115%);
   transition: transform 0.85s cubic-bezier(0.22, 1.0, 0.36, 1);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .pol-card-ejecting.ejected {
@@ -1596,210 +1822,123 @@ header {
 .pol-card-inner {
   background-color: #f6f4ee;
   color: #38342d;
-  padding: 8px 8px 6px;
+  padding: 14px 14px 12px;
   border-radius: 2px;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.78);
+  box-shadow: 0 22px 48px rgba(24, 24, 27, 0.28);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
   border: 1px solid rgba(0, 0, 0, 0.14);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 #polaroidLiveCanvas {
-  width: 146px;
+  width: min(68vw, 270px);
   height: auto;
   display: block;
   background-color: #142022;
 }
 
 .pol-card-chin {
-  font-family: "Courier New", monospace;
-  font-size: 9px;
+  font-family: "Caveat", cursive;
+  font-size: 16px;
   font-weight: 800;
-  letter-spacing: 0.4px;
-  min-height: 14px;
+  min-height: 22px;
 }
 
 .pol-dev-bar-row {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 256px;
-  background-color: rgba(19, 19, 24, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 8px;
-  padding: 5px 9px;
-  color: var(--text);
-  font-size: 10px;
-  font-family: "Courier New", monospace;
+  gap: 7px;
+  width: min(92vw, 335px);
+  background-color: #ffffff;
+  color: #18181b;
+  border: 1px solid #e2dacb;
+  border-radius: 18px;
+  padding: 11px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  box-shadow: 0 10px 26px rgba(24, 24, 27, 0.14);
 }
 
-.pol-deck {
-  background-color: #141418;
-  border-top: 1px solid var(--border);
-  padding: 9px 12px 15px;
+.pol-dev-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.pol-dev-mini-btn {
+  padding: 7px 10px !important;
+  font-size: 11px !important;
+  border-radius: 10px !important;
+}
+
+.pol-onestep-deck {
+  background-color: #f4efe6;
+  border-top: 1.5px solid #e0d8c8;
+  padding: 12px 22px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.pol-pack-trigger {
+  background-color: #ffffff;
+  border: 1.5px solid #dfd7c7;
+  border-radius: 16px;
+  width: 68px;
+  height: 58px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  color: var(--text);
-}
-
-.pol-stock-strip {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.pol-stock-strip::-webkit-scrollbar {
-  display: none;
-}
-
-.pol-stock-chip {
-  flex: 0 0 auto;
-  background-color: #1c1c22;
-  color: var(--text);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 8px;
-  padding: 6px 10px;
-  cursor: pointer;
-  text-align: left;
-}
-
-.pol-stock-chip strong {
-  display: block;
-  font-size: 10.5px;
-  color: var(--text);
-}
-
-.pol-stock-chip small {
-  display: block;
-  font-size: 8.5px;
-  color: var(--muted);
-}
-
-.pol-stock-chip.active {
-  background-color: #261b19;
-  border-color: var(--red);
-}
-
-.pol-stock-chip.active strong {
-  color: #ffb8af;
-}
-
-.pol-options-row {
-  display: flex;
   align-items: center;
-  gap: 6px;
-  justify-content: space-between;
-}
-
-.pol-frame-strip {
-  display: flex;
+  justify-content: center;
   gap: 4px;
-  flex: 1;
-  overflow-x: auto;
-  scrollbar-width: none;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(24, 24, 27, 0.08);
 }
 
-.pol-frame-pill {
-  background-color: #1c1c22;
-  color: #d6d1c7;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 5px 8px;
+.pol-pack-trigger small {
   font-size: 9.5px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
+  font-weight: 800;
+  color: #3f3b35;
 }
 
-.pol-frame-pill.active {
-  border-color: var(--gold);
-  background-color: var(--gold);
-  color: #14120e;
-}
-
-.pol-ld-box {
-  display: flex;
-  align-items: center;
+.pol-4dots {
+  display: grid;
+  grid-template-columns: repeat(2, 10px);
   gap: 4px;
-  background-color: #1c1c22;
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 3px 6px;
-  font-family: "Courier New", monospace;
-  font-size: 10px;
-  font-weight: 800;
 }
 
-.pol-ld-btn {
-  width: 20px;
-  height: 20px;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background-color: #272730;
-  color: var(--text);
-  font-weight: 800;
-  cursor: pointer;
+.pol-4dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
 }
 
-.pol-flash-pill {
-  background-color: #1c1c22;
-  color: var(--muted);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 6px;
-  padding: 5px 8px;
-  font-family: "Courier New", monospace;
-  font-size: 10px;
-  font-weight: 800;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.pol-flash-pill.active {
-  background-color: var(--gold);
-  border-color: var(--gold);
-  color: #14120e;
-}
-
-.pol-shoot-dock {
+.pol-shutter-collar {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background-color: #e4ddd0;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 2px 6px 0;
-}
-
-.pol-action-btn {
-  background-color: rgba(224, 161, 60, 0.15);
-  color: #f8dfb1;
-  border: 1px solid rgba(224, 161, 60, 0.72);
-  border-radius: 8px;
-  padding: 8px 11px;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.pol-action-btn.secondary {
-  background-color: #1c1c22;
-  color: var(--text);
-  border-color: rgba(255, 255, 255, 0.18);
+  justify-content: center;
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.12);
 }
 
 .pol-red-shutter {
-  width: 64px;
-  height: 64px;
+  width: 62px;
+  height: 62px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff584a, #b82318);
-  border: 3px solid var(--text);
-  box-shadow: 0 4px 16px rgba(217, 78, 63, 0.45);
+  background: #e63946;
+  border: 4px solid #ffffff;
+  box-shadow: 0 6px 14px rgba(230, 57, 70, 0.38);
   cursor: pointer;
 }
 
@@ -1807,27 +1946,343 @@ header {
   transform: scale(0.92);
 }
 
-.pol-detail-caption-bar {
-  padding: 10px 14px 16px;
-  background-color: var(--surface);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+.pol-pocket-btn {
+  width: 68px;
+  height: 58px;
+  background-color: #ffffff;
+  border: 1.5px solid #dfd7c7;
+  border-radius: 16px;
+  position: relative;
   display: flex;
-  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(24, 24, 27, 0.08);
+}
+
+.pol-pocket-frame {
+  width: 38px;
+  height: 44px;
+  background-color: #ede7da;
+  border: 2px solid #ffffff;
+  border-radius: 4px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pol-pocket-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pol-pocket-empty-ico {
+  font-size: 18px;
+}
+
+.pol-pocket-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background-color: #18181b;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Cassetto Modelli & Cornici Polaroid */
+.pol-pack-sheet {
+  width: 100%;
+  max-width: 400px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  background-color: #f4efe6;
+  color: #18181b;
+  border-radius: 22px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  box-shadow: 0 22px 45px rgba(0, 0, 0, 0.45);
+}
+
+.pol-pack-sheet-head {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
 }
 
-.pol-detail-caption-bar input {
-  flex: 1;
-  background-color: var(--bg);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: var(--text);
-  padding: 8px 10px;
-  border-radius: 7px;
+.pol-pack-sheet-head strong {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 800;
+}
+
+.pol-pack-sheet-head small {
+  font-size: 10.5px;
+  color: #6b655c;
+  font-weight: 600;
+}
+
+.pop-round-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background-color: #e4ddd0;
+  color: #18181b;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pol-pack-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  color: #6b655c;
+}
+
+.pol-stock-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.pol-stock-card {
+  background-color: #ffffff;
+  border: 2px solid #e4ddd0;
+  border-radius: 14px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  cursor: pointer;
+  color: #18181b;
+  transition: transform 0.1s, border-color 0.15s;
+}
+
+.pol-stock-card:active {
+  transform: scale(0.97);
+}
+
+.pol-stock-card.active {
+  border-color: #e63946;
+  background-color: #fff5f5;
+  box-shadow: 0 4px 12px rgba(230, 57, 70, 0.14);
+}
+
+.pol-stock-mini-icon {
+  width: 32px;
+  height: 38px;
+  border-radius: 4px;
+  background-color: #f6f4ee;
+  border: 1.5px solid #d5ccbc;
+  padding: 3px 3px 8px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pol-stock-mini-win {
+  width: 100%;
+  height: 100%;
+  border-radius: 1px;
+}
+
+.pol-stock-mini-win.round {
+  border-radius: 50%;
+}
+
+.pol-stock-card strong {
+  display: block;
   font-size: 12px;
+  font-weight: 800;
+  color: #18181b;
+}
+
+.pol-stock-card small {
+  display: block;
+  font-size: 9.5px;
+  color: #6b655c;
+  line-height: 1.25;
+}
+
+.pol-frame-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+
+.pol-frame-card {
+  background-color: #ffffff;
+  border: 2px solid #e4ddd0;
+  border-radius: 12px;
+  padding: 7px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  color: #18181b;
+}
+
+.pol-frame-card.active {
+  border-color: #18181b;
+  background-color: #f0ece3;
+}
+
+.pol-frame-swatch {
+  width: 24px;
+  height: 28px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  padding: 3px 3px 7px;
+}
+
+.pol-frame-swatch-in {
+  width: 100%;
+  height: 100%;
+  background-color: rgba(120, 120, 130, 0.35);
+}
+
+.pol-frame-card span {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.pol-upload-full-btn {
+  background-color: #18181b;
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Galleria Polaroid Bacheca Chiara */
+#view-polaroid-gallery header {
+  background-color: #f4efe6;
+  border-bottom: 1px solid #e2dacb;
+}
+
+#view-polaroid-gallery .brand h1 {
+  color: #18181b;
+}
+
+#view-polaroid-gallery .brand span {
+  color: #6b655c;
+}
+
+#view-polaroid-gallery .back-nav-btn {
+  background-color: #e6e0d4;
+  color: #18181b;
+  border: none;
+}
+
+#view-polaroid-gallery .sheet-toolbar {
+  background-color: #ece6d9;
+  border-bottom: 1px solid #ded6c6;
+}
+
+#view-polaroid-gallery .sheet-toolbar .btn {
+  background-color: #ffffff;
+  color: #18181b;
+  border: 1px solid #d9d0c0;
+}
+
+#view-polaroid-gallery .sheet-toolbar .btn-gold {
+  background-color: #e63946;
+  border-color: #e63946;
+  color: #ffffff;
+}
+
+#view-polaroid-gallery .scroll-body {
+  background-color: #ece6d9;
+}
+
+#polaroidGalleryGrid {
+  gap: 12px;
+}
+
+#polaroidGalleryGrid .contact-frame {
+  background-color: transparent;
+  border: none;
+  padding: 0 0 18px;
+  box-shadow: none;
+}
+
+#polaroidGalleryGrid .contact-frame:nth-child(odd) {
+  transform: rotate(-1.4deg);
+}
+
+#polaroidGalleryGrid .contact-frame:nth-child(even) {
+  transform: rotate(1.4deg);
+}
+
+#polaroidGalleryGrid .contact-frame img,
+#polaroidGalleryGrid .contact-frame canvas.pol-gal-dev-canvas {
+  width: 100%;
+  display: block;
+  border-radius: 3px;
+  box-shadow: 0 8px 18px rgba(24, 24, 27, 0.16);
+}
+
+#polaroidGalleryGrid .contact-frame.starred img,
+#polaroidGalleryGrid .contact-frame.starred canvas.pol-gal-dev-canvas {
+  box-shadow: 0 0 0 2.5px #e63946, 0 10px 22px rgba(24, 24, 27, 0.22);
+}
+
+#polaroidGalleryGrid .contact-frame span.frame-num {
+  color: #5c564e;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 700;
+}
+
+.pol-gal-dev-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  background-color: rgba(24, 24, 27, 0.88);
+  color: #ffd166;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.pol-detail-dev-banner {
+  background-color: #fff3d6;
+  border-bottom: 1px solid #ead8ad;
+  color: #573d08;
+  padding: 7px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
 }
 
 /* =========================================================
-   USA & GETTA: ROTELLA ZIGRINATA, CONDENSATORE FLASH & EDITOR
+   USA & GETTA: FOTOCAMERA ADATTIVA ('40–'90), ROTELLA & DATARI
    ========================================================= */
 #view-vintage-camera {
   background-color: #0d0d10;
@@ -1855,8 +2310,80 @@ header {
   border-radius: 999px;
 }
 
+.disp-round-ctrl {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.16);
+  color: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 15px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.disp-counter-window {
+  background-color: #111114;
+  color: #ffd166;
+  border-radius: 999px;
+  padding: 4px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.disp-rewind-pill {
+  background-color: #e63946;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.disp-rewind-pill.pulse-finish {
+  animation: leverPulse 1.1s infinite ease-in-out;
+}
+
 .vintage-vf-frame {
-  border-color: rgba(255, 255, 255, 0.22);
+  border-width: 5px;
+  border-radius: 16px;
+}
+
+.vintage-focus-badge {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: rgba(16, 16, 20, 0.78);
+  color: #e6dfd2;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-family: "Courier New", monospace;
+  font-size: 9px;
+  font-weight: 800;
+  z-index: 7;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  white-space: nowrap;
+}
+
+.vintage-focus-badge.near-warn {
+  background-color: rgba(230, 57, 70, 0.90);
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.vintage-focus-badge.hw-locked {
+  border-color: rgba(124, 232, 162, 0.72);
+  color: #b8f5cd;
 }
 
 .vintage-vf-badge {
@@ -1879,14 +2406,65 @@ header {
   position: absolute;
   bottom: 11px;
   right: 12px;
-  font-family: "Courier New", monospace;
-  font-size: 13px;
-  font-weight: 900;
-  color: #ff6a1a;
-  letter-spacing: 1px;
-  text-shadow: 0 0 8px rgba(255, 80, 10, 0.9), 0 0 2px #000;
   z-index: 6;
   pointer-events: none;
+  transition: all 0.2s;
+}
+
+/* 6 Stili Data Distintivi nell'anteprima live */
+#view-vintage-camera[data-era="1940s"] .vintage-date-preview {
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  padding: 2px 5px;
+  border: 1px solid rgba(232, 207, 160, 0.7);
+  border-radius: 2px;
+  background-color: rgba(20, 16, 12, 0.45);
+  transform: rotate(-1.6deg);
+}
+
+#view-vintage-camera[data-era="1950s"] .vintage-date-preview {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+#view-vintage-camera[data-era="1960s"] .vintage-date-preview {
+  font-family: "Plus Jakarta Sans", "Arial Black", sans-serif;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 2.2px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+#view-vintage-camera[data-era="1970s"] .vintage-date-preview {
+  font-family: "Righteous", "Trebuchet MS", sans-serif;
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  text-shadow: 1px 1px 0 #2b180b, 0 0 8px rgba(255, 120, 36, 0.85);
+}
+
+#view-vintage-camera[data-era="1980s"] .vintage-date-preview {
+  font-family: "Share Tech Mono", "Courier New", monospace;
+  font-size: 13.5px;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 1px;
+  text-shadow: 0 0 9px rgba(255, 98, 31, 0.95), 0 0 2px #000;
+}
+
+#view-vintage-camera[data-era="1990s"] .vintage-date-preview {
+  font-family: "Share Tech Mono", "Courier New", monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: 2px;
+  text-shadow: 0 0 7px rgba(255, 85, 20, 0.95), 0 0 2px #000;
 }
 
 .vintage-deck {
@@ -1922,7 +2500,6 @@ header {
   color: #ffd18c;
 }
 
-/* Pulsante carica flash + LED al neon */
 .disp-flash-charge-btn {
   background-color: #1c1c22;
   color: var(--muted);
@@ -2025,6 +2602,22 @@ header {
   align-items: flex-start;
 }
 
+.disp-action-pill {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  width: 94px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
 .vintage-shutter-btn {
   width: 60px;
   height: 60px;
@@ -2036,17 +2629,17 @@ header {
   transition: transform 0.08s, filter 0.15s;
 }
 
-.vintage-shutter-btn.locked {
-  background: radial-gradient(circle at 35% 30%, #6d6a64, #45433f);
-  border-color: #8f8a80;
-  box-shadow: none;
-}
-
 .vintage-shutter-btn:active {
   transform: scale(0.92);
 }
 
-/* Rotella plastica zigrinata da trascinare/girare con il dito */
+#view-vintage-camera .vintage-shutter-btn.locked {
+  background: #7d7970 !important;
+  border-color: #a8a296 !important;
+  box-shadow: none !important;
+  opacity: 0.75;
+}
+
 .disp-wheel-assembly {
   display: flex;
   flex-direction: column;
@@ -2088,13 +2681,7 @@ header {
   width: 82px;
   height: 22px;
   border-radius: 5px;
-  background: repeating-linear-gradient(90deg,
-      #111114 0px,
-      #111114 4px,
-      #35353e 4px,
-      #35353e 7px,
-      #1d1d24 7px,
-      #1d1d24 9px);
+  background: repeating-linear-gradient(90deg, #111114 0px, #111114 4px, #35353e 4px, #35353e 7px, #1d1d24 7px, #1d1d24 9px);
   border: 1px solid #050507;
   box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.18), 0 3px 6px rgba(0, 0, 0, 0.65);
   position: relative;
@@ -2144,7 +2731,266 @@ header {
   transition: width 0.08s ease-out;
 }
 
-/* Pannello editor post-scatto Usa & Getta */
+#view-vintage-camera .vintage-deck,
+#view-vintage-camera .vintage-top-bar,
+#view-vintage-camera .disp-era-stage {
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+}
+
+#view-vintage-camera .mech-label {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* Temi fisici 6 Decadi */
+#view-vintage-camera[data-era="1940s"] .vintage-top-bar,
+#view-vintage-camera[data-era="1940s"] .vintage-deck {
+  background-color: #23211e;
+  color: #f0e6d2;
+  border-color: #5c5346;
+}
+
+#view-vintage-camera[data-era="1940s"] .disp-era-stage {
+  background: #171513;
+}
+
+#view-vintage-camera[data-era="1940s"] .vintage-vf-frame {
+  border-color: #c8b896;
+}
+
+#view-vintage-camera[data-era="1940s"] .vintage-shutter-btn {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f5efe0, #9a8d74);
+  border: 4px solid #3c362c;
+}
+
+#view-vintage-camera[data-era="1940s"] .disp-wheel-housing {
+  background: #2c2822;
+  border-color: #c8b896;
+  border-radius: 999px;
+}
+
+#view-vintage-camera[data-era="1940s"] .disp-wheel-disc {
+  background: repeating-linear-gradient(90deg, #b8aa8e 0 4px, #6e6452 4 7px);
+  border-radius: 999px;
+}
+
+#view-vintage-camera[data-era="1940s"] .disp-wheel-marker {
+  background-color: #23211e;
+}
+
+#view-vintage-camera[data-era="1950s"] .vintage-top-bar {
+  background-color: #e4dfd4;
+  color: #18181b;
+  border-bottom: 2px solid #bfb8a8;
+}
+
+#view-vintage-camera[data-era="1950s"] .disp-round-ctrl {
+  background-color: #cfc8b8;
+  color: #18181b;
+  border: none;
+}
+
+#view-vintage-camera[data-era="1950s"] .disp-era-stage {
+  background: #2a1817;
+}
+
+#view-vintage-camera[data-era="1950s"] .vintage-deck {
+  background-color: #8a2521;
+  border-top: 3px solid #e4dfd4;
+  color: #ffffff;
+}
+
+#view-vintage-camera[data-era="1950s"] .vintage-vf-frame {
+  border-color: #e4dfd4;
+}
+
+#view-vintage-camera[data-era="1950s"] .vintage-shutter-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff5c52, #b01e17);
+  border: 4px solid #e4dfd4;
+}
+
+#view-vintage-camera[data-era="1950s"] .disp-wheel-housing {
+  background: #691b18;
+  border-color: #e4dfd4;
+}
+
+#view-vintage-camera[data-era="1950s"] .disp-wheel-disc {
+  background: repeating-linear-gradient(90deg, #e4dfd4 0 4px, #9d9689 4 7px);
+}
+
+#view-vintage-camera[data-era="1950s"] .disp-wheel-marker {
+  background-color: #b01e17;
+}
+
+#view-vintage-camera[data-era="1960s"] {
+  color: #18181b;
+}
+
+#view-vintage-camera[data-era="1960s"] .vintage-top-bar,
+#view-vintage-camera[data-era="1960s"] .vintage-deck {
+  background-color: #f2ead9;
+  color: #2b2116;
+  border-color: #e08a28;
+}
+
+#view-vintage-camera[data-era="1960s"] .disp-round-ctrl,
+#view-vintage-camera[data-era="1960s"] .disp-action-pill {
+  background-color: #e2d6be;
+  color: #2b2116;
+  border: none;
+}
+
+#view-vintage-camera[data-era="1960s"] .vintage-chip,
+#view-vintage-camera[data-era="1960s"] .disp-flash-charge-btn,
+#view-vintage-camera[data-era="1960s"] .vintage-era-btn {
+  background-color: #ffffff;
+  color: #3d2f1e;
+  border-color: #d9cbb0;
+}
+
+#view-vintage-camera[data-era="1960s"] .vintage-chip.active,
+#view-vintage-camera[data-era="1960s"] .vintage-era-btn.active {
+  background-color: #e08a28;
+  color: #ffffff;
+  border-color: #e08a28;
+}
+
+#view-vintage-camera[data-era="1960s"] .mech-label {
+  color: #5c4b37;
+}
+
+#view-vintage-camera[data-era="1960s"] .disp-era-stage {
+  background: #e5dac2;
+}
+
+#view-vintage-camera[data-era="1960s"] .vintage-vf-frame {
+  border-color: #3d2b1f;
+}
+
+#view-vintage-camera[data-era="1960s"] .vintage-shutter-btn {
+  width: 60px;
+  height: 56px;
+  border-radius: 16px;
+  background: #e08a28;
+  border: 4px solid #3d2b1f;
+}
+
+#view-vintage-camera[data-era="1960s"] .disp-wheel-housing {
+  background: #e2d6be;
+  border-color: #3d2b1f;
+  border-radius: 14px;
+}
+
+#view-vintage-camera[data-era="1960s"] .disp-wheel-disc {
+  background: repeating-linear-gradient(90deg, #3d2b1f 0 5px, #7a583f 5 9px);
+}
+
+#view-vintage-camera[data-era="1970s"] .vintage-top-bar {
+  background-color: #efe4cf;
+  color: #3b2818;
+  border-bottom: 3px solid #d96b27;
+}
+
+#view-vintage-camera[data-era="1970s"] .disp-round-ctrl {
+  background-color: #dfd0b4;
+  color: #3b2818;
+  border: none;
+}
+
+#view-vintage-camera[data-era="1970s"] .disp-era-stage {
+  background: #362517;
+}
+
+#view-vintage-camera[data-era="1970s"] .vintage-deck {
+  background-color: #4a3320;
+  border-top: 3px solid #d96b27;
+  color: #f7eedc;
+}
+
+#view-vintage-camera[data-era="1970s"] .vintage-vf-frame {
+  border-color: #d96b27;
+}
+
+#view-vintage-camera[data-era="1970s"] .vintage-shutter-btn {
+  width: 74px;
+  height: 46px;
+  border-radius: 11px;
+  background: #d96b27;
+  border: 3px solid #f7eedc;
+}
+
+#view-vintage-camera[data-era="1970s"] .disp-wheel-housing {
+  background: #362517;
+  border-color: #d96b27;
+}
+
+#view-vintage-camera[data-era="1980s"] .vintage-top-bar,
+#view-vintage-camera[data-era="1980s"] .vintage-deck {
+  background-color: #1f212b;
+  color: #ffffff;
+  border-color: #e03e8c;
+}
+
+#view-vintage-camera[data-era="1980s"] .disp-era-stage {
+  background: #14161e;
+}
+
+#view-vintage-camera[data-era="1980s"] .vintage-vf-frame {
+  border-color: #29b6c9;
+}
+
+#view-vintage-camera[data-era="1980s"] .vintage-shutter-btn {
+  width: 62px;
+  height: 52px;
+  border-radius: 18px;
+  background: #e03e8c;
+  border: 3px solid #29b6c9;
+  box-shadow: 0 4px 16px rgba(224, 62, 140, 0.45);
+}
+
+#view-vintage-camera[data-era="1980s"] .disp-wheel-housing {
+  background: #14161e;
+  border-color: #29b6c9;
+}
+
+#view-vintage-camera[data-era="1980s"] .disp-wheel-marker {
+  background-color: #e03e8c;
+}
+
+#view-vintage-camera[data-era="1990s"] .vintage-top-bar,
+#view-vintage-camera[data-era="1990s"] .vintage-deck {
+  background-color: #165c3a;
+  color: #ffffff;
+  border-color: #ff5a1f;
+}
+
+#view-vintage-camera[data-era="1990s"] .disp-era-stage {
+  background: #0f3f28;
+}
+
+#view-vintage-camera[data-era="1990s"] .vintage-vf-frame {
+  border-color: #18181b;
+}
+
+#view-vintage-camera[data-era="1990s"] .vintage-shutter-btn {
+  width: 66px;
+  height: 52px;
+  border-radius: 26px;
+  background: #ff5a1f;
+  border: 3.5px solid #ffffff;
+  box-shadow: 0 4px 16px rgba(255, 90, 31, 0.48);
+}
+
+#view-vintage-camera[data-era="1990s"] .disp-wheel-housing {
+  background: #141615;
+  border-color: #ff5a1f;
+}
+
 .vintage-editor-panel {
   background-color: var(--surface);
   border-top: 1px solid rgba(255, 255, 255, 0.12);
@@ -2189,7 +3035,7 @@ header {
 }
 
 /* =========================================================
-   CAMERA OSCURA, TAVOLO LUMINOSO & VISORE NEGATIVI CAROSELLO
+   CAMERA OSCURA, TAVOLO LUMINOSO & VISORE NEGATIVI
    ========================================================= */
 .darkroom-center {
   flex: 1;
@@ -2404,7 +3250,6 @@ header {
   gap: 10px;
 }
 
-/* Tavolo luminoso retroilluminato per la lettura dei negativi */
 .contact-sheet-paper.light-table {
   background: radial-gradient(circle at 50% 35%, #23211e 0%, #151412 100%);
   border: 1px solid rgba(255, 240, 210, 0.18);
@@ -2434,11 +3279,21 @@ header {
   position: relative;
   cursor: pointer;
   border-radius: 4px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 0.12s, box-shadow 0.15s, border-color 0.15s;
 }
 
 .contact-frame.starred {
   border-color: var(--gold);
   box-shadow: 0 0 0 1px rgba(224, 161, 60, 0.35);
+}
+
+.contact-frame.multi-selected {
+  border-color: #e63946 !important;
+  box-shadow: 0 0 0 2.5px #e63946, 0 8px 18px rgba(230, 57, 70, 0.25) !important;
+  transform: scale(0.96) !important;
 }
 
 .contact-frame img {
@@ -2492,6 +3347,30 @@ header {
   border-color: #ffffff;
 }
 
+.frame-check-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: rgba(24, 24, 27, 0.68);
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.contact-frame.multi-selected .frame-check-badge {
+  background-color: #e63946;
+  border-color: #ffffff;
+}
+
 .frame-saved-badge {
   position: absolute;
   top: 6px;
@@ -2506,7 +3385,47 @@ header {
   pointer-events: none;
 }
 
-/* Visore Negativi Fullscreen Carosello (Swipe + Pinch/Zoom) */
+.gallery-trash-btn {
+  background-color: #fde4e2 !important;
+  border-color: #f4b7b2 !important;
+  color: #c92633 !important;
+  min-width: 36px;
+  padding: 7px 9px !important;
+  font-size: 14px !important;
+}
+
+.multi-select-toolbar {
+  padding: 8px 12px;
+  background-color: #fff6f5;
+  border-bottom: 1.5px solid #f0cac6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+
+.multi-count-pill {
+  font-size: 11px;
+  font-weight: 800;
+  color: #18181b;
+  white-space: nowrap;
+  margin-right: auto;
+}
+
+.multi-save-btn,
+.multi-del-btn {
+  padding: 7px 10px !important;
+  font-size: 11px !important;
+  border-radius: 10px !important;
+  white-space: nowrap;
+}
+
+.multi-cancel-btn {
+  padding: 7px 10px !important;
+  font-size: 12px !important;
+}
+
 .neg-carousel-stage {
   flex: 1;
   background: radial-gradient(circle at 50% 45%, #1d1b18 0%, #09090b 100%);
@@ -2539,36 +3458,40 @@ header {
   will-change: transform;
 }
 
-.neg-nav-arrow {
+.neg-nav-arrow,
+.detail-nav-arrow {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 36px;
-  height: 56px;
-  border-radius: 10px;
-  background-color: rgba(16, 16, 20, 0.68);
-  color: var(--text);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  width: 34px;
+  height: 52px;
+  border-radius: 12px;
+  background-color: rgba(24, 24, 27, 0.58);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
   font-size: 24px;
   line-height: 1;
   cursor: pointer;
-  z-index: 6;
+  z-index: 8;
   display: flex;
   align-items: center;
   justify-content: center;
   backdrop-filter: blur(4px);
 }
 
-.neg-nav-arrow.left {
+.neg-nav-arrow.left,
+.detail-nav-arrow.left {
   left: 8px;
 }
 
-.neg-nav-arrow.right {
+.neg-nav-arrow.right,
+.detail-nav-arrow.right {
   right: 8px;
 }
 
-.neg-nav-arrow:disabled {
-  opacity: 0.25;
+.neg-nav-arrow:disabled,
+.detail-nav-arrow:disabled {
+  opacity: 0.20;
   pointer-events: none;
 }
 
@@ -2662,12 +3585,6 @@ header {
 .print-frame-wrapper.border-white {
   background-color: var(--paper-bg, #f4f3ef);
   box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
-}
-
-.print-frame-wrapper.border-rebate {
-  background-color: #050505;
-  border: 1px solid #2a2a2e;
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.95);
 }
 
 #printCanvas {
@@ -2915,7 +3832,7 @@ header {
 }
 
 /* =========================================================
-   MODAL LAB, DIAGNOSTICA & DETTAGLI FULLSCREEN
+   MODALI FULLSCREEN & LAB EMULSIONI
    ========================================================= */
 .full-modal {
   display: none;
@@ -3080,13 +3997,8 @@ textarea#jsonArea {
   margin-top: 2px;
 }
 
-#vintageLabGrid .contact-frame img {
-  object-fit: contain;
-  background-color: #0b0b0e;
-}
-
 /* =========================================================
-   POLAROID UPGRADE: 10 FONT, STICKER, WHATSAPP & SHARE SHEET
+   POLAROID EDITOR, STICKER & WHATSAPP SHARE SHEET
    ========================================================= */
 .btn-whatsapp {
   background-color: #25d366;
@@ -3099,7 +4011,7 @@ textarea#jsonArea {
   display: block;
   max-width: 100%;
   max-height: 100%;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 14px 34px rgba(24, 24, 27, 0.24);
   touch-action: none;
   cursor: grab;
 }
@@ -3109,8 +4021,8 @@ textarea#jsonArea {
 }
 
 .pol-sticker-bar {
-  background-color: #18181f;
-  border-top: 1px solid rgba(224, 161, 60, 0.45);
+  background-color: #ffffff;
+  border-top: 1px solid #e2dacb;
   padding: 6px 10px;
   display: flex;
   align-items: center;
@@ -3122,20 +4034,14 @@ textarea#jsonArea {
 .pol-sticker-bar-lbl {
   font-size: 10px;
   font-weight: 800;
-  color: var(--gold);
+  color: #e63946;
   text-transform: uppercase;
   margin-right: 2px;
 }
 
-.pol-sticker-bar .btn {
-  padding: 5px 8px;
-  font-size: 10.5px;
-  flex-shrink: 0;
-}
-
 .pol-editor-panel {
-  background-color: var(--surface);
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: #f4efe6;
+  border-top: 1px solid #e0d8c8;
   display: flex;
   flex-direction: column;
   max-height: 44dvh;
@@ -3147,15 +4053,15 @@ textarea#jsonArea {
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  background-color: #0f0f12;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  background-color: #ece6d9;
+  border-bottom: 1px solid #ded6c6;
 }
 
 .pol-editor-tab {
   flex: 1;
-  background-color: #1b1b21;
-  color: var(--muted);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: #ffffff;
+  color: #6b655c;
+  border: 1px solid #dfd7c7;
   border-radius: 7px;
   padding: 7px 6px;
   font-size: 11px;
@@ -3164,9 +4070,9 @@ textarea#jsonArea {
 }
 
 .pol-editor-tab.active {
-  background-color: rgba(224, 161, 60, 0.16);
-  border-color: var(--gold);
-  color: #f8dfb1;
+  background-color: #18181b;
+  border-color: #18181b;
+  color: #ffffff;
 }
 
 .pol-editor-body {
@@ -3191,9 +4097,9 @@ textarea#jsonArea {
 .pol-caption-input-row input,
 .pol-custom-emoji-row input {
   flex: 1;
-  background-color: var(--bg);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: var(--text);
+  background-color: #ffffff;
+  border: 1.5px solid #ddd5c5;
+  color: #18181b;
   padding: 7px 10px;
   border-radius: 7px;
   font-size: 12px;
@@ -3213,9 +4119,9 @@ textarea#jsonArea {
 
 .pol-font-pill {
   flex: 0 0 auto;
-  background-color: #1b1b21;
-  color: var(--text);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: #ffffff;
+  color: #18181b;
+  border: 1.5px solid #dfd7c7;
   border-radius: 8px;
   padding: 6px 11px;
   cursor: pointer;
@@ -3232,13 +4138,13 @@ textarea#jsonArea {
 
 .pol-font-pill small {
   font-size: 8.5px;
-  color: var(--muted);
+  color: #6b655c;
   font-family: -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .pol-font-pill.active {
-  background-color: #241f15;
-  border-color: var(--gold);
+  background-color: #fff3f2;
+  border-color: #e63946;
 }
 
 .pol-ink-row {
@@ -3257,7 +4163,7 @@ textarea#jsonArea {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.25);
+  border: 2px solid rgba(24, 24, 27, 0.22);
   cursor: pointer;
   position: relative;
 }
@@ -3287,9 +4193,9 @@ textarea#jsonArea {
 }
 
 .pol-cat-pill {
-  background-color: #1b1b21;
-  color: var(--muted);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: #ffffff;
+  color: #5c564e;
+  border: 1px solid #dfd7c7;
   border-radius: 6px;
   padding: 4px 8px;
   font-size: 10px;
@@ -3299,9 +4205,9 @@ textarea#jsonArea {
 }
 
 .pol-cat-pill.active {
-  background-color: var(--gold);
-  border-color: var(--gold);
-  color: #14120e;
+  background-color: #e63946;
+  border-color: #e63946;
+  color: #ffffff;
 }
 
 .pol-sticker-grid {
@@ -3311,8 +4217,8 @@ textarea#jsonArea {
 }
 
 .pol-sticker-btn {
-  background-color: #1c1c23;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: #ffffff;
+  border: 1.5px solid #e4ddd0;
   border-radius: 8px;
   height: 44px;
   display: flex;
@@ -3339,13 +4245,9 @@ textarea#jsonArea {
   line-height: 1;
 }
 
-/* Modal scelta invio WhatsApp */
 .pol-share-sheet {
   width: 100%;
   max-width: 360px;
-  background-color: var(--surface);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 14px;
   padding: 15px;
   display: flex;
   flex-direction: column;
@@ -3361,36 +4263,25 @@ textarea#jsonArea {
 
 .pol-share-header strong {
   font-size: 14px;
-  color: var(--text);
 }
 
 .pol-share-sub {
   font-size: 11px;
-  color: var(--muted);
   line-height: 1.35;
 }
 
 .pol-share-option {
   width: 100%;
-  background-color: #1b1b22;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 10px;
   padding: 11px 12px;
   display: flex;
   align-items: center;
   gap: 11px;
   text-align: left;
   cursor: pointer;
-  color: var(--text);
 }
 
 .pol-share-option:active {
   transform: scale(0.98);
-}
-
-.pol-share-option.whatsapp-primary {
-  background-color: rgba(37, 211, 102, 0.14);
-  border-color: rgba(37, 211, 102, 0.72);
 }
 
 .pol-share-ico {
@@ -3401,1140 +4292,18 @@ textarea#jsonArea {
 .pol-share-option strong {
   display: block;
   font-size: 12.5px;
-  color: var(--text);
   margin-bottom: 2px;
 }
 
 .pol-share-option small {
   display: block;
   font-size: 10px;
-  color: var(--muted);
   line-height: 1.3;
 }
 
 /* =========================================================
-   FLAT POP TACTILE RESTYLE v3.1
-   (HOME + INFO/MEMORIA CHIARI + POLAROID QUADRATA + MODELLI GRID)
+   TEMI FLAT POP CHIARI (MODALI INFO, MEMORIA, SETUP & EDITOR)
    ========================================================= */
-#view-home,
-#view-polaroid,
-#view-polaroid-gallery {
-  background-color: #f4efe6;
-  color: #18181b;
-  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-/* --- HOME HEADER --- */
-.home-pop-header {
-  background-color: #f4efe6;
-  border-bottom: 1px solid rgba(24, 24, 27, 0.08);
-  padding: 13px 16px;
-}
-
-.home-brand-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.home-brand-dots {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.home-brand-dots span {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  display: block;
-}
-
-.home-brand-wrap h1 {
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: -0.3px;
-  color: #18181b;
-  text-transform: none;
-}
-
-.home-brand-wrap span {
-  font-size: 11px;
-  font-weight: 600;
-  color: #6b655c;
-  display: block;
-}
-
-.home-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.pop-pill-btn {
-  background-color: #e6e0d4;
-  color: #18181b;
-  border: none;
-  border-radius: 999px;
-  padding: 7px 13px;
-  font-size: 11.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.pop-icon-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background-color: #e6e0d4;
-  border: none;
-  font-size: 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.pop-pill-btn:active,
-.pop-icon-btn:active {
-  transform: scale(0.95);
-}
-
-/* --- HOME CAMERA SHELF --- */
-.home-shelf-body {
-  background-color: #f4efe6;
-  padding: 14px 16px 18px;
-  gap: 12px;
-}
-
-.shelf-card {
-  border-radius: 22px;
-  padding: 15px 15px;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  transition: transform 0.12s;
-  box-shadow: 0 8px 20px rgba(24, 24, 27, 0.08);
-}
-
-.shelf-card:active {
-  transform: scale(0.985);
-}
-
-.shelf-card.has-active-roll {
-  box-shadow: 0 0 0 2.5px #e63946, 0 10px 24px rgba(24, 24, 27, 0.12);
-}
-
-.shelf-polaroid {
-  background-color: #ffffff;
-  color: #18181b;
-  border: 1px solid #e4ddd0;
-}
-
-.shelf-rainbow {
-  position: absolute;
-  top: 0;
-  left: 26px;
-  width: 32px;
-  height: 100%;
-  opacity: 0.14;
-  background: linear-gradient(90deg,
-      #e63946 0%, #e63946 20%,
-      #f4a261 20%, #f4a261 40%,
-      #e9c46a 40%, #e9c46a 60%,
-      #2a9d8f 60%, #2a9d8f 80%,
-      #457b9d 80%, #457b9d 100%);
-  pointer-events: none;
-}
-
-.shelf-disposable {
-  background-color: #1d6b45;
-  color: #ffffff;
-}
-
-.shelf-slr {
-  background-color: #1f1f24;
-  color: #f5f2eb;
-}
-
-.shelf-slr-topplate {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 8px;
-  background-color: #d8d3c8;
-}
-
-.shelf-card-main {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  position: relative;
-  z-index: 2;
-}
-
-.shelf-cam-svg-box {
-  width: 82px;
-  height: 64px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.shelf-cam-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  overflow: visible;
-}
-
-.shelf-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.shelf-title-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-}
-
-.shelf-title-row strong {
-  font-size: 16.5px;
-  font-weight: 800;
-  letter-spacing: -0.2px;
-}
-
-.shelf-badge {
-  font-size: 10px;
-  font-weight: 800;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background-color: rgba(0, 0, 0, 0.08);
-  color: inherit;
-  white-space: nowrap;
-}
-
-.shelf-disposable .shelf-badge,
-.shelf-slr .shelf-badge {
-  background-color: rgba(255, 255, 255, 0.16);
-}
-
-.shelf-badge.live {
-  background-color: #e63946;
-  color: #ffffff;
-}
-
-.shelf-info small {
-  font-size: 11px;
-  line-height: 1.35;
-  opacity: 0.8;
-}
-
-.shelf-foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 2px;
-}
-
-.shelf-cta {
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.shelf-polaroid .shelf-cta {
-  color: #e63946;
-}
-
-.shelf-disposable .shelf-cta {
-  color: #ffd18c;
-}
-
-.shelf-slr .shelf-cta {
-  color: #e0a13c;
-}
-
-.shelf-sub-btn {
-  background-color: rgba(0, 0, 0, 0.07);
-  color: inherit;
-  border: none;
-  border-radius: 999px;
-  padding: 5px 11px;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.shelf-disposable .shelf-sub-btn,
-.shelf-slr .shelf-sub-btn {
-  background-color: rgba(255, 255, 255, 0.16);
-}
-
-.home-storage-strip {
-  margin-top: auto;
-  background-color: #e8e2d5;
-  color: #3f3b35;
-  border: none;
-  border-radius: 14px;
-  padding: 11px 14px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.home-storage-strip strong {
-  color: #18181b;
-  font-size: 11.5px;
-}
-
-/* --- MODALI INFO & MEMORIA/BACKUP IN STILE FLAT POP CHIARO --- */
-.pop-light-modal {
-  background-color: #f4efe6 !important;
-  color: #18181b !important;
-  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-.pop-modal-header {
-  background-color: #f4efe6 !important;
-  border-bottom: 1px solid #e2dacb !important;
-  padding: 12px 16px;
-}
-
-.pop-round-back {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background-color: #e6e0d4;
-  color: #18181b;
-  border: none;
-  font-size: 16px;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.pop-modal-title h1 {
-  font-size: 15px;
-  font-weight: 800;
-  color: #18181b;
-  letter-spacing: -0.2px;
-}
-
-.pop-modal-title span {
-  font-size: 11px;
-  color: #6b655c;
-  display: block;
-}
-
-.pop-modal-body {
-  background-color: #f4efe6 !important;
-  padding: 14px 16px 24px;
-  gap: 13px;
-}
-
-.pop-card {
-  background-color: #ffffff;
-  border: 1px solid #e4ddd0;
-  border-radius: 20px;
-  padding: 15px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  box-shadow: 0 6px 18px rgba(24, 24, 27, 0.05);
-}
-
-.pop-card-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  font-weight: 800;
-  color: #18181b;
-}
-
-.pop-card-desc {
-  font-size: 12px;
-  color: #5c564e;
-  line-height: 1.45;
-}
-
-.pop-usage-badge {
-  background-color: #18181b;
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 800;
-  padding: 3px 10px;
-  border-radius: 999px;
-}
-
-.pop-light-modal .storage-actions {
-  border-top: 1px solid #e4ddd0;
-  padding-top: 10px;
-}
-
-.pop-light-modal .diag-modes-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 12px;
-  color: #3f3b35;
-  line-height: 1.45;
-  background-color: #f8f5ef;
-  border-radius: 14px;
-  padding: 11px 12px;
-}
-
-.pop-light-modal .diag-stat {
-  background-color: #f8f5ef;
-  border: 1px solid #e7e0d2;
-  border-radius: 12px;
-  padding: 10px;
-}
-
-.pop-light-modal .diag-stat small {
-  color: #756e64;
-  font-weight: 700;
-}
-
-.pop-light-modal .diag-stat strong {
-  color: #18181b;
-  font-family: "Plus Jakarta Sans", sans-serif;
-  font-weight: 800;
-}
-
-.pop-diag-log {
-  font-family: "Courier New", monospace;
-  font-size: 11px;
-  font-weight: 700;
-  color: #145c38;
-  background-color: #eef6f1;
-  border: 1px solid #cce3d5;
-  border-radius: 12px;
-  padding: 10px;
-  min-height: 52px;
-}
-
-.pop-btn {
-  border: none;
-  border-radius: 12px;
-  padding: 11px 13px;
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  text-align: center;
-}
-
-.pop-btn:active {
-  transform: scale(0.98);
-}
-
-.pop-btn-dark {
-  background-color: #18181b;
-  color: #ffffff;
-}
-
-.pop-btn-accent {
-  background-color: #e63946;
-  color: #ffffff;
-}
-
-.pop-btn-soft {
-  background-color: #efeae0;
-  color: #18181b;
-}
-
-.pop-btn-danger {
-  background-color: #fde8e7;
-  color: #b82520;
-}
-
-/* --- POLAROID ONESTEP FLAT-TACTILE (MIRINO QUADRATO REALE) --- */
-.pol-onestep-head {
-  background-color: #f4efe6;
-  border-bottom: 1.5px solid #e0d8c8;
-  padding: 10px 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  position: relative;
-  flex-shrink: 0;
-  z-index: 6;
-}
-
-.pol-head-left,
-.pol-head-right {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  z-index: 2;
-}
-
-.pol-head-rainbow {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 34px;
-  transform: translateX(-50%);
-  display: flex;
-}
-
-.pol-head-rainbow span {
-  flex: 1;
-  height: 100%;
-}
-
-.pol-round-ctrl {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background-color: #e5dfd2;
-  color: #18181b;
-  border: none;
-  font-size: 15px;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.pol-pill-ctrl {
-  background-color: #e5dfd2;
-  color: #4b463f;
-  border: none;
-  border-radius: 999px;
-  padding: 7px 10px;
-  font-size: 10.5px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.pol-pill-ctrl.active {
-  background-color: #f4b400;
-  color: #14120e;
-}
-
-.pol-stock-pill-mini {
-  background-color: #18181b;
-  color: #f4efe6;
-  border-radius: 999px;
-  padding: 5px 10px;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.4px;
-  max-width: 95px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.pol-counter-mech {
-  background-color: #18181b;
-  color: #ffd166;
-  font-family: "Courier New", monospace;
-  font-size: 12px;
-  font-weight: 900;
-  padding: 5px 8px;
-  border-radius: 7px;
-  letter-spacing: 1px;
-}
-
-.pol-onestep-stage {
-  flex: 1;
-  background-color: #e8e2d5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 16px 8px;
-  position: relative;
-  overflow: hidden;
-}
-
-#view-polaroid .pol-body-shell {
-  width: 100%;
-  height: auto;
-  max-height: 100%;
-  max-width: 390px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-}
-
-#view-polaroid .pol-viewfinder-wrap {
-  flex: 0 0 auto;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Mantiene sempre la proporzione quadrata/tonda reale della Polaroid, MAI rettangolo allungato */
-#view-polaroid .pol-viewfinder {
-  width: min(100%, 42dvh, 330px);
-  height: auto;
-  max-width: 100%;
-  max-height: 44dvh;
-  aspect-ratio: 907 / 932;
-  border: 6px solid #18181b;
-  border-radius: 20px;
-  box-shadow: 0 12px 28px rgba(24, 24, 27, 0.22);
-}
-
-.pol-vf-ld-pill {
-  position: absolute;
-  bottom: 10px;
-  left: 10px;
-  background-color: rgba(24, 24, 27, 0.82);
-  color: #f4efe6;
-  border-radius: 999px;
-  padding: 3px 6px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 10px;
-  font-weight: 800;
-  z-index: 7;
-  backdrop-filter: blur(4px);
-}
-
-.pol-vf-ld-pill button {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: none;
-  background-color: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-#view-polaroid .pol-ejection-slot {
-  margin-top: 2px;
-}
-
-#view-polaroid .pol-slot-lip {
-  width: 88%;
-  max-width: 290px;
-  height: 11px;
-  background-color: #18181b;
-  border-radius: 999px;
-  border: 2px solid #cfc8b8;
-  box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.85);
-}
-
-/* Tray di espulsione centrato con animazione fisica */
-#view-polaroid .pol-tray {
-  position: absolute;
-  inset: 0;
-  background-color: rgba(24, 24, 27, 0.72);
-  backdrop-filter: blur(8px);
-  z-index: 25;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 14px;
-}
-
-#view-polaroid .pol-tray.open {
-  display: flex;
-}
-
-#view-polaroid .pol-card-ejecting {
-  transform: translateY(-115%);
-  transition: transform 0.85s cubic-bezier(0.22, 1.0, 0.36, 1);
-  gap: 10px;
-}
-
-#view-polaroid .pol-card-ejecting.ejected {
-  transform: translateY(0);
-}
-
-#view-polaroid .pol-card-inner {
-  padding: 12px 12px 10px;
-  box-shadow: 0 22px 45px rgba(0, 0, 0, 0.55);
-  touch-action: none;
-  user-select: none;
-}
-
-#view-polaroid #polaroidLiveCanvas {
-  width: 215px;
-}
-
-#view-polaroid .pol-card-chin {
-  font-family: "Caveat", cursive;
-  font-size: 16px;
-  min-height: 22px;
-}
-
-#view-polaroid .pol-dev-bar-row {
-  width: 300px;
-  max-width: 92vw;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  padding: 10px 12px;
-  background-color: #18181b;
-  border-radius: 14px;
-  font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 11.5px;
-  font-weight: 700;
-}
-
-.pol-dev-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-/* DECK INFERIORE SCOLPITO ONESTEP */
-.pol-onestep-deck {
-  background-color: #f4efe6;
-  border-top: 1.5px solid #e0d8c8;
-  padding: 12px 22px 18px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.pol-pack-trigger {
-  background-color: #ffffff;
-  border: 1.5px solid #dfd7c7;
-  border-radius: 16px;
-  width: 68px;
-  height: 58px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  cursor: pointer;
-  box-shadow: 0 4px 10px rgba(24, 24, 27, 0.08);
-}
-
-.pol-pack-trigger small {
-  font-size: 9.5px;
-  font-weight: 800;
-  color: #3f3b35;
-}
-
-.pol-4dots {
-  display: grid;
-  grid-template-columns: repeat(2, 10px);
-  gap: 4px;
-}
-
-.pol-4dots span {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-.pol-shutter-collar {
-  width: 78px;
-  height: 78px;
-  border-radius: 50%;
-  background-color: #e4ddd0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.12);
-}
-
-#view-polaroid .pol-red-shutter {
-  width: 62px;
-  height: 62px;
-  background: #e63946;
-  border: 4px solid #ffffff;
-  box-shadow: 0 6px 14px rgba(230, 57, 70, 0.38);
-}
-
-.pol-pocket-btn {
-  width: 68px;
-  height: 58px;
-  background-color: #ffffff;
-  border: 1.5px solid #dfd7c7;
-  border-radius: 16px;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 4px 10px rgba(24, 24, 27, 0.08);
-}
-
-.pol-pocket-frame {
-  width: 38px;
-  height: 44px;
-  background-color: #ede7da;
-  border: 2px solid #ffffff;
-  border-radius: 4px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.pol-pocket-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.pol-pocket-empty-ico {
-  font-size: 18px;
-}
-
-.pol-pocket-badge {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background-color: #18181b;
-  color: #ffffff;
-  font-size: 10.5px;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* CASSETTO SCELTA MODELLI & CORNICI (TUTTI IN PRIMO PIANO A GRIGLIA) */
-.pol-pack-sheet {
-  width: 100%;
-  max-width: 400px;
-  max-height: 88dvh;
-  overflow-y: auto;
-  background-color: #f4efe6;
-  color: #18181b;
-  border-radius: 22px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-  box-shadow: 0 22px 45px rgba(0, 0, 0, 0.45);
-}
-
-.pol-pack-sheet-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.pol-pack-sheet-head strong {
-  display: block;
-  font-size: 15.5px;
-  font-weight: 800;
-}
-
-.pol-pack-sheet-head small {
-  font-size: 10.5px;
-  color: #6b655c;
-  font-weight: 600;
-}
-
-.pop-round-close {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: none;
-  background-color: #e4ddd0;
-  color: #18181b;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.pol-pack-label {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.7px;
-  color: #6b655c;
-}
-
-.pol-stock-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-}
-
-.pol-stock-card {
-  background-color: #ffffff;
-  border: 2px solid #e4ddd0;
-  border-radius: 14px;
-  padding: 10px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  text-align: left;
-  cursor: pointer;
-  color: #18181b;
-  transition: transform 0.1s, border-color 0.15s;
-}
-
-.pol-stock-card:active {
-  transform: scale(0.97);
-}
-
-.pol-stock-card.active {
-  border-color: #e63946;
-  background-color: #fff5f5;
-  box-shadow: 0 4px 12px rgba(230, 57, 70, 0.14);
-}
-
-.pol-stock-mini-icon {
-  width: 32px;
-  height: 38px;
-  border-radius: 4px;
-  background-color: #f6f4ee;
-  border: 1.5px solid #d5ccbc;
-  padding: 3px 3px 8px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.pol-stock-mini-win {
-  width: 100%;
-  height: 100%;
-  border-radius: 1px;
-}
-
-.pol-stock-mini-win.round {
-  border-radius: 50%;
-}
-
-.pol-stock-card strong {
-  display: block;
-  font-size: 12px;
-  font-weight: 800;
-  color: #18181b;
-}
-
-.pol-stock-card small {
-  display: block;
-  font-size: 9.5px;
-  color: #6b655c;
-  line-height: 1.25;
-}
-
-.pol-frame-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 7px;
-}
-
-.pol-frame-card {
-  background-color: #ffffff;
-  border: 2px solid #e4ddd0;
-  border-radius: 12px;
-  padding: 7px 4px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-  color: #18181b;
-}
-
-.pol-frame-card.active {
-  border-color: #18181b;
-  background-color: #f0ece3;
-}
-
-.pol-frame-swatch {
-  width: 24px;
-  height: 28px;
-  border-radius: 3px;
-  border: 1px solid rgba(0, 0, 0, 0.18);
-  padding: 3px 3px 7px;
-}
-
-.pol-frame-swatch-in {
-  width: 100%;
-  height: 100%;
-  background-color: rgba(120, 120, 130, 0.35);
-}
-
-.pol-frame-card span {
-  font-size: 9.5px;
-  font-weight: 700;
-  text-align: center;
-  line-height: 1.15;
-}
-
-.pol-upload-full-btn {
-  background-color: #18181b;
-  color: #ffffff;
-  border-radius: 12px;
-  padding: 12px;
-  text-align: center;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-/* GALLERIA POLAROID STILE BACHECA CHIARA + SVILUPPO IN CORSO */
-#view-polaroid-gallery header {
-  background-color: #f4efe6;
-  border-bottom: 1px solid #e2dacb;
-}
-
-#view-polaroid-gallery .brand h1 {
-  color: #18181b;
-}
-
-#view-polaroid-gallery .brand span {
-  color: #6b655c;
-}
-
-#view-polaroid-gallery .back-nav-btn {
-  background-color: #e6e0d4;
-  color: #18181b;
-  border: none;
-}
-
-#view-polaroid-gallery .sheet-toolbar {
-  background-color: #ece6d9;
-  border-bottom: 1px solid #ded6c6;
-}
-
-#view-polaroid-gallery .sheet-toolbar .btn {
-  background-color: #ffffff;
-  color: #18181b;
-  border: 1px solid #d9d0c0;
-}
-
-#view-polaroid-gallery .sheet-toolbar .btn-gold {
-  background-color: #e63946;
-  border-color: #e63946;
-  color: #ffffff;
-}
-
-#view-polaroid-gallery .scroll-body {
-  background-color: #ece6d9;
-}
-
-#polaroidGalleryGrid {
-  gap: 12px;
-}
-
-#polaroidGalleryGrid .contact-frame {
-  background-color: transparent;
-  border: none;
-  padding: 0 0 18px;
-  box-shadow: none;
-}
-
-#polaroidGalleryGrid .contact-frame:nth-child(odd) {
-  transform: rotate(-1.4deg);
-}
-
-#polaroidGalleryGrid .contact-frame:nth-child(even) {
-  transform: rotate(1.4deg);
-}
-
-#polaroidGalleryGrid .contact-frame img,
-#polaroidGalleryGrid .contact-frame canvas.pol-gal-dev-canvas {
-  width: 100%;
-  display: block;
-  border-radius: 3px;
-  box-shadow: 0 8px 18px rgba(24, 24, 27, 0.16);
-}
-
-#polaroidGalleryGrid .contact-frame.starred img,
-#polaroidGalleryGrid .contact-frame.starred canvas.pol-gal-dev-canvas {
-  box-shadow: 0 0 0 2.5px #e63946, 0 10px 22px rgba(24, 24, 27, 0.22);
-}
-
-#polaroidGalleryGrid .contact-frame span.frame-num {
-  color: #5c564e;
-  font-family: "Plus Jakarta Sans", sans-serif;
-  font-weight: 700;
-}
-
-.pol-gal-dev-badge {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  background-color: rgba(24, 24, 27, 0.88);
-  color: #ffd166;
-  font-size: 9px;
-  font-weight: 800;
-  padding: 2px 6px;
-  border-radius: 999px;
-  z-index: 4;
-  pointer-events: none;
-}
-
-.pol-detail-dev-banner {
-  background-color: #262015;
-  border-bottom: 1px solid rgba(224, 161, 60, 0.45);
-  color: #ffd98e;
-  padding: 7px 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-
-#polaroidGalleryGrid .contact-frame span.frame-num {
-  color: #5c564e;
-  font-family: "Plus Jakarta Sans", sans-serif;
-  font-weight: 700;
-}
-
-/* =========================================================
-   AGGIORNAMENTO v3.2 — APPENDERE IN FONDO A STYLE.CSS
-   ========================================================= */
-
-/* 1. HOME: ILLUSTRAZIONI SVG + MODALI CHIARI (INFO & MEMORIA) */
-.shelf-cam-svg-box {
-  width: 82px;
-  height: 64px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.shelf-cam-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  overflow: visible;
-}
-
 .pop-light-modal,
 .pop-light-view {
   background-color: #f4efe6 !important;
@@ -4735,233 +4504,8 @@ textarea#jsonArea {
   color: #ffffff;
 }
 
-/* 2. POLAROID: MIRINO QUADRATO REALE + ANTEPRIMA SVILUPPO GRANDE & BARRA CHIARA */
-#view-polaroid .pol-body-shell {
-  width: 100%;
-  height: auto;
-  max-height: 100%;
-  max-width: 390px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-}
-
-#view-polaroid .pol-viewfinder-wrap {
-  flex: 0 0 auto;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-#view-polaroid .pol-viewfinder {
-  width: min(100%, 42dvh, 330px);
-  height: auto;
-  max-width: 100%;
-  max-height: 44dvh;
-  aspect-ratio: 907 / 932;
-  border: 6px solid #18181b;
-  border-radius: 20px;
-  box-shadow: 0 12px 28px rgba(24, 24, 27, 0.22);
-}
-
-#view-polaroid .pol-tray {
-  background-color: rgba(244, 239, 230, 0.86);
-  backdrop-filter: blur(10px);
-}
-
-#view-polaroid .pol-card-inner {
-  padding: 14px 14px 12px;
-  box-shadow: 0 22px 48px rgba(24, 24, 27, 0.28);
-}
-
-#view-polaroid #polaroidLiveCanvas {
-  width: min(68vw, 270px);
-}
-
-#view-polaroid .pol-dev-bar-row {
-  width: min(92vw, 335px);
-  background-color: #ffffff;
-  color: #18181b;
-  border: 1px solid #e2dacb;
-  border-radius: 18px;
-  padding: 11px 12px;
-  box-shadow: 0 10px 26px rgba(24, 24, 27, 0.14);
-}
-
-.pol-dev-mini-btn {
-  padding: 7px 10px !important;
-  font-size: 11px !important;
-  border-radius: 10px !important;
-}
-
-/* 3. GRIGLIA MODELLI & CORNICI POLAROID (TUTTI VISIBILI IN PRIMO PIANO) */
-.pol-pack-sheet {
-  max-width: 400px;
-  max-height: 88dvh;
-  overflow-y: auto;
-  border-radius: 22px;
-}
-
-.pol-stock-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-}
-
-.pol-stock-card {
-  background-color: #ffffff;
-  border: 2px solid #e4ddd0;
-  border-radius: 14px;
-  padding: 10px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  text-align: left;
-  cursor: pointer;
-  color: #18181b;
-}
-
-.pol-stock-card.active {
-  border-color: #e63946;
-  background-color: #fff5f5;
-  box-shadow: 0 4px 12px rgba(230, 57, 70, 0.14);
-}
-
-.pol-stock-mini-icon {
-  width: 32px;
-  height: 38px;
-  border-radius: 4px;
-  background-color: #f6f4ee;
-  border: 1.5px solid #d5ccbc;
-  padding: 3px 3px 8px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.pol-stock-mini-win {
-  width: 100%;
-  height: 100%;
-  border-radius: 1px;
-}
-
-.pol-stock-mini-win.round {
-  border-radius: 50%;
-}
-
-.pol-stock-card strong {
-  display: block;
-  font-size: 12px;
-  font-weight: 800;
-  color: #18181b;
-}
-
-.pol-stock-card small {
-  display: block;
-  font-size: 9.5px;
-  color: #6b655c;
-  line-height: 1.25;
-}
-
-.pol-frame-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 7px;
-}
-
-.pol-frame-card {
-  background-color: #ffffff;
-  border: 2px solid #e4ddd0;
-  border-radius: 12px;
-  padding: 7px 4px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-  color: #18181b;
-}
-
-.pol-frame-card.active {
-  border-color: #18181b;
-  background-color: #f0ece3;
-}
-
-.pol-frame-swatch {
-  width: 24px;
-  height: 28px;
-  border-radius: 3px;
-  border: 1px solid rgba(0, 0, 0, 0.18);
-  padding: 3px 3px 7px;
-}
-
-.pol-frame-swatch-in {
-  width: 100%;
-  height: 100%;
-  background-color: rgba(120, 120, 130, 0.35);
-}
-
-.pol-frame-card span {
-  font-size: 9.5px;
-  font-weight: 700;
-  text-align: center;
-}
-
-/* 4. GALLERIA & EDITOR DEDICA/STICKER POLAROID IN STILE FLAT POP CHIARO */
-#polaroidGalleryGrid .contact-frame canvas.pol-gal-dev-canvas {
-  width: 100%;
-  display: block;
-  border-radius: 3px;
-  box-shadow: 0 8px 18px rgba(24, 24, 27, 0.16);
-}
-
-.pol-gal-dev-badge {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  background-color: rgba(24, 24, 27, 0.88);
-  color: #ffd166;
-  font-size: 9px;
-  font-weight: 800;
-  padding: 2px 6px;
-  border-radius: 999px;
-  z-index: 4;
-  pointer-events: none;
-}
-
-.pol-detail-dev-banner {
-  background-color: #fff3d6;
-  border-bottom: 1px solid #ead8ad;
-  color: #573d08;
-  padding: 7px 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  font-weight: 800;
-  flex-shrink: 0;
-}
-
 .pol-light-stage {
   background-color: #e6dfd2 !important;
-}
-
-.pop-light-modal #polaroidDetailCanvas {
-  box-shadow: 0 14px 34px rgba(24, 24, 27, 0.24);
-}
-
-.pop-light-modal .pol-sticker-bar {
-  background-color: #ffffff;
-  border-top: 1px solid #e2dacb;
-}
-
-.pop-light-modal .pol-sticker-bar-lbl {
-  color: #e63946;
 }
 
 .pop-mini-btn {
@@ -4977,8 +4521,7 @@ textarea#jsonArea {
   flex-shrink: 0;
 }
 
-.pop-mini-btn.active,
-.pop-mini-btn.btn-gold-outline {
+.pop-mini-btn.active {
   background-color: #18181b;
   color: #ffffff;
 }
@@ -4986,71 +4529,6 @@ textarea#jsonArea {
 .pop-mini-btn.danger {
   background-color: #fde4e2;
   color: #c92633;
-}
-
-.pop-light-modal .pol-editor-panel {
-  background-color: #f4efe6;
-  border-top: 1px solid #e0d8c8;
-}
-
-.pop-light-modal .pol-editor-tabs {
-  background-color: #ece6d9;
-  border-bottom: 1px solid #ded6c6;
-}
-
-.pop-light-modal .pol-editor-tab {
-  background-color: #ffffff;
-  color: #6b655c;
-  border: 1px solid #dfd7c7;
-}
-
-.pop-light-modal .pol-editor-tab.active {
-  background-color: #18181b;
-  border-color: #18181b;
-  color: #ffffff;
-}
-
-.pop-light-modal .pol-caption-input-row input,
-.pop-light-modal .pol-custom-emoji-row input {
-  background-color: #ffffff;
-  border: 1.5px solid #ddd5c5;
-  color: #18181b;
-}
-
-.pop-light-modal .pol-font-pill {
-  background-color: #ffffff;
-  color: #18181b;
-  border: 1.5px solid #dfd7c7;
-}
-
-.pop-light-modal .pol-font-pill small {
-  color: #6b655c;
-}
-
-.pop-light-modal .pol-font-pill.active {
-  background-color: #fff3f2;
-  border-color: #e63946;
-}
-
-.pop-light-modal .pol-ink-dot {
-  border-color: rgba(24, 24, 27, 0.22);
-}
-
-.pop-light-modal .pol-cat-pill {
-  background-color: #ffffff;
-  color: #5c564e;
-  border: 1px solid #dfd7c7;
-}
-
-.pop-light-modal .pol-cat-pill.active {
-  background-color: #e63946;
-  border-color: #e63946;
-  color: #ffffff;
-}
-
-.pop-light-modal .pol-sticker-btn {
-  background-color: #ffffff;
-  border: 1.5px solid #e4ddd0;
 }
 
 .pop-share-light {
@@ -5081,7 +4559,6 @@ textarea#jsonArea {
   border-color: #25d366;
 }
 
-/* 5. USA & GETTA: SETUP, GALLERIA & EDITOR IN STILE FLAT POP CHIARO */
 .pop-light-view .vintage-era-pill {
   background-color: #18181b;
   color: #ffd18c;
@@ -5161,6 +4638,11 @@ textarea#jsonArea {
   font-weight: 800;
 }
 
+#vintageLabGrid .contact-frame img {
+  object-fit: contain;
+  background-color: #f4efe6;
+}
+
 .pop-light-editor {
   background-color: #f4efe6 !important;
   border-top: 1px solid #e0d8c8 !important;
@@ -5200,686 +4682,4 @@ textarea#jsonArea {
   background-color: #ece6d9;
   color: #6b655c;
   border-top-color: #dfd7c7;
-}
-
-/* 6. FOTOCAMERA USA & GETTA: STILE FISICO ADATTIVO PER OGNI DECADE */
-.disp-round-ctrl {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.16);
-  color: inherit;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  font-size: 15px;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.disp-counter-window {
-  background-color: #111114;
-  color: #ffd166;
-  border-radius: 999px;
-  padding: 4px 10px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.disp-rewind-pill {
-  background-color: #e63946;
-  color: #ffffff;
-  border: none;
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 10.5px;
-  font-weight: 800;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.disp-rewind-pill.pulse-finish {
-  animation: leverPulse 1.1s infinite ease-in-out;
-}
-
-.disp-action-pill {
-  background-color: rgba(255, 255, 255, 0.18);
-  color: inherit;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 12px;
-  padding: 8px 10px;
-  font-size: 11px;
-  font-weight: 800;
-  width: 94px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  cursor: pointer;
-}
-
-#view-vintage-camera .vintage-vf-frame {
-  border-width: 5px;
-  border-radius: 16px;
-}
-
-#view-vintage-camera .vintage-deck,
-#view-vintage-camera .vintage-top-bar,
-#view-vintage-camera .disp-era-stage {
-  transition: background-color 0.25s, color 0.25s, border-color 0.25s;
-}
-
-/* --- 1940s: Bachelite scura, ottone & cromatura classica --- */
-#view-vintage-camera[data-era="1940s"] {
-  --era-shell: #23211e;
-  --era-stage: #171513;
-  --era-text: #f0e6d2;
-  --era-accent: #d4b982;
-  --era-trim: #5c5346;
-}
-
-#view-vintage-camera[data-era="1940s"] .vintage-top-bar,
-#view-vintage-camera[data-era="1940s"] .vintage-deck {
-  background-color: var(--era-shell);
-  color: var(--era-text);
-  border-color: var(--era-trim);
-}
-
-#view-vintage-camera[data-era="1940s"] .disp-era-stage {
-  background: #171513;
-}
-
-#view-vintage-camera[data-era="1940s"] .vintage-vf-frame {
-  border-color: #c8b896;
-}
-
-#view-vintage-camera[data-era="1940s"] .vintage-shutter-btn {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #f5efe0, #9a8d74);
-  border: 4px solid #3c362c;
-}
-
-#view-vintage-camera[data-era="1940s"] .disp-wheel-housing {
-  background: #2c2822;
-  border-color: #c8b896;
-  border-radius: 999px;
-}
-
-#view-vintage-camera[data-era="1940s"] .disp-wheel-disc {
-  background: repeating-linear-gradient(90deg, #b8aa8e 0 4px, #6e6452 4 7px);
-  border-radius: 999px;
-}
-
-#view-vintage-camera[data-era="1940s"] .disp-wheel-marker {
-  background-color: #23211e;
-}
-
-#view-vintage-camera[data-era="1940s"] .vintage-date-preview {
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
-}
-
-/* --- 1950s: Argento spazzolato & pelle bordeaux --- */
-#view-vintage-camera[data-era="1950s"] {
-  --era-shell: #8a2521;
-  --era-text: #ffffff;
-}
-
-#view-vintage-camera[data-era="1950s"] .vintage-top-bar {
-  background-color: #e4dfd4;
-  color: #18181b;
-  border-bottom: 2px solid #bfb8a8;
-}
-
-#view-vintage-camera[data-era="1950s"] .disp-round-ctrl {
-  background-color: #cfc8b8;
-  color: #18181b;
-  border: none;
-}
-
-#view-vintage-camera[data-era="1950s"] .disp-era-stage {
-  background: #2a1817;
-}
-
-#view-vintage-camera[data-era="1950s"] .vintage-deck {
-  background-color: #8a2521;
-  border-top: 3px solid #e4dfd4;
-  color: #ffffff;
-}
-
-#view-vintage-camera[data-era="1950s"] .vintage-vf-frame {
-  border-color: #e4dfd4;
-}
-
-#view-vintage-camera[data-era="1950s"] .vintage-shutter-btn {
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff5c52, #b01e17);
-  border: 4px solid #e4dfd4;
-}
-
-#view-vintage-camera[data-era="1950s"] .disp-wheel-housing {
-  background: #691b18;
-  border-color: #e4dfd4;
-}
-
-#view-vintage-camera[data-era="1950s"] .disp-wheel-disc {
-  background: repeating-linear-gradient(90deg, #e4dfd4 0 4px, #9d9689 4 7px);
-}
-
-#view-vintage-camera[data-era="1950s"] .disp-wheel-marker {
-  background-color: #b01e17;
-}
-
-#view-vintage-camera[data-era="1950s"] .vintage-date-preview {
-  font-family: Georgia, serif;
-  letter-spacing: 1px;
-  text-shadow: 0 0 6px rgba(255, 160, 60, 0.6), 0 1px 2px #000;
-}
-
-/* --- 1960s: Crema Mod & Senape --- */
-#view-vintage-camera[data-era="1960s"] {
-  color: #18181b;
-}
-
-#view-vintage-camera[data-era="1960s"] .vintage-top-bar,
-#view-vintage-camera[data-era="1960s"] .vintage-deck {
-  background-color: #f2ead9;
-  color: #2b2116;
-  border-color: #e08a28;
-}
-
-#view-vintage-camera[data-era="1960s"] .disp-round-ctrl,
-#view-vintage-camera[data-era="1960s"] .disp-action-pill {
-  background-color: #e2d6be;
-  color: #2b2116;
-  border: none;
-}
-
-#view-vintage-camera[data-era="1960s"] .vintage-chip,
-#view-vintage-camera[data-era="1960s"] .disp-flash-charge-btn,
-#view-vintage-camera[data-era="1960s"] .vintage-era-btn {
-  background-color: #ffffff;
-  color: #3d2f1e;
-  border-color: #d9cbb0;
-}
-
-#view-vintage-camera[data-era="1960s"] .vintage-chip.active,
-#view-vintage-camera[data-era="1960s"] .vintage-era-btn.active {
-  background-color: #e08a28;
-  color: #ffffff;
-  border-color: #e08a28;
-}
-
-#view-vintage-camera[data-era="1960s"] .mech-label {
-  color: #5c4b37;
-}
-
-#view-vintage-camera[data-era="1960s"] .disp-era-stage {
-  background: #e5dac2;
-}
-
-#view-vintage-camera[data-era="1960s"] .vintage-vf-frame {
-  border-color: #3d2b1f;
-}
-
-#view-vintage-camera[data-era="1960s"] .vintage-shutter-btn {
-  width: 60px;
-  height: 56px;
-  border-radius: 16px;
-  background: #e08a28;
-  border: 4px solid #3d2b1f;
-}
-
-#view-vintage-camera[data-era="1960s"] .disp-wheel-housing {
-  background: #e2d6be;
-  border-color: #3d2b1f;
-  border-radius: 14px;
-}
-
-#view-vintage-camera[data-era="1960s"] .disp-wheel-disc {
-  background: repeating-linear-gradient(90deg, #3d2b1f 0 5px, #7a583f 5 9px);
-}
-
-/* --- 1970s: Noce caldo, top crema & tasto rettangolare Kodak Pocket --- */
-#view-vintage-camera[data-era="1970s"] .vintage-top-bar {
-  background-color: #efe4cf;
-  color: #3b2818;
-  border-bottom: 3px solid #d96b27;
-}
-
-#view-vintage-camera[data-era="1970s"] .disp-round-ctrl {
-  background-color: #dfd0b4;
-  color: #3b2818;
-  border: none;
-}
-
-#view-vintage-camera[data-era="1970s"] .disp-era-stage {
-  background: #362517;
-}
-
-#view-vintage-camera[data-era="1970s"] .vintage-deck {
-  background-color: #4a3320;
-  border-top: 3px solid #d96b27;
-  color: #f7eedc;
-}
-
-#view-vintage-camera[data-era="1970s"] .vintage-vf-frame {
-  border-color: #d96b27;
-}
-
-#view-vintage-camera[data-era="1970s"] .vintage-shutter-btn {
-  width: 74px;
-  height: 46px;
-  border-radius: 11px;
-  background: #d96b27;
-  border: 3px solid #f7eedc;
-}
-
-#view-vintage-camera[data-era="1970s"] .disp-wheel-housing {
-  background: #362517;
-  border-color: #d96b27;
-}
-
-/* --- 1980s: Antracite, Neon Pink & Ciano Memphis --- */
-#view-vintage-camera[data-era="1980s"] .vintage-top-bar,
-#view-vintage-camera[data-era="1980s"] .vintage-deck {
-  background-color: #1f212b;
-  color: #ffffff;
-  border-color: #e03e8c;
-}
-
-#view-vintage-camera[data-era="1980s"] .disp-era-stage {
-  background: #14161e;
-}
-
-#view-vintage-camera[data-era="1980s"] .vintage-vf-frame {
-  border-color: #29b6c9;
-}
-
-#view-vintage-camera[data-era="1980s"] .vintage-shutter-btn {
-  width: 62px;
-  height: 52px;
-  border-radius: 18px;
-  background: #e03e8c;
-  border: 3px solid #29b6c9;
-  box-shadow: 0 4px 16px rgba(224, 62, 140, 0.45);
-}
-
-#view-vintage-camera[data-era="1980s"] .disp-wheel-housing {
-  background: #14161e;
-  border-color: #29b6c9;
-}
-
-#view-vintage-camera[data-era="1980s"] .disp-wheel-marker {
-  background-color: #e03e8c;
-}
-
-/* --- 1990s (Huji / QuickSnap): Verde Bosco, Grip Nero & Arancio Fluoro --- */
-#view-vintage-camera[data-era="1990s"] .vintage-top-bar,
-#view-vintage-camera[data-era="1990s"] .vintage-deck {
-  background-color: #165c3a;
-  color: #ffffff;
-  border-color: #ff5a1f;
-}
-
-#view-vintage-camera[data-era="1990s"] .disp-era-stage {
-  background: #0f3f28;
-}
-
-#view-vintage-camera[data-era="1990s"] .vintage-vf-frame {
-  border-color: #18181b;
-}
-
-#view-vintage-camera[data-era="1990s"] .vintage-shutter-btn {
-  width: 66px;
-  height: 52px;
-  border-radius: 26px;
-  background: #ff5a1f;
-  border: 3.5px solid #ffffff;
-  box-shadow: 0 4px 16px rgba(255, 90, 31, 0.48);
-}
-
-#view-vintage-camera[data-era="1990s"] .disp-wheel-housing {
-  background: #141615;
-  border-color: #ff5a1f;
-}
-
-#view-vintage-camera[data-era="1990s"] .vintage-date-preview {
-  font-family: "Courier New", monospace;
-  font-weight: 900;
-  color: #ff5514;
-}
-
-/* --- Y2K (2000s): Argento Metallizzato & Blu Ghiaccio Traslucido --- */
-#view-vintage-camera[data-era="y2k"] {
-  color: #0d1b2a;
-}
-
-#view-vintage-camera[data-era="y2k"] .vintage-top-bar,
-#view-vintage-camera[data-era="y2k"] .vintage-deck {
-  background: linear-gradient(180deg, #e3ebf3 0%, #c9d7e6 100%);
-  color: #0d1b2a;
-  border-color: #3ea3d8;
-}
-
-#view-vintage-camera[data-era="y2k"] .disp-round-ctrl,
-#view-vintage-camera[data-era="y2k"] .disp-action-pill {
-  background-color: #ffffff;
-  color: #0d1b2a;
-  border: 1px solid #b5c7d9;
-}
-
-#view-vintage-camera[data-era="y2k"] .vintage-chip,
-#view-vintage-camera[data-era="y2k"] .disp-flash-charge-btn,
-#view-vintage-camera[data-era="y2k"] .vintage-era-btn {
-  background-color: #ffffff;
-  color: #1f3347;
-  border-color: #b5c7d9;
-}
-
-#view-vintage-camera[data-era="y2k"] .vintage-chip.active,
-#view-vintage-camera[data-era="y2k"] .vintage-era-btn.active {
-  background-color: #3ea3d8;
-  color: #ffffff;
-  border-color: #3ea3d8;
-}
-
-#view-vintage-camera[data-era="y2k"] .mech-label {
-  color: #2b4259;
-}
-
-#view-vintage-camera[data-era="y2k"] .disp-era-stage {
-  background: #cddae6;
-}
-
-#view-vintage-camera[data-era="y2k"] .vintage-vf-frame {
-  border-color: #ffffff;
-}
-
-#view-vintage-camera[data-era="y2k"] .vintage-shutter-btn {
-  width: 68px;
-  height: 48px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #5cc0f2 0%, #2488c2 100%);
-  border: 3px solid #ffffff;
-  box-shadow: 0 4px 14px rgba(62, 163, 216, 0.45);
-}
-
-#view-vintage-camera[data-era="y2k"] .disp-wheel-housing {
-  background-color: #b7cde0;
-  border-color: #ffffff;
-  border-radius: 14px;
-}
-
-#view-vintage-camera[data-era="y2k"] .disp-wheel-disc {
-  background: repeating-linear-gradient(90deg, #4b94c4 0 4px, #d6ebf7 4 7px);
-}
-
-#view-vintage-camera[data-era="y2k"] .disp-wheel-marker {
-  background-color: #ffffff;
-}
-
-#view-vintage-camera[data-era="y2k"] .vintage-date-preview {
-  font-family: "Courier New", monospace;
-  font-size: 12px;
-  letter-spacing: 2px;
-  color: #ff3322;
-}
-
-/* Stato locked comune tasto scatto */
-#view-vintage-camera .vintage-shutter-btn.locked {
-  background: #7d7970 !important;
-  border-color: #a8a296 !important;
-  box-shadow: none !important;
-  opacity: 0.75;
-}
-
-/* Rifiniture v3.3 */
-.pol-stock-pill-mini {
-  max-width: 118px;
-}
-
-#view-vintage-camera .mech-label {
-  color: rgba(255, 255, 255, 0.88);
-}
-
-#view-vintage-camera[data-era="1960s"] .mech-label {
-  color: #5c4b37;
-}
-
-#view-vintage-camera[data-era="y2k"] .mech-label {
-  color: #2b4259;
-}
-
-
-/* =========================================================
-   AGGIORNAMENTO v3.4 — MULTI-SELEZIONE, SCORRIMENTO FULLSCREEN,
-   7 DATARI DISTINTI & FOCUS 1m-INF USA & GETTA
-   ========================================================= */
-
-#view-polaroid .pol-card-inner,
-#polaroidEjectCard {
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.contact-frame {
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  transition: transform 0.12s, box-shadow 0.15s, border-color 0.15s;
-}
-
-.contact-frame.multi-selected {
-  border-color: #e63946 !important;
-  box-shadow: 0 0 0 2.5px #e63946, 0 8px 18px rgba(230, 57, 70, 0.25) !important;
-  transform: scale(0.96) !important;
-}
-
-.frame-check-badge {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background-color: rgba(24, 24, 27, 0.68);
-  border: 2px solid #ffffff;
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 5;
-  pointer-events: none;
-}
-
-.contact-frame.multi-selected .frame-check-badge {
-  background-color: #e63946;
-  border-color: #ffffff;
-}
-
-.gallery-trash-btn {
-  background-color: #fde4e2 !important;
-  border-color: #f4b7b2 !important;
-  color: #c92633 !important;
-  min-width: 36px;
-  padding: 7px 9px !important;
-  font-size: 14px !important;
-}
-
-.multi-select-toolbar {
-  padding: 8px 12px;
-  background-color: #fff6f5;
-  border-bottom: 1.5px solid #f0cac6;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  overflow-x: auto;
-}
-
-.multi-count-pill {
-  font-size: 11px;
-  font-weight: 800;
-  color: #18181b;
-  white-space: nowrap;
-  margin-right: auto;
-}
-
-.multi-save-btn,
-.multi-del-btn {
-  padding: 7px 10px !important;
-  font-size: 11px !important;
-  border-radius: 10px !important;
-  white-space: nowrap;
-}
-
-.multi-cancel-btn {
-  padding: 7px 10px !important;
-  font-size: 12px !important;
-}
-
-/* Frecce navigazione avanti/indietro nel dettaglio a tutto schermo */
-.detail-nav-arrow {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 34px;
-  height: 52px;
-  border-radius: 12px;
-  background-color: rgba(24, 24, 27, 0.56);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  font-size: 24px;
-  line-height: 1;
-  cursor: pointer;
-  z-index: 8;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  backdrop-filter: blur(4px);
-}
-
-.detail-nav-arrow.left {
-  left: 8px;
-}
-
-.detail-nav-arrow.right {
-  right: 8px;
-}
-
-.detail-nav-arrow:disabled {
-  opacity: 0.2;
-  pointer-events: none;
-}
-
-/* Badge messa a fuoco 1m-infinito nella Usa & Getta */
-.vintage-focus-badge {
-  position: absolute;
-  top: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: rgba(16, 16, 20, 0.78);
-  color: #e6dfd2;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 999px;
-  padding: 3px 9px;
-  font-family: "Courier New", monospace;
-  font-size: 9px;
-  font-weight: 800;
-  z-index: 7;
-  cursor: pointer;
-  backdrop-filter: blur(4px);
-  white-space: nowrap;
-}
-
-.vintage-focus-badge.near-warn {
-  background-color: rgba(230, 57, 70, 0.90);
-  border-color: #ffffff;
-  color: #ffffff;
-}
-
-.vintage-focus-badge.hw-locked {
-  border-color: rgba(124, 232, 162, 0.72);
-  color: #b8f5cd;
-}
-
-/* 7 Stili Data Distintivi nell'anteprima live Usa & Getta */
-#view-vintage-camera .vintage-date-preview {
-  transition: all 0.2s;
-}
-
-#view-vintage-camera[data-era="1940s"] .vintage-date-preview {
-  font-family: "Courier New", monospace;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  padding: 2px 5px;
-  border: 1px solid rgba(232, 207, 160, 0.7);
-  border-radius: 2px;
-  background-color: rgba(20, 16, 12, 0.45);
-  transform: rotate(-1.6deg);
-  text-shadow: none;
-}
-
-#view-vintage-camera[data-era="1950s"] .vintage-date-preview {
-  font-family: Georgia, "Times New Roman", serif;
-  font-style: italic;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 1.4px;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-}
-
-#view-vintage-camera[data-era="1960s"] .vintage-date-preview {
-  font-family: "Plus Jakarta Sans", "Arial Black", sans-serif;
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 2.2px;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
-}
-
-#view-vintage-camera[data-era="1970s"] .vintage-date-preview {
-  font-family: "Righteous", "Trebuchet MS", sans-serif;
-  font-size: 13.5px;
-  font-weight: 400;
-  letter-spacing: 1px;
-  text-shadow: 1px 1px 0 #2b180b, 0 0 8px rgba(255, 120, 36, 0.85);
-}
-
-#view-vintage-camera[data-era="1980s"] .vintage-date-preview {
-  font-family: "Share Tech Mono", "Courier New", monospace;
-  font-size: 13.5px;
-  font-weight: 700;
-  font-style: italic;
-  letter-spacing: 1px;
-  text-shadow: 0 0 9px rgba(255, 98, 31, 0.95), 0 0 2px #000;
-}
-
-#view-vintage-camera[data-era="1990s"] .vintage-date-preview {
-  font-family: "Share Tech Mono", "Courier New", monospace;
-  font-size: 12.5px;
-  font-weight: 700;
-  font-style: normal;
-  letter-spacing: 2px;
-  text-shadow: 0 0 7px rgba(255, 85, 20, 0.95), 0 0 2px #000;
-}
-
-#view-vintage-camera[data-era="y2k"] .vintage-date-preview {
-  font-family: "Courier New", monospace;
-  font-size: 11.5px;
-  font-weight: 900;
-  letter-spacing: 2.4px;
-  text-shadow: 0 0 8px rgba(255, 51, 34, 0.95);
 }

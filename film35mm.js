@@ -1,17 +1,12 @@
 /* =========================================================
-   FILM35MM.JS v4.0.0-phase6 — MODULO SIMULAZIONE PELLICOLE 35MM
-   Fotocamera M/Av/Tv/Auto con selezione lente ottimale,
-   Camera Oscura, Tavolo Luminoso, Ingranditore & Lab Emulsioni
+   FILM35MM.JS — ANALOG LAB v4.0
+   - Fotocamera meccanica M/Av/Tv/Auto con Flash onesto per deviceId
+   - Camera Oscura, Tavolo Luminoso Negativi & Carosello Zoom
+   - Ingranditore con separazione Pellicola/Carta, preview veloce rAF,
+     curve Multigrade 00-5, compensazione Tungsteno/Daylight (85B)
+   - Lab Emulsioni (anteprima senza carta + ISO non distruttivo)
    ========================================================= */
 
-const PRINT_PRESETS = [
-    { id: "lab-std", name: "Lab RA-4 Neutro", sub: "Endura Satinata • Colore fedele", paperId: "kodak-endura", time: 12.0, grade: 2.5, cyan: 0, mag: 0, yel: 0, burn: 0.10, border: "none", tonerType: 0, tonerAmount: 0 },
-    { id: "bw-portrait", name: "Ritratto Baritata Calda", sub: "Ilford FB Warm • Gr. 2.0 morbida", paperId: "ilford-fb-warm", time: 11.5, grade: 2.0, cyan: 0, mag: 0, yel: 0, burn: 0.10, border: "white", tonerType: 0, tonerAmount: 0 },
-    { id: "bw-street", name: "Street B&N Contrasto Duro", sub: "RC Lucida Gr. 3.0 + Selenio leggero", paperId: "ilford-rc-glossy", time: 13.0, grade: 3.0, cyan: 0, mag: 0, yel: 0, burn: 0.18, border: "white", tonerType: 1, tonerAmount: 0.22 },
-    { id: "vivid-gallery", name: "Galleria Alta Brillantezza", sub: "Fuji Crystal Lucida • Marginatore", paperId: "fuji-crystal-glossy", time: 13.0, grade: 2.5, cyan: 0, mag: 0, yel: 0, burn: 0.22, border: "white", tonerType: 0, tonerAmount: 0 }
-];
-
-const ENLARGER_APERTURES = [2.8, 4.0, 5.6, 8.0, 11, 16];
 const APERTURES = [1.4, 2.0, 2.8, 4.0, 5.6, 8.0, 11, 16];
 const SHUTTERS = [
     { label: "1/1000", sec: 1 / 1000 },
@@ -109,8 +104,27 @@ function sampleLiveSceneEV() {
     recalculateExposureTriangle();
 }
 
+function update35mmFlashUI() {
+    const btn = document.getElementById("flashToggleBtn");
+    const lbl = document.getElementById("flashBtnLabel");
+    if (!btn || !lbl) return;
+    const fCap = getActiveFlashCapability();
+    if (mediaStream && !fCap.available) {
+        flashActive = false;
+        btn.classList.remove("active");
+        btn.disabled = true;
+        lbl.textContent = "FLASH: N/D";
+        return;
+    }
+    btn.disabled = false;
+    btn.classList.toggle("active", flashActive);
+    lbl.textContent = flashActive ? `FLASH: ${fCap.label}` : "FLASH: OFF";
+}
+
 function recalculateExposureTriangle() {
     if (!currentRoll) return;
+    update35mmFlashUI();
+
     const iso = currentRoll.film.iso || 400;
     const isoStops = Math.log2(iso / 100);
     const targetCamEV = measuredSceneEV100 + isoStops - camCompEV;
@@ -187,10 +201,9 @@ function recalculateExposureTriangle() {
     hudAp.className = "vf-seg" + ((camMode === "AV" || camMode === "M") ? " locked" : "");
     hudSh.className = "vf-seg" + ((camMode === "TV" || camMode === "M") ? " locked" : "");
 
-    if (flashActive) {
-        if (facingMode === "user") hudSt.textContent = "FLASH SCHERMO ⚡";
-        else if (hardwareFlashSupport.hasTorch) hudSt.textContent = "FLASH LED PRONTO ⚡";
-        else hudSt.textContent = "FLASH SIMULATO ⚡";
+    const fCap = getActiveFlashCapability();
+    if (flashActive && fCap.available) {
+        hudSt.textContent = `${fCap.label} PRONTO ⚡`;
         hudSt.className = "meter-status meter-warn";
     } else if (exposureErrorEV < -0.7) {
         hudSt.textContent = `SOTTO ${exposureErrorEV.toFixed(1)} EV`;
@@ -341,22 +354,13 @@ async function refreshArchiveList() {
    3. FOTOCAMERA 35MM & RIAVVOLGIMENTO
    ========================================================= */
 async function startCamera() {
-    stopActiveMediaTracks();
     const localSession = ++cameraSessionSeq;
     const video = document.getElementById("camVideo");
     const fallback = document.getElementById("camFallbackMsg");
-    const targetFacing = facingMode;
-    const videoConstraints = await getCameraConstraintsForMode(targetFacing);
-    if (localSession !== cameraSessionSeq) return;
-
     try {
-        const stream = await openCameraStreamWithRetry(videoConstraints, localSession, targetFacing);
-        if (!stream || localSession !== cameraSessionSeq) {
-            if (stream) stream.getTracks().forEach(t => { try { t.stop(); } catch (e) { } });
-            return;
-        }
-        mediaStream = stream;
-        video.srcObject = mediaStream;
+        const stream = await openBestCameraStream(facingMode, localSession);
+        if (!stream || localSession !== cameraSessionSeq) return;
+        video.srcObject = stream;
         video.style.display = "block";
         video.onloadedmetadata = () => syncViewfinderAspectFromVideo("camVideo", "vfFrame");
         video.onresize = () => syncViewfinderAspectFromVideo("camVideo", "vfFrame");
@@ -364,13 +368,12 @@ async function startCamera() {
         syncViewfinderAspectFromVideo("camVideo", "vfFrame");
         if (localSession !== cameraSessionSeq) return;
         fallback.style.display = "none";
-        await detectFlashCapabilities();
-        if (localSession !== cameraSessionSeq) return;
         recalculateExposureTriangle();
     } catch (err) {
         if (localSession === cameraSessionSeq) {
             video.style.display = "none";
             fallback.style.display = "flex";
+            update35mmFlashUI();
         }
     }
 }
@@ -414,7 +417,7 @@ function enterCameraMode() {
     meterInterval = setInterval(sampleLiveSceneEV, 400);
 }
 
-function enqueueLatentFrame(sourceCanvas, expInfo, flashFired = false, hardwareFlashFired = false, flashRequested = flashFired, flashMode = "off") {
+function enqueueLatentFrame(sourceCanvas, expInfo, usedFlash = false, hardwareFlashFired = false) {
     if (!currentRoll || getEffectiveRollCount() >= currentRoll.capacity) {
         sourceCanvas.width = 0; sourceCanvas.height = 0;
         return Promise.resolve();
@@ -433,7 +436,7 @@ function enqueueLatentFrame(sourceCanvas, expInfo, flashFired = false, hardwareF
         try {
             let encodeCanvas = sourceCanvas;
 
-            if (!flashFired && expInfo.shutter.sec >= 1 / 15) {
+            if (!usedFlash && expInfo.shutter.sec >= 1 / 15) {
                 const ctx = encodeCanvas.getContext("2d");
                 const snapCanvas = document.createElement("canvas");
                 snapCanvas.width = encodeCanvas.width;
@@ -449,9 +452,10 @@ function enqueueLatentFrame(sourceCanvas, expInfo, flashFired = false, hardwareF
             }
 
             const clampedErrEV = Math.max(-2.5, Math.min(2.5, expInfo.exposureErrorEV));
-            // Il frame contiene già la luce raccolta dal sensore: lo sviluppo non deve
-            // aggiungere un secondo flash digitale quando il LED non è disponibile.
-            const effectiveFrameEV = Math.max(-2.5, Math.min(2.5, (modeSnap === "M" ? 0 : compSnap) + clampedErrEV));
+            const flashFillBoost = (usedFlash && hardwareFlashFired)
+                ? (modeSnap === "M" ? Math.max(0, -clampedErrEV * 0.5) : 0.05)
+                : 0.0;
+            const effectiveFrameEV = Math.max(-2.5, Math.min(2.5, (modeSnap === "M" ? 0 : compSnap) + clampedErrEV + flashFillBoost));
             const seed = Math.random();
 
             const rawBlob = await canvasToBlob(encodeCanvas, "image/jpeg", 0.90);
@@ -463,11 +467,11 @@ function enqueueLatentFrame(sourceCanvas, expInfo, flashFired = false, hardwareF
                 aperture: expInfo.aperture,
                 shutterLabel: expInfo.shutter.label,
                 mode: modeSnap,
-                flash: !!flashFired,
-                flashRequested: !!flashRequested,
-                hardwareFlashFired: !!hardwareFlashFired,
-                flashMode: flashMode || "off",
-                optics: { flashFalloff: 0.0 },
+                flash: usedFlash && hardwareFlashFired,
+                lightingShift: 0.0,
+                optics: {
+                    flashFalloff: (usedFlash && hardwareFlashFired) ? 0.28 : 0.0
+                },
                 starred: false,
                 savedLocally: false,
                 defectSeed: seed,
@@ -534,7 +538,7 @@ let devAgedPaper = false;
 
 function getRollNegativeMode(roll) {
     if (!roll || !roll.film) return 1;
-    if (roll.film.mode === "slide") return 3;
+    if (roll.film.mode === "slide") return 0;
     if (roll.film.mode === "bw") return 2;
     return 1;
 }
@@ -586,7 +590,7 @@ function updateContactSelectionUI() {
 async function openContactSheet() {
     const negMode = getRollNegativeMode(currentRoll);
     document.getElementById("csTitle").textContent = currentRoll.film.name;
-    document.getElementById("csSubtitle").textContent = negMode === 3
+    document.getElementById("csSubtitle").textContent = negMode === 0
         ? "Diapositive positive su tavolo luminoso • Tocca per ispezionare"
         : "Negativi sviluppati • Tocca per carosello zoom e stampa";
     document.getElementById("csFilmEdge").textContent = `${currentRoll.film.name.toUpperCase()} • ISO ${currentRoll.film.iso}`;
@@ -595,7 +599,7 @@ async function openContactSheet() {
 
     const hintEl = document.getElementById("csLightTableHint");
     if (hintEl) {
-        if (negMode === 3) {
+        if (negMode === 0) {
             hintEl.innerHTML = `<b>Tavolo Luminoso (Diapositiva E-6):</b> questa pellicola è invertita e mostra subito immagini positive trasparenti. Tocca una diapositiva per ispezionarla o passare all'Ingranditore; i tasti <b>Stampa</b> in alto esportano direttamente i file in positivo.`;
         } else if (negMode === 2) {
             hintEl.innerHTML = `<b>Tavolo Luminoso (Negativo B&amp;N):</b> le zone scure del negativo rappresentano le luci brillanti della scena, quelle chiare le ombre. Tocca un negativo per zoomare/scorrere o passare all'Ingranditore; <b>Stampa</b> esporta già in positivo.`;
@@ -690,7 +694,7 @@ async function renderNegativeSlideAtIdx(idx) {
     const negMode = getRollNegativeMode(currentRoll);
     const total = currentRoll.frames.length;
 
-    document.getElementById("negModalTitle").textContent = negMode === 3
+    document.getElementById("negModalTitle").textContent = negMode === 0
         ? `Diapositiva #${String(frame.number).padStart(2, "0")} (${idx + 1}/${total})`
         : `Negativo #${String(frame.number).padStart(2, "0")} (${idx + 1}/${total})`;
 
@@ -706,8 +710,8 @@ async function renderNegativeSlideAtIdx(idx) {
     document.getElementById("negNextBtn").disabled = idx >= total - 1;
 
     const noteEl = document.getElementById("negDidacticNote");
-    if (negMode === 3) {
-        noteEl.textContent = "Diapositiva E-6: positivo diretto dell'emulsione, senza simulazione della carta. Per la stampa scegli Ilfochrome nel laboratorio.";
+    if (negMode === 0) {
+        noteEl.textContent = "Diapositiva E-6: colori e densità sono già positivi e pronti da osservare sul tavolo luminoso o da stampare su Ilfochrome-inspired.";
     } else if (negMode === 2) {
         noteEl.textContent = "Negativo Bianco & Nero: più argento metallico scuro vedi, più luminosa sarà quell'area nella stampa finale positiva.";
     } else {
@@ -718,8 +722,8 @@ async function renderNegativeSlideAtIdx(idx) {
     const imgEl = document.getElementById("negModalImg");
     const rawImg = await loadImageFromSource(frame.rawBlob || frame.rawDataUrl);
     if (token !== negRenderToken) return;
-    renderFrameWithWebGL(rawImg, currentRoll.film, frame, currentRoll.pushStops, null, false, 1400, negMode);
-    const negBlob = await canvasToBlob(glCanvas, "image/jpeg", 0.90);
+    const negCanvas = AnalogWebGLEngine.renderFilmPipeline(rawImg, currentRoll.film, frame, currentRoll.pushStops, null, false, 1400, negMode);
+    const negBlob = await canvasToBlob(negCanvas, "image/jpeg", 0.90);
     if (token !== negRenderToken) return;
     const u = URL.createObjectURL(negBlob);
     imgEl.onload = () => URL.revokeObjectURL(u);
@@ -747,14 +751,14 @@ async function exportContactFrames(framesToExport, labelSlug) {
 
     for (const frame of framesToExport) {
         const img = await loadImageFromSource(frame.rawBlob || frame.rawDataUrl);
-        renderFrameWithWebGL(img, currentRoll.film, frame, currentRoll.pushStops, {
+        const rendered = AnalogWebGLEngine.renderFilmPipeline(img, currentRoll.film, frame, currentRoll.pushStops, {
             paperId: defPid, time: 12.0, grade: 2.5, cyan: 0, mag: 0, yel: 0,
-            burn: 0.10, grainScale: 1.0, paperTexScale: 1.0, enlargerApIdx: 3,
+            burn: 0.08, grainScale: 1.0, paperTexScale: 1.0, enlargerApIdx: 3,
             tonerType: 0, tonerAmount: 0, testStrip: false,
             zoom: 1.0, rotation: 0, panX: 0, panY: 0, border: "none",
             defects: ensureFrameDefects(frame)
         }, false, null, 0);
-        const blob = await canvasToBlob(glCanvas, "image/jpeg", 0.95);
+        const blob = await canvasToBlob(rendered, "image/jpeg", 0.95);
         items.push({ name: `${slug}-f${String(frame.number).padStart(2, "0")}.jpg`, blob });
         frame.savedLocally = true;
     }
@@ -771,12 +775,15 @@ async function exportContactFrames(framesToExport, labelSlug) {
    ========================================================= */
 let activePrintIdx = 0;
 let activePrintImg = null;
+let activePrintPreviewImg = null;
 let printShowOriginal = false;
 let activeFrameDirty = false;
+let printRafPending = false;
+let printInteractivePreview = false;
 
 let activePrintPresetDefaults = {
-    time: 12.0, grade: 2.5, cyan: 0, mag: 0, yel: 0, burn: 0.10,
-    enlargerApIdx: 3, tonerType: 0, tonerAmount: 0,
+    time: 12.0, grade: 2.5, cyan: 0, mag: 0, yel: 0, burn: 0.08,
+    enlargerApIdx: 3, tonerType: 0, tonerAmount: 0.6,
     zoom: 1.0, rotation: 0, borderThickness: 0.06, grainScale: 1.0, paperTexScale: 1.0
 };
 
@@ -790,9 +797,9 @@ let printState = {
     mag: 0,
     yel: 0,
     tonerType: 0,
-    tonerAmount: 0,
+    tonerAmount: 0.6,
     testStrip: false,
-    burn: 0.10,
+    burn: 0.08,
     border: "none",
     borderThickness: 0.06,
     grainScale: 1.0,
@@ -804,14 +811,27 @@ let printState = {
     defects: createDefaultFrameDefects(0.42)
 };
 
+function build35mmPreviewSource(img, maxDim = 1100) {
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    if (!w || !h || (w <= maxDim && h <= maxDim)) return img;
+    const sc = Math.min(maxDim / w, maxDim / h);
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * sc));
+    c.height = Math.max(1, Math.round(h * sc));
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c;
+}
+
 function layoutPrintPreview() {
     const stage = document.getElementById("printStage");
     const wrap = document.getElementById("printWrapper");
-    if (!stage || !wrap || !glCanvas || !glCanvas.width || !glCanvas.height) return;
+    const printCanvas = document.getElementById("printCanvas");
+    if (!stage || !wrap || !printCanvas || !printCanvas.width || !printCanvas.height) return;
 
     const availW = Math.max(80, stage.clientWidth - 24);
     const availH = Math.max(80, stage.clientHeight - 24);
-    const aspect = glCanvas.width / glCanvas.height;
+    const aspect = printCanvas.width / printCanvas.height;
 
     let pSide = 0, pTop = 0, pBot = 0;
     if (printState.border === "white") {
@@ -824,8 +844,8 @@ function layoutPrintPreview() {
     const dispW = Math.max(40, Math.floor(Math.min(maxW_byW, maxW_byH)));
     const dispH = Math.max(40, Math.floor(dispW / aspect));
 
-    glCanvas.style.width = dispW + "px";
-    glCanvas.style.height = dispH + "px";
+    printCanvas.style.width = dispW + "px";
+    printCanvas.style.height = dispH + "px";
     wrap.style.padding = `${Math.round(dispW * pTop)}px ${Math.round(dispW * pSide)}px ${Math.round(dispW * pBot)}px ${Math.round(dispW * pSide)}px`;
 }
 
@@ -856,7 +876,7 @@ function renderPrintPresetsAndPapers() {
             activePrintPresetDefaults = {
                 ...activePrintPresetDefaults,
                 time: pr.time, grade: pr.grade, cyan: pr.cyan, mag: pr.mag, yel: pr.yel,
-                burn: pr.burn, tonerType: pr.tonerType, tonerAmount: (typeof pr.tonerAmount === "number" ? pr.tonerAmount : 0)
+                burn: pr.burn, tonerType: pr.tonerType, tonerAmount: pr.tonerAmount || 0.5
             };
             printState = {
                 ...printState,
@@ -870,10 +890,10 @@ function renderPrintPresetsAndPapers() {
                 burn: pr.burn,
                 border: pr.border,
                 tonerType: pr.tonerType,
-                tonerAmount: (typeof pr.tonerAmount === "number" ? pr.tonerAmount : 0)
+                tonerAmount: pr.tonerAmount || 0.5
             };
             syncPrintControlsUI();
-            updatePrintPreview();
+            schedulePrintPreview(false);
         });
         pStrip.appendChild(chip);
     });
@@ -891,14 +911,14 @@ function renderPrintPresetsAndPapers() {
       <div class="paper-swatch" style="background:${pk.swatch};"></div>
       <div>
         <strong>${pk.name}</strong>
-        <small>${pk.surfaceLabel ? pk.surfaceLabel + " • " : ""}${pk.desc}</small>
+        <small>${pk.desc}</small>
       </div>
     `;
         card.addEventListener("click", () => {
             printState.presetId = "custom";
             printState.paperId = pk.id;
             syncPrintControlsUI();
-            updatePrintPreview();
+            schedulePrintPreview(false);
         });
         if (pk.isBW) bwGroup.appendChild(card);
         else colGroup.appendChild(card);
@@ -910,6 +930,7 @@ function syncPrintControlsUI() {
 
     const paper = PAPER_STOCKS.find(p => p.id === printState.paperId) || PAPER_STOCKS[0];
     const isSlide = currentRoll && currentRoll.film.mode === "slide";
+    const frame = currentRoll ? currentRoll.frames[activePrintIdx] : null;
 
     document.getElementById("prZoomSlider").value = printState.zoom;
     document.getElementById("prZoomVal").textContent = printState.zoom.toFixed(2) + "x";
@@ -957,6 +978,18 @@ function syncPrintControlsUI() {
     document.getElementById("bwTonerBlock").style.display = paper.isBW ? "flex" : "none";
     document.getElementById("ra4HeadBlock").style.display = paper.isBW ? "none" : "flex";
 
+    const lightBtn = document.getElementById("prLightingShiftBtn");
+    if (lightBtn && currentRoll && frame) {
+        const isTungstenFilm = (currentRoll.film.temp || 0) <= -0.05;
+        lightBtn.style.display = isTungstenFilm ? "inline-flex" : "none";
+        const active85B = (frame.lightingShift || 0) > 0.01;
+        lightBtn.classList.toggle("btn-gold", active85B);
+        lightBtn.classList.toggle("btn-gold-outline", !active85B);
+        lightBtn.textContent = active85B
+            ? "💡 Luce: Diurna (Filtro 85B ON)"
+            : "💡 Luce: Tungsteno (Filtro 85B OFF)";
+    }
+
     const ra4Explain = document.getElementById("ra4PhysicsExplain");
     if (ra4Explain) {
         if (isSlide) {
@@ -971,7 +1004,7 @@ function syncPrintControlsUI() {
         if (paper.isBW && currentRoll.film.mode !== "bw") {
             compatHint.innerHTML = `<b>Nota didattica:</b> stai stampando un rullino a colori su carta <b>${paper.name}</b> (gelatina d'argento). Come in una vera camera oscura, il risultato è in <b>Bianco &amp; Nero</b> controllato dal Filtro Grado 00–5.`;
         } else {
-            compatHint.innerHTML = `Scegli una carta fotografica reale: le carte <b>B&amp;N</b> usano i filtri <b>Grado 00–5</b> e viraggi; le carte <b>RA-4 / Cibachrome</b> usano la <b>Testa Dicromatica C/M/Y</b>.`;
+            compatHint.innerHTML = `Scegli una carta fotografica reale: le carte <b>B&amp;N</b> usano le curve non-lineari <b>Grado 00–5</b> e viraggi; le carte <b>RA-4 / Positivo Diretto</b> usano la <b>Testa Dicromatica C/M/Y</b>.`;
         }
     }
 
@@ -1045,7 +1078,7 @@ async function openPrintEnlarger(idx) {
 
     activePrintPresetDefaults = {
         time: defPreset.time, grade: defPreset.grade, cyan: 0, mag: 0, yel: 0, burn: defPreset.burn,
-        enlargerApIdx: 3, tonerType: defPreset.tonerType, tonerAmount: (typeof defPreset.tonerAmount === "number" ? defPreset.tonerAmount : 0),
+        enlargerApIdx: 3, tonerType: defPreset.tonerType, tonerAmount: defPreset.tonerAmount || 0.5,
         zoom: 1.0, rotation: 0, borderThickness: 0.06, grainScale: 1.0, paperTexScale: 1.0
     };
 
@@ -1059,7 +1092,7 @@ async function openPrintEnlarger(idx) {
         mag: 0,
         yel: 0,
         tonerType: defPreset.tonerType,
-        tonerAmount: (typeof defPreset.tonerAmount === "number" ? defPreset.tonerAmount : 0),
+        tonerAmount: defPreset.tonerAmount || 0.5,
         testStrip: false,
         burn: defPreset.burn,
         border: defPreset.border,
@@ -1074,34 +1107,56 @@ async function openPrintEnlarger(idx) {
     };
 
     activePrintImg = await loadImageFromSource(frame.rawBlob || frame.rawDataUrl);
+    activePrintPreviewImg = build35mmPreviewSource(activePrintImg, 1100);
     document.getElementById("printModal").classList.add("open");
     ensureBackGuard();
-    updatePrintPreview();
+    updatePrintPreviewNow(false);
     syncPrintControlsUI();
 }
 
 async function closePrintModal() {
+    const rollRef = currentRoll;
+    const idxToUpdate = activePrintIdx;
+    const rawToUse = activePrintImg;
+    const shouldRefreshThumb = activeFrameDirty && rollRef && rollRef.frames[idxToUpdate] && rawToUse;
+
     document.getElementById("printModal").classList.remove("open");
-    if (activeFrameDirty && currentRoll && currentRoll.frames[activePrintIdx] && activePrintImg) {
-        const frame = currentRoll.frames[activePrintIdx];
-        const negMode = getRollNegativeMode(currentRoll);
-        renderFrameWithWebGL(activePrintImg, currentRoll.film, frame, currentRoll.pushStops, null, false, 480, negMode);
-        frame.negThumbBlob = await canvasToBlob(glCanvas, "image/jpeg", 0.84);
+    activePrintImg = null;
+    activePrintPreviewImg = null;
+
+    if (shouldRefreshThumb) {
+        const frame = rollRef.frames[idxToUpdate];
+        const negMode = getRollNegativeMode(rollRef);
+        const negCanvas = AnalogWebGLEngine.renderFilmPipeline(rawToUse, rollRef.film, frame, rollRef.pushStops, null, false, 480, negMode);
+        frame.negThumbBlob = await canvasToBlob(negCanvas, "image/jpeg", 0.84);
         frame.thumbBlob = frame.negThumbBlob;
-        await saveRollToDB(currentRoll);
+        await saveRollToDB(rollRef);
         openContactSheet();
     }
 }
 
-function updatePrintPreview() {
-    if (!activePrintImg) return;
+function updatePrintPreviewNow(isInteractive = false) {
+    const src = activePrintPreviewImg || activePrintImg;
+    if (!src || !currentRoll) return;
     const frame = currentRoll.frames[activePrintIdx];
-    renderFrameWithWebGL(activePrintImg, currentRoll.film, frame, currentRoll.pushStops, printState, printShowOriginal, null, 0);
+    const printCanvas = document.getElementById("printCanvas");
+    const maxD = isInteractive ? 820 : 1100;
+    AnalogWebGLEngine.renderFilmPipeline(src, currentRoll.film, frame, currentRoll.pushStops, printState, printShowOriginal, maxD, 0, printCanvas);
     layoutPrintPreview();
 }
 
+function schedulePrintPreview(isInteractive = false) {
+    printInteractivePreview = !!isInteractive;
+    if (printRafPending) return;
+    printRafPending = true;
+    requestAnimationFrame(() => {
+        printRafPending = false;
+        updatePrintPreviewNow(printInteractivePreview);
+    });
+}
+
 /* =========================================================
-   7. LAB EMULSIONI 35MM
+   7. LAB EMULSIONI 35MM (ZERO CARTA + ISO NON DISTRUTTIVO)
    ========================================================= */
 let labEditingId = films[0].id;
 let labSampleImg = null;
@@ -1110,14 +1165,30 @@ let isoDebounceTimer = null;
 let labSnapshotFilms = null;
 let labSnapshotSelectedId = null;
 
+function ensureBaseIsoProfile(film) {
+    if (film._baseIsoProfile) return film._baseIsoProfile;
+    const builtin = DEFAULT_FILMS.find(d => d.id === film.id);
+    const ref = builtin || film;
+    film._baseIsoProfile = {
+        iso: ref.iso || 400,
+        grain: ref.grain,
+        grainSize: ref.grainSize,
+        contrast: ref.contrast,
+        toe: ref.toe,
+        saturation: ref.saturation,
+        bloom: ref.bloom
+    };
+    return film._baseIsoProfile;
+}
+
 function getLabPresetBaseline(film) {
     const builtin = DEFAULT_FILMS.find(d => d.id === film.id);
     if (builtin) return builtin;
     if (film._presetDefaults) return film._presetDefaults;
     return {
-        toe: 0.018, shoulder: 0.45, contrast: 0.34, temp: 0.0, tint: 0.0,
+        toe: 0.018, shoulder: 0.44, contrast: 0.34, temp: 0.0, tint: 0.0,
         saturation: film.mode === "bw" ? 0.0 : 1.0,
-        halation: 0.05, bloom: 0.03, grain: 0.026, grainSize: 1.08
+        halation: 0.06, bloom: 0.04, grain: 0.026, grainSize: 1.08
     };
 }
 
@@ -1220,7 +1291,8 @@ function renderLabPreview() {
     const sample = ensureLabSampleImage();
     const previewCanvas = document.getElementById("labPreviewCanvas");
 
-    renderFrameWithWebGL(
+    // Anteprima Lab EMULSIONE PURA (printOpts = null -> nessuna carta applicata!)
+    AnalogWebGLEngine.renderFilmPipeline(
         sample,
         f,
         { exposureEV: 0, aperture: 2.8, defects: createDefaultFrameDefects(0.5) },
@@ -1228,18 +1300,26 @@ function renderLabPreview() {
         null,
         labShowOriginal,
         640,
-        0
+        0,
+        previewCanvas
     );
-
-    previewCanvas.width = glCanvas.width;
-    previewCanvas.height = glCanvas.height;
-    previewCanvas.getContext("2d").drawImage(glCanvas, 0, 0);
 }
 
+/* Calcola i parametri ISO rispetto alla base nominale (zero deriva cumulativa!) */
 function applyIsoPhysics(film, newIso) {
-    // ISO/EI è la sensibilità nominale usata dall'esposimetro: non riscrive la chimica
-    // dell'emulsione. Gli effetti di sviluppo push/pull sono gestiti separatamente.
-    film.iso = Math.max(12, Math.min(12800, Math.round(newIso)));
+    const clampedIso = Math.max(12, Math.min(12800, Math.round(newIso)));
+    if (clampedIso === film.iso) return;
+    const base = ensureBaseIsoProfile(film);
+    const stopsFromBase = Math.log2(clampedIso / Math.max(12, base.iso));
+    film.iso = clampedIso;
+    film.grain = +Math.max(0.006, Math.min(0.095, base.grain * Math.pow(1.36, stopsFromBase))).toFixed(3);
+    film.grainSize = +Math.max(0.80, Math.min(2.25, base.grainSize + stopsFromBase * 0.12)).toFixed(2);
+    film.contrast = +Math.max(0.08, Math.min(0.82, base.contrast + stopsFromBase * 0.025)).toFixed(2);
+    film.toe = +Math.max(0.004, Math.min(0.055, base.toe + (stopsFromBase > 0 ? stopsFromBase * 0.0020 : stopsFromBase * 0.0012))).toFixed(3);
+    if (film.mode !== "bw") {
+        film.saturation = +Math.max(0.65, Math.min(1.35, base.saturation * Math.pow(0.965, stopsFromBase))).toFixed(2);
+    }
+    film.bloom = +Math.max(0.0, Math.min(0.65, base.bloom + Math.max(0, stopsFromBase) * 0.012)).toFixed(2);
 }
 
 function openLabModal() {
@@ -1250,6 +1330,7 @@ function openLabModal() {
     films.forEach(f => {
         delete f._nameEditedManually;
         if (f.mode === "instant") f.mode = "color";
+        ensureBaseIsoProfile(f);
         if (!DEFAULT_FILMS.some(d => d.id === f.id) && !f._presetDefaults) {
             f._presetDefaults = {
                 toe: f.toe, shoulder: f.shoulder, contrast: f.contrast,
@@ -1321,7 +1402,11 @@ function syncLabForm() {
         document.getElementById(id).value = val;
         document.getElementById(vid).textContent = fmt(val);
     });
-    document.getElementById("jsonArea").value = JSON.stringify(f, null, 2);
+    const cleanCopy = { ...f };
+    delete cleanCopy._baseIsoProfile;
+    delete cleanCopy._nameEditedManually;
+    delete cleanCopy._presetDefaults;
+    document.getElementById("jsonArea").value = JSON.stringify(cleanCopy, null, 2);
 }
 
 function handleIsoChange(newVal) {
@@ -1368,11 +1453,14 @@ function initFilm35mmEventListeners() {
     });
 
     onId("flashToggleBtn", "click", () => {
+        const fCap = getActiveFlashCapability();
+        if (mediaStream && !fCap.available) {
+            flashActive = false;
+            update35mmFlashUI();
+            alert("Flash hardware non disponibile dal browser su questa lente posteriore.");
+            return;
+        }
         flashActive = !flashActive;
-        const btn = document.getElementById("flashToggleBtn");
-        if (btn) btn.classList.toggle("active", flashActive);
-        const lbl = document.getElementById("flashBtnLabel");
-        if (lbl) lbl.textContent = flashActive ? "FLASH: ON" : "FLASH: OFF";
         playLockedShutterTick();
         recalculateExposureTriangle();
     });
@@ -1441,6 +1529,9 @@ function initFilm35mmEventListeners() {
     onId("loadRollBtn", "click", async () => {
         getAudioCtx();
         const filmCopy = JSON.parse(JSON.stringify(films.find(f => f.id === selectedLoadFilmId) || films[0]));
+        delete filmCopy._baseIsoProfile;
+        delete filmCopy._nameEditedManually;
+        delete filmCopy._presetDefaults;
         currentRoll = {
             id: "roll-" + Date.now(),
             createdAt: Date.now(),
@@ -1458,7 +1549,7 @@ function initFilm35mmEventListeners() {
 
     onId("camHomeBtn", "click", async () => {
         if (isRewinding) return;
-        stopCamera();
+        await stopCamera();
         isCapturing = false;
         await Promise.race([rollSaveQueue.catch(() => { }), new Promise(r => setTimeout(r, 1000))]);
         refreshHomeStatus();
@@ -1503,14 +1594,15 @@ function initFilm35mmEventListeners() {
         }
 
         const expInfo = recalculateExposureTriangle();
-        const useFlash = flashActive;
+        const fCap = getActiveFlashCapability();
+        const useFlash = flashActive && fCap.available;
         const curtain = document.getElementById("shutterCurtain");
         const blinkDuration = Math.min(600, Math.max(95, expInfo.shutter.sec * 1000));
         const targetRatio = video.videoWidth > video.videoHeight ? (4 / 3) : (3 / 4);
 
         isCapturing = true;
         try {
-            const { canvas: capCanvas, hardwareFlashFired, flashFired, flashRequested, flashMode } = await captureFrameWithSyncedFlash(video, targetRatio, {
+            const { canvas: capCanvas, hardwareFlashFired } = await captureFrameWithSyncedFlash(video, targetRatio, {
                 useFlash,
                 maxLongSide: 2400,
                 curtainEl: curtain,
@@ -1521,7 +1613,7 @@ function initFilm35mmEventListeners() {
             if (!capCanvas) return;
             setShutterArmedState(false);
             await appWaitPaint();
-            enqueueLatentFrame(capCanvas, expInfo, flashFired, hardwareFlashFired, flashRequested, flashMode);
+            enqueueLatentFrame(capCanvas, expInfo, useFlash, hardwareFlashFired);
         } finally {
             isCapturing = false;
         }
@@ -1543,7 +1635,7 @@ function initFilm35mmEventListeners() {
             c.width = img.naturalWidth || img.width;
             c.height = img.naturalHeight || img.height;
             c.getContext("2d").drawImage(img, 0, 0);
-            await enqueueLatentFrame(c, expInfo, false, false, false, "file");
+            await enqueueLatentFrame(c, expInfo, false, false);
         } catch (err) {
             alert("Impossibile caricare l'immagine selezionata.");
         }
@@ -1634,9 +1726,9 @@ function initFilm35mmEventListeners() {
             } else { fDef.agedPaper.active = false; fDef.agedPaper.intensity = 0; }
 
             const img = await loadFastThumbnailSource(frame.rawBlob || frame.rawDataUrl, 480);
-            renderFrameWithWebGL(img, currentRoll.film, frame, currentRoll.pushStops, null, false, 480, negMode);
+            const negCanvas = AnalogWebGLEngine.renderFilmPipeline(img, currentRoll.film, frame, currentRoll.pushStops, null, false, 480, negMode);
             if (img && typeof img.close === "function") img.close();
-            frame.negThumbBlob = await canvasToBlob(glCanvas, "image/jpeg", 0.84);
+            frame.negThumbBlob = await canvasToBlob(negCanvas, "image/jpeg", 0.84);
             frame.thumbBlob = frame.negThumbBlob;
         }
 
@@ -1804,14 +1896,24 @@ function initFilm35mmEventListeners() {
     onId("prTestStripBtn", "click", () => {
         printState.testStrip = !printState.testStrip;
         syncPrintControlsUI();
-        updatePrintPreview();
+        schedulePrintPreview(false);
+    });
+
+    onId("prLightingShiftBtn", "click", async () => {
+        if (!currentRoll || !currentRoll.frames[activePrintIdx]) return;
+        const frame = currentRoll.frames[activePrintIdx];
+        frame.lightingShift = (frame.lightingShift || 0) > 0.01 ? 0.0 : 0.14;
+        activeFrameDirty = true;
+        await saveRollToDB(currentRoll);
+        syncPrintControlsUI();
+        schedulePrintPreview(false);
     });
 
     const rotatePrint90 = () => {
         printState.rotation = (Math.round(printState.rotation) + 90) % 360;
         printState.panX = 0;
         printState.panY = 0;
-        updatePrintPreview();
+        schedulePrintPreview(false);
         syncPrintControlsUI();
     };
     onId("prRotate90Btn", "click", rotatePrint90);
@@ -1822,7 +1924,7 @@ function initFilm35mmEventListeners() {
         printState.rotation = 0;
         printState.panX = 0;
         printState.panY = 0;
-        updatePrintPreview();
+        schedulePrintPreview(false);
         syncPrintControlsUI();
     });
 
@@ -1832,33 +1934,37 @@ function initFilm35mmEventListeners() {
         printState.panX = Math.max(-maxPan, Math.min(maxPan, printState.panX));
         printState.panY = Math.max(-maxPan, Math.min(maxPan, printState.panY));
         document.getElementById("prZoomVal").textContent = printState.zoom.toFixed(2) + "x";
-        updatePrintPreview();
+        schedulePrintPreview(true);
     });
+    onId("prZoomSlider", "change", () => schedulePrintPreview(false));
 
     onId("prRotSlider", "input", (e) => {
         printState.rotation = parseFloat(e.target.value) % 360;
         document.getElementById("prRotVal").textContent = Math.round(printState.rotation) + "°";
-        updatePrintPreview();
+        schedulePrintPreview(true);
     });
+    onId("prRotSlider", "change", () => schedulePrintPreview(false));
 
     onId("prLensApSlider", "input", (e) => {
         printState.enlargerApIdx = parseInt(e.target.value);
         syncPrintControlsUI();
-        updatePrintPreview();
+        schedulePrintPreview(true);
     });
+    onId("prLensApSlider", "change", () => schedulePrintPreview(false));
 
     onId("prTonerSelect", "change", (e) => {
         printState.tonerType = parseInt(e.target.value);
         if (printState.tonerType > 0 && printState.tonerAmount === 0) printState.tonerAmount = 0.6;
         syncPrintControlsUI();
-        updatePrintPreview();
+        schedulePrintPreview(false);
     });
 
     onId("prTonerIntSlider", "input", (e) => {
         printState.tonerAmount = parseFloat(e.target.value);
         syncPrintControlsUI();
-        updatePrintPreview();
+        schedulePrintPreview(true);
     });
+    onId("prTonerIntSlider", "change", () => schedulePrintPreview(false));
 
     onId("prBorderThickSlider", "input", (e) => {
         printState.borderThickness = parseFloat(e.target.value);
@@ -1874,7 +1980,7 @@ function initFilm35mmEventListeners() {
             printState[key] = defVal;
             if (key === "zoom" || key === "rotation") { printState.panX = 0; printState.panY = 0; }
             syncPrintControlsUI();
-            updatePrintPreview();
+            schedulePrintPreview(false);
         });
     });
 
@@ -1884,7 +1990,7 @@ function initFilm35mmEventListeners() {
             printState.defects[key].intensity = 0;
             await persistCurrentFrameDefects();
             syncPrintControlsUI();
-            updatePrintPreview();
+            schedulePrintPreview(false);
         });
     });
 
@@ -1902,8 +2008,9 @@ function initFilm35mmEventListeners() {
             printState.presetId = "custom";
             printState[prop] = parseFloat(e.target.value);
             syncPrintControlsUI();
-            updatePrintPreview();
+            schedulePrintPreview(true);
         });
+        onId(id, "change", () => schedulePrintPreview(false));
     });
 
     [
@@ -1916,7 +2023,7 @@ function initFilm35mmEventListeners() {
             printState.defects[key].active = !printState.defects[key].active;
             await persistCurrentFrameDefects();
             syncPrintControlsUI();
-            updatePrintPreview();
+            schedulePrintPreview(false);
         });
     });
 
@@ -1932,15 +2039,16 @@ function initFilm35mmEventListeners() {
             if (val > 0) printState.defects[key].active = true;
             await persistCurrentFrameDefects();
             syncPrintControlsUI();
-            updatePrintPreview();
+            schedulePrintPreview(true);
         });
+        onId(id, "change", () => schedulePrintPreview(false));
     });
 
     onId("rerollDefectsBtn", "click", async () => {
         printState.defects.seed = Math.random();
         await persistCurrentFrameDefects();
         syncPrintControlsUI();
-        updatePrintPreview();
+        schedulePrintPreview(false);
     });
 
     onId("clearFrameDefectsBtn", "click", async () => {
@@ -1951,20 +2059,20 @@ function initFilm35mmEventListeners() {
         d.scratches = { active: false, intensity: 0 };
         await persistCurrentFrameDefects();
         syncPrintControlsUI();
-        updatePrintPreview();
+        schedulePrintPreview(false);
     });
 
     document.querySelectorAll("#borderSelector button").forEach(btn => {
         btn.addEventListener("click", () => {
             printState.presetId = "custom";
             printState.border = btn.dataset.border;
-            updatePrintPreview();
+            schedulePrintPreview(false);
             syncPrintControlsUI();
         });
     });
 
     const pStage = document.getElementById("printStage");
-    let stageDrag = { active: false, moved: false, startX: 0, startY: 0, startPanX: 0, startPanY: 0, holdTimer: null, rafPending: false };
+    let stageDrag = { active: false, moved: false, startX: 0, startY: 0, startPanX: 0, startPanY: 0, holdTimer: null };
 
     if (pStage) {
         pStage.addEventListener("pointerdown", (e) => {
@@ -1980,7 +2088,7 @@ function initFilm35mmEventListeners() {
             stageDrag.holdTimer = setTimeout(() => {
                 if (stageDrag.active && !stageDrag.moved) {
                     printShowOriginal = true;
-                    updatePrintPreview();
+                    updatePrintPreviewNow(false);
                 }
             }, 180);
         });
@@ -1990,25 +2098,20 @@ function initFilm35mmEventListeners() {
         if (!stageDrag.active) return;
         const dx = e.clientX - stageDrag.startX;
         const dy = e.clientY - stageDrag.startY;
+        const printCanvas = document.getElementById("printCanvas");
         if (Math.hypot(dx, dy) > 6) {
             stageDrag.moved = true;
             clearTimeout(stageDrag.holdTimer);
             if (printShowOriginal) {
                 printShowOriginal = false;
-                updatePrintPreview();
+                schedulePrintPreview(false);
             }
-            if (printState.zoom > 1.01) {
-                const dispMin = Math.max(100, Math.min(glCanvas.clientWidth, glCanvas.clientHeight));
+            if (printState.zoom > 1.01 && printCanvas) {
+                const dispMin = Math.max(100, Math.min(printCanvas.clientWidth, printCanvas.clientHeight));
                 const maxPan = 0.5 * (1 - 1 / printState.zoom) + 0.15;
                 printState.panX = Math.max(-maxPan, Math.min(maxPan, stageDrag.startPanX + (dx / dispMin)));
                 printState.panY = Math.max(-maxPan, Math.min(maxPan, stageDrag.startPanY - (dy / dispMin)));
-                if (!stageDrag.rafPending) {
-                    stageDrag.rafPending = true;
-                    requestAnimationFrame(() => {
-                        stageDrag.rafPending = false;
-                        updatePrintPreview();
-                    });
-                }
+                schedulePrintPreview(true);
             }
         }
     });
@@ -2017,9 +2120,9 @@ function initFilm35mmEventListeners() {
         if (!stageDrag.active) return;
         stageDrag.active = false;
         clearTimeout(stageDrag.holdTimer);
-        if (printShowOriginal) {
+        if (printShowOriginal || stageDrag.moved) {
             printShowOriginal = false;
-            updatePrintPreview();
+            schedulePrintPreview(false);
         }
     };
     window.addEventListener("pointerup", endStagePointer);
@@ -2028,13 +2131,15 @@ function initFilm35mmEventListeners() {
     onId("closePrintBtn", "click", closePrintModal);
 
     onId("downloadPrintBtn", "click", async () => {
+        if (!activePrintImg || !currentRoll) return;
         printShowOriginal = false;
         const prevStrip = printState.testStrip;
         printState.testStrip = false;
-        updatePrintPreview();
+        const frame = currentRoll.frames[activePrintIdx];
 
-        const imgW = glCanvas.width;
-        const imgH = glCanvas.height;
+        const fullRendered = AnalogWebGLEngine.renderFilmPipeline(activePrintImg, currentRoll.film, frame, currentRoll.pushStops, printState, false, null, 0);
+        const imgW = fullRendered.width;
+        const imgH = fullRendered.height;
         const outCanvas = document.createElement("canvas");
         const ctx = outCanvas.getContext("2d");
         const paper = PAPER_STOCKS.find(p => p.id === printState.paperId) || PAPER_STOCKS[0];
@@ -2047,11 +2152,11 @@ function initFilm35mmEventListeners() {
             outCanvas.height = imgH + pad * 2;
             ctx.fillStyle = paperBgColor;
             ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
-            ctx.drawImage(glCanvas, pad, pad);
+            ctx.drawImage(fullRendered, pad, pad);
         } else {
             outCanvas.width = imgW;
             outCanvas.height = imgH;
-            ctx.drawImage(glCanvas, 0, 0);
+            ctx.drawImage(fullRendered, 0, 0);
         }
 
         const outBlob = await canvasToBlob(outCanvas, "image/jpeg", 0.96);
@@ -2060,10 +2165,10 @@ function initFilm35mmEventListeners() {
         outCanvas.width = 0; outCanvas.height = 0;
 
         printState.testStrip = prevStrip;
-        updatePrintPreview();
+        updatePrintPreviewNow(false);
 
-        if (currentRoll && currentRoll.frames[activePrintIdx]) {
-            currentRoll.frames[activePrintIdx].savedLocally = true;
+        if (frame) {
+            frame.savedLocally = true;
             activeFrameDirty = true;
             await saveRollToDB(currentRoll);
             await refreshStorageSummary();
@@ -2117,6 +2222,8 @@ function initFilm35mmEventListeners() {
             const baseline = getLabPresetBaseline(f);
             if (typeof baseline[prop] === "number") {
                 f[prop] = baseline[prop];
+                delete f._baseIsoProfile;
+                ensureBaseIsoProfile(f);
                 syncLabForm();
                 renderLabPreview();
             }
@@ -2131,6 +2238,11 @@ function initFilm35mmEventListeners() {
         onId(id, "input", (e) => {
             const f = films.find(x => x.id === labEditingId);
             f[prop] = parseFloat(e.target.value);
+            // Aggiorna la base ISO corrente per questi parametri modificati manualmente
+            f._baseIsoProfile = {
+                iso: f.iso, grain: f.grain, grainSize: f.grainSize,
+                contrast: f.contrast, toe: f.toe, saturation: f.saturation, bloom: f.bloom
+            };
             markFilmAsModifiedInLab(f);
             syncLabForm();
             renderLabPreview();
@@ -2189,11 +2301,13 @@ function initFilm35mmEventListeners() {
         if (!/\bcustom\b/i.test(base.name)) base.name = base.name + " Custom";
         delete base.customColor;
         delete base._nameEditedManually;
+        delete base._baseIsoProfile;
         base._presetDefaults = {
             toe: base.toe, shoulder: base.shoulder, contrast: base.contrast,
             temp: base.temp, tint: base.tint, saturation: base.saturation,
             halation: base.halation, bloom: base.bloom, grain: base.grain, grainSize: base.grainSize
         };
+        ensureBaseIsoProfile(base);
         films.push(base);
         labEditingId = base.id;
         populateLabSelect();
@@ -2222,6 +2336,7 @@ function initFilm35mmEventListeners() {
                 temp: parsed.temp, tint: parsed.tint, saturation: parsed.saturation,
                 halation: parsed.halation, bloom: parsed.bloom, grain: parsed.grain, grainSize: parsed.grainSize
             };
+            ensureBaseIsoProfile(parsed);
             films.push(parsed);
             labEditingId = parsed.id;
             populateLabSelect();
@@ -2250,7 +2365,10 @@ function initFilm35mmEventListeners() {
     onId("cancelLabModalBtn", "click", closeLabModalCancel);
 
     onId("closeLabModalBtn", "click", () => {
-        films.forEach(f => delete f._nameEditedManually);
+        films.forEach(f => {
+            delete f._nameEditedManually;
+            delete f._baseIsoProfile;
+        });
         saveFilms();
         document.getElementById("labModal").classList.remove("open");
         renderLoadView();
