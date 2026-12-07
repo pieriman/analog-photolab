@@ -1,7 +1,7 @@
 /* =========================================================
-   ANALOG PHOTOLAB v3.5 — APP.JS (CORE CONDIVISO)
-   Fix Flash/Torcia, Stream 2560x1920 fluido, Selezione Lente
-   Ottimale con cache, DB, Backup & Navigazione
+   ANALOG PHOTOLAB v3.5.0 — APP.JS (CORE CONDIVISO)
+   Gestione generale, DB, Memoria/Backup, Selezione Lente Ottimale,
+   Camera/Flash, WebGL Core & Navigazione
    ========================================================= */
 
 function onId(id, event, handler) {
@@ -18,47 +18,51 @@ function appWaitPaint() {
    1. CATALOGO EMULSIONI, MARCHE & CARTE FOTOGRAFICHE
    ========================================================= */
 const DEFAULT_FILMS = [
+    // Valori di partenza moderati, orientati a scansioni plausibili.
+    // Non sono curve densitometriche certificate: vanno calibrate su negativi/scansioni di riferimento.
     {
         id: "portra-400", name: "Kodak Portra 400", iso: 400, mode: "color",
-        toe: 0.020, shoulder: 0.55, contrast: 0.24, temp: 0.06, tint: 0.02,
-        saturation: 0.94, shadowTemp: -0.02, highTemp: 0.04,
-        halation: 0.30, halThreshold: 0.86, bloom: 0.08, grain: 0.026, grainSize: 1.05,
-        matrix: [1.03, -0.02, -0.01, 0.01, 1.00, -0.01, -0.02, 0.03, 0.99]
+        toe: 0.018, shoulder: 0.54, contrast: 0.27, temp: 0.035, tint: 0.01,
+        saturation: 0.99, shadowTemp: -0.015, highTemp: 0.025,
+        halation: 0.07, halThreshold: 0.90, bloom: 0.025, grain: 0.023, grainSize: 1.05,
+        matrix: [1.015, -0.010, -0.005, 0.005, 1.000, -0.005, -0.010, 0.015, 0.995]
     },
     {
         id: "cinestill-800t", name: "Cinestill 800T", iso: 800, mode: "color",
-        toe: 0.012, shoulder: 0.38, contrast: 0.46, temp: -0.18, tint: -0.03,
-        saturation: 1.06, shadowTemp: -0.10, highTemp: 0.06,
-        halation: 1.55, halThreshold: 0.72, bloom: 0.14, grain: 0.044, grainSize: 1.25,
-        matrix: [1.05, -0.03, -0.02, -0.02, 1.02, 0.00, -0.04, 0.04, 1.00]
+        // 800T è bilanciata al tungsteno: la dominante blu deve dipendere dalla luce della scena,
+        // non essere impressa come una tinta blu universale nel preset.
+        toe: 0.014, shoulder: 0.48, contrast: 0.34, temp: -0.025, tint: -0.005,
+        saturation: 1.02, shadowTemp: -0.055, highTemp: 0.035,
+        halation: 0.88, halThreshold: 0.82, bloom: 0.065, grain: 0.040, grainSize: 1.22,
+        matrix: [1.025, -0.018, -0.007, -0.010, 1.015, -0.005, -0.025, 0.025, 1.000]
     },
     {
         id: "kodak-gold-200", name: "Kodak Gold 200", iso: 200, mode: "color",
-        toe: 0.016, shoulder: 0.42, contrast: 0.38, temp: 0.14, tint: 0.03,
-        saturation: 1.12, shadowTemp: 0.03, highTemp: 0.09,
-        halation: 0.42, halThreshold: 0.84, bloom: 0.10, grain: 0.024, grainSize: 1.00,
-        matrix: [1.06, -0.04, -0.02, 0.02, 0.99, -0.01, -0.05, 0.03, 1.02]
+        toe: 0.018, shoulder: 0.50, contrast: 0.31, temp: 0.075, tint: 0.015,
+        saturation: 1.08, shadowTemp: 0.025, highTemp: 0.045,
+        halation: 0.08, halThreshold: 0.89, bloom: 0.035, grain: 0.026, grainSize: 1.02,
+        matrix: [1.035, -0.018, -0.012, 0.008, 0.995, -0.003, -0.030, 0.018, 1.015]
     },
     {
         id: "fuji-superia-400", name: "Fuji Superia 400", iso: 400, mode: "color",
-        toe: 0.015, shoulder: 0.44, contrast: 0.36, temp: -0.04, tint: -0.07,
-        saturation: 1.04, shadowTemp: -0.06, highTemp: 0.02,
-        halation: 0.25, halThreshold: 0.86, bloom: 0.06, grain: 0.032, grainSize: 1.10,
-        matrix: [0.99, 0.02, -0.01, -0.03, 1.05, -0.02, -0.01, 0.02, 0.99]
+        toe: 0.016, shoulder: 0.48, contrast: 0.32, temp: -0.015, tint: -0.025,
+        saturation: 1.02, shadowTemp: -0.035, highTemp: 0.015,
+        halation: 0.055, halThreshold: 0.90, bloom: 0.025, grain: 0.032, grainSize: 1.10,
+        matrix: [0.998, 0.012, -0.010, -0.018, 1.030, -0.012, -0.006, 0.014, 0.998]
     },
     {
-        id: "ilford-hp5", name: "Ilford HP5 400", iso: 400, mode: "bw",
-        toe: 0.018, shoulder: 0.34, contrast: 0.54, temp: 0.0, tint: 0.0,
-        saturation: 0.0, shadowTemp: 0.01, highTemp: 0.03,
-        halation: 0.20, halThreshold: 0.82, bloom: 0.12, grain: 0.054, grainSize: 1.30,
+        id: "ilford-hp5", name: "Ilford HP5 Plus 400", iso: 400, mode: "bw",
+        toe: 0.020, shoulder: 0.42, contrast: 0.43, temp: 0.0, tint: 0.0,
+        saturation: 0.0, shadowTemp: 0.0, highTemp: 0.0,
+        halation: 0.0, halThreshold: 0.92, bloom: 0.0, grain: 0.041, grainSize: 1.22,
         matrix: [1, 0, 0, 0, 1, 0, 0, 0, 1]
     },
     {
         id: "kodak-ektachrome-100", name: "Kodak Ektachrome E100", iso: 100, mode: "slide",
-        toe: 0.008, shoulder: 0.30, contrast: 0.44, temp: -0.04, tint: 0.01,
-        saturation: 1.16, shadowTemp: -0.04, highTemp: 0.02,
-        halation: 0.16, halThreshold: 0.88, bloom: 0.05, grain: 0.016, grainSize: 0.95,
-        matrix: [1.04, -0.02, -0.02, -0.01, 1.02, -0.01, -0.02, 0.01, 1.01]
+        toe: 0.010, shoulder: 0.34, contrast: 0.38, temp: -0.01, tint: 0.005,
+        saturation: 1.08, shadowTemp: -0.015, highTemp: 0.015,
+        halation: 0.025, halThreshold: 0.93, bloom: 0.015, grain: 0.015, grainSize: 0.96,
+        matrix: [1.020, -0.012, -0.008, -0.006, 1.015, -0.009, -0.010, 0.010, 1.010]
     }
 ];
 
@@ -141,106 +145,104 @@ function resolveFilmBrandTheme(film) {
 }
 
 const PAPER_STOCKS = [
+    // blackLimit è un controllo normalizzato del nero in preview (0..1), NON il Dmax fisico misurato in densità.
+    // La finitura viene mostrata nell'anteprima UI; non viene impressa nel JPEG esportato come riflesso fittizio.
     {
-        id: "ilford-rc-glossy",
-        name: "Ilford MG RC Glossy",
-        isBW: true,
-        desc: "B&N Politeneata Lucida • Neri profondi, bianchi freddi",
-        swatch: "#f7f8fa",
-        baseTint: [0.99, 1.00, 1.02], shadowTint: [0.98, 0.99, 1.02], highTint: [1.00, 1.00, 1.01],
-        dmax: 0.96, contrastOffset: 0.08, satMult: 1.0, texture: 0.004
+        id: "ilford-rc-glossy", name: "Ilford MG RC Glossy", isBW: true,
+        desc: "Gelatina d'argento RC • Bianco neutro, superficie lucida",
+        swatch: "#f6f6f3", baseTint: [1.000, 1.000, 0.995], shadowTint: [1.000, 0.998, 0.995], highTint: [1.000, 1.000, 0.998],
+        blackLimit: 0.96, contrastOffset: 0.025, satMult: 1.0, texture: 0.003, finish: "glossy", roughness: 0.08, sheen: 0.16, base: "rc"
     },
     {
-        id: "ilford-rc-pearl",
-        name: "Ilford MG RC Pearl",
-        isBW: true,
-        desc: "B&N Satinata/Perlata • Antiriflesso equilibrata",
-        swatch: "#f3f2ef",
-        baseTint: [1.00, 1.00, 0.99], shadowTint: [1.00, 0.99, 0.98], highTint: [1.00, 1.00, 0.99],
-        dmax: 0.90, contrastOffset: 0.02, satMult: 1.0, texture: 0.014
+        id: "ilford-rc-pearl", name: "Ilford MG RC Pearl", isBW: true,
+        desc: "Gelatina d'argento RC • Superficie perlata",
+        swatch: "#f3f2ed", baseTint: [1.000, 0.998, 0.990], shadowTint: [1.000, 0.997, 0.990], highTint: [1.000, 0.999, 0.995],
+        blackLimit: 0.94, contrastOffset: 0.015, satMult: 1.0, texture: 0.008, finish: "pearl", roughness: 0.34, sheen: 0.10, base: "rc"
     },
     {
-        id: "ilford-fb-classic",
-        name: "Ilford MG FB Classic",
-        isBW: true,
-        desc: "B&N Baritata Fibra • Tono neutro museale, neri vellutati",
-        swatch: "#f4f1ea",
-        baseTint: [1.01, 1.00, 0.96], shadowTint: [1.01, 0.99, 0.96], highTint: [1.02, 1.00, 0.97],
-        dmax: 0.95, contrastOffset: 0.06, satMult: 1.0, texture: 0.026
+        id: "ilford-fb-classic", name: "Ilford MG FB Classic", isBW: true,
+        desc: "Gelatina d'argento su fibra • Tono neutro, gloss o matt secondo la variante",
+        swatch: "#f2f0e9", baseTint: [1.000, 0.998, 0.985], shadowTint: [1.000, 0.998, 0.988], highTint: [1.000, 0.999, 0.992],
+        blackLimit: 0.97, contrastOffset: 0.035, satMult: 1.0, texture: 0.012, finish: "fiber-gloss", roughness: 0.18, sheen: 0.12, base: "fiber"
     },
     {
-        id: "ilford-fb-warm",
-        name: "Ilford MG FB Warmtone",
-        isBW: true,
-        desc: "B&N Baritata Calda • Avorio e ombre brune (ottima per viraggi)",
-        swatch: "#efe2c6",
-        baseTint: [1.04, 0.97, 0.87], shadowTint: [1.07, 0.95, 0.83], highTint: [1.04, 0.98, 0.89],
-        dmax: 0.91, contrastOffset: 0.04, satMult: 1.0, texture: 0.032
+        id: "ilford-fb-warm", name: "Ilford MG FB Warmtone", isBW: true,
+        desc: "Gelatina d'argento su fibra • Nero caldo su base bianco caldo",
+        swatch: "#f0e8d9", baseTint: [1.012, 0.997, 0.970], shadowTint: [1.025, 0.990, 0.950], highTint: [1.008, 0.999, 0.980],
+        blackLimit: 0.95, contrastOffset: 0.025, satMult: 1.0, texture: 0.014, finish: "fiber-gloss", roughness: 0.20, sheen: 0.10, base: "fiber"
     },
     {
-        id: "kodak-endura",
-        name: "Kodak Endura Supra",
-        isBW: false,
-        desc: "RA-4 Satinata • Incarnati naturali e luci morbide",
-        swatch: "#f6f1e6",
-        baseTint: [1.01, 0.99, 0.95], shadowTint: [1.03, 0.99, 0.95], highTint: [1.02, 1.00, 0.96],
-        dmax: 0.90, contrastOffset: -0.02, satMult: 0.98, texture: 0.016
+        id: "kodak-endura", name: "Kodak Endura Supra", isBW: false,
+        desc: "Carta colore cromogenica RA-4 • Base neutra, satinata",
+        swatch: "#f5f3ed", baseTint: [1.000, 0.999, 0.992], shadowTint: [1.002, 1.000, 0.995], highTint: [1.000, 1.000, 0.998],
+        blackLimit: 0.95, contrastOffset: 0.0, satMult: 1.0, texture: 0.004, finish: "lustre", roughness: 0.22, sheen: 0.09, base: "ra4"
     },
     {
-        id: "kodak-metallic",
-        name: "Kodak Endura Metallic",
-        isBW: false,
-        desc: "RA-4 Metallica • Riflessi perlescenti, contrasto e saturazione",
-        swatch: "#eef1f5",
-        baseTint: [1.00, 1.01, 1.03], shadowTint: [0.97, 0.99, 1.04], highTint: [1.03, 1.02, 1.00],
-        dmax: 0.98, contrastOffset: 0.16, satMult: 1.22, texture: 0.006
+        id: "kodak-metallic", name: "Kodak Endura Metallic", isBW: false,
+        desc: "Carta colore metallica • Riflesso perlato/metallico in anteprima",
+        swatch: "#f0f1f2", baseTint: [1.000, 1.000, 1.005], shadowTint: [0.998, 0.999, 1.004], highTint: [1.002, 1.002, 1.004],
+        blackLimit: 0.97, contrastOffset: 0.02, satMult: 1.02, texture: 0.003, finish: "metallic", roughness: 0.16, sheen: 0.28, base: "ra4"
     },
     {
-        id: "fuji-crystal-glossy",
-        name: "Fuji Crystal Archive Glossy",
-        isBW: false,
-        desc: "RA-4 Lucida • Bianchi freddi puri, colori vivi e nitidi",
-        swatch: "#f0f5fc",
-        baseTint: [0.96, 0.99, 1.04], shadowTint: [0.93, 0.98, 1.07], highTint: [0.98, 1.00, 1.03],
-        dmax: 0.96, contrastOffset: 0.10, satMult: 1.14, texture: 0.004
+        id: "fuji-crystal-glossy", name: "Fuji Crystal Archive Glossy", isBW: false,
+        desc: "Carta colore cromogenica RA-4 • Superficie lucida, resa neutra",
+        swatch: "#f5f5f2", baseTint: [0.999, 1.000, 1.000], shadowTint: [0.998, 1.000, 1.002], highTint: [1.000, 1.000, 1.000],
+        blackLimit: 0.96, contrastOffset: 0.015, satMult: 1.01, texture: 0.002, finish: "glossy", roughness: 0.07, sheen: 0.17, base: "ra4"
     },
     {
-        id: "fuji-crystal-matte",
-        name: "Fuji Crystal Archive Matte",
-        isBW: false,
-        desc: "RA-4 Opaca • Zero riflessi, neri morbidi editoriali",
-        swatch: "#f4f2ed",
-        baseTint: [1.00, 0.99, 0.97], shadowTint: [1.02, 1.00, 0.98], highTint: [1.00, 0.99, 0.97],
-        dmax: 0.78, contrastOffset: -0.06, satMult: 0.92, texture: 0.028
+        id: "fuji-crystal-matte", name: "Fuji Crystal Archive Matte", isBW: false,
+        desc: "Carta colore cromogenica RA-4 • Superficie opaca, non un filtro desaturante",
+        swatch: "#f1f0eb", baseTint: [1.000, 0.999, 0.993], shadowTint: [1.000, 0.999, 0.993], highTint: [1.000, 1.000, 0.996],
+        blackLimit: 0.93, contrastOffset: 0.0, satMult: 1.0, texture: 0.012, finish: "matte", roughness: 0.78, sheen: 0.015, base: "ra4"
     },
     {
-        id: "ilfochrome-classic",
-        name: "Ilfochrome / Cibachrome",
-        isBW: false,
-        desc: "Diapositiva Diretta • Poliestere lucido, contrasto e neri assoluti",
-        swatch: "#f4f6fa",
-        baseTint: [0.99, 1.00, 1.02], shadowTint: [0.95, 0.98, 1.05], highTint: [1.01, 1.01, 1.00],
-        dmax: 0.99, contrastOffset: 0.20, satMult: 1.25, texture: 0.002
+        id: "ilfochrome-classic", name: "Ilfochrome / Cibachrome", isBW: false,
+        desc: "Materiale positivo per trasparenze • Simulazione ispirata, non RA-4",
+        swatch: "#f5f5f1", baseTint: [1.000, 1.000, 0.998], shadowTint: [0.998, 0.999, 1.002], highTint: [1.000, 1.000, 1.000],
+        blackLimit: 0.98, contrastOffset: 0.06, satMult: 1.04, texture: 0.001, finish: "glossy", roughness: 0.05, sheen: 0.18, base: "positive"
     }
 ];
 
 function loadSavedFilmsSafe() {
-    const keys = ["analog_lab_films_v10", "analog_lab_films_v9", "analog_lab_films_v7"];
+    const keys = ["analog_lab_films_v11", "analog_lab_films_v10", "analog_lab_films_v9", "analog_lab_films_v7"];
     for (const k of keys) {
         try {
             const raw = localStorage.getItem(k);
-            if (raw) {
-                const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+            if (!raw) continue;
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed) || !parsed.length) continue;
+
+            // Aggiorna i profili di fabbrica non personalizzati; conserva le modifiche esplicite
+            // dell'utente (il Lab aggiunge "Custom" al nome quando si modifica un preset).
+            // I profili creati dall'utente con ID propri restano intatti.
+            const customizedBuiltins = new Map();
+            for (const savedFilm of parsed) {
+                if (!savedFilm || !savedFilm.id) continue;
+                const builtin = DEFAULT_FILMS.find(d => d.id === savedFilm.id);
+                if (builtin && (savedFilm.name !== builtin.name || savedFilm._nameEditedManually)) {
+                    customizedBuiltins.set(savedFilm.id, savedFilm);
+                }
             }
+            const updatedBuiltins = DEFAULT_FILMS.map(builtin => {
+                const savedCustomization = customizedBuiltins.get(builtin.id);
+                return savedCustomization
+                    ? { ...JSON.parse(JSON.stringify(builtin)), ...savedCustomization }
+                    : JSON.parse(JSON.stringify(builtin));
+            });
+            const custom = parsed.filter(f => f && f.id && !DEFAULT_FILMS.some(d => d.id === f.id));
+            const merged = [
+                ...updatedBuiltins,
+                ...custom.filter(f => f.mode !== "instant")
+            ];
+            try { localStorage.setItem("analog_lab_films_v11", JSON.stringify(merged)); } catch (e) { }
+            return merged;
         } catch (e) { }
     }
-    return JSON.parse(JSON.stringify(DEFAULT_FILMS));
+    const fresh = JSON.parse(JSON.stringify(DEFAULT_FILMS));
+    try { localStorage.setItem("analog_lab_films_v11", JSON.stringify(fresh)); } catch (e) { }
+    return fresh;
 }
-
-let films = loadSavedFilmsSafe().filter(f => f && f.id !== "polaroid-600" && f.mode !== "instant");
-if (films.length === 0) films = JSON.parse(JSON.stringify(DEFAULT_FILMS));
-function saveFilms() { localStorage.setItem("analog_lab_films_v10", JSON.stringify(films)); }
+function saveFilms() { localStorage.setItem("analog_lab_films_v11", JSON.stringify(films)); }
 
 function createDefaultFrameDefects(seed = Math.random()) {
     return {
@@ -742,6 +744,19 @@ const MAX_GL_TEX = Math.min(4096, RAW_MAX_GL_TEX);
 
 let program = null;
 let glTex = null;
+let uniformCacheProgram = null;
+let uniformLocationCache = new Map();
+
+function getUniformLocationCached(name) {
+    if (uniformCacheProgram !== program) {
+        uniformCacheProgram = program;
+        uniformLocationCache = new Map();
+    }
+    if (!uniformLocationCache.has(name)) {
+        uniformLocationCache.set(name, gl.getUniformLocation(program, name));
+    }
+    return uniformLocationCache.get(name);
+}
 
 function initWebGLPipeline() {
     if (!gl) return false;
@@ -796,7 +811,7 @@ function initWebGLPipeline() {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.uniform1i(gl.getUniformLocation(program, "u_image"), 0);
+    gl.uniform1i(getUniformLocationCached("u_image"), 0);
     return true;
 }
 
@@ -810,6 +825,8 @@ if (glCanvas) {
     });
 }
 initWebGLPipeline();
+
+const ENLARGER_APERTURE_VALUES = [2.8, 4.0, 5.6, 8.0, 11, 16];
 
 function getDefaultPaperIdForFilm(film) {
     if (!film) return "kodak-endura";
@@ -876,7 +893,7 @@ function renderFrameWithWebGL(imgElement, film, frameData, pushStops = 0, printO
     gl.bindTexture(gl.TEXTURE_2D, glTex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, uploadSource);
-    gl.uniform1i(gl.getUniformLocation(program, "u_image"), 0);
+    gl.uniform1i(getUniformLocationCached("u_image"), 0);
     if (tempPreScale) { tempPreScale.width = 0; tempPreScale.height = 0; }
 
     const isBW = film.mode === "bw";
@@ -885,29 +902,36 @@ function renderFrameWithWebGL(imgElement, film, frameData, pushStops = 0, printO
     const ap = frameData.aperture || 4.0;
     const optics = frameData.optics || {};
     const enlargerApIdx = (printOpts && typeof printOpts.enlargerApIdx === "number") ? printOpts.enlargerApIdx : 3;
-    const enlargerEvShift = printOpts ? (3 - enlargerApIdx) * 0.35 : 0.0;
+    // Stop reali rispetto a f/8 (posizione di riferimento dell'interfaccia).
+    const referenceEnlargerF = ENLARGER_APERTURE_VALUES[3];
+    const currentEnlargerF = ENLARGER_APERTURE_VALUES[enlargerApIdx] || referenceEnlargerF;
+    const enlargerEvShift = printOpts ? 2.0 * Math.log2(referenceEnlargerF / currentEnlargerF) : 0.0;
     const enlargerEdgeVig = enlargerApIdx <= 1 ? (2 - enlargerApIdx) * 0.12 : 0.0;
     const enlargerSoft = enlargerApIdx === 0 ? 0.30 : (enlargerApIdx === 5 ? 0.12 : 0.0);
 
     const lensVignette = (ap <= 2.0 ? 0.34 : (ap <= 2.8 ? 0.18 : 0.05)) + enlargerEdgeVig;
     const lensSoftness = (ap <= 1.8 ? 0.75 : (ap <= 2.8 ? 0.30 : 0.0)) + (optics.softness || 0) + enlargerSoft;
 
+    const isPrintRender = !!printOpts && negativeMode === 0;
     const defaultPid = getDefaultPaperIdForFilm(film);
-    const paper = printOpts
+    // Una pellicola non deve ereditare tinta, contrasto o saturazione della carta.
+    // Il profilo carta entra nella pipeline soltanto durante una vera stampa.
+    const paper = isPrintRender
         ? (PAPER_STOCKS.find(p => p.id === printOpts.paperId) || PAPER_STOCKS.find(p => p.id === defaultPid) || PAPER_STOCKS[0])
-        : (PAPER_STOCKS.find(p => p.id === defaultPid) || PAPER_STOCKS[0]);
+        : { isBW: false, blackLimit: 1.0, baseTint: [1, 1, 1], shadowTint: [1, 1, 1], highTint: [1, 1, 1], contrastOffset: 0, satMult: 1, texture: 0, finish: "none" };
 
-    const timerEV = printOpts ? Math.log2(printOpts.time / 12.0) : 0.0;
-    const gradeDelta = (printOpts && paper.isBW) ? (printOpts.grade - 2.5) * 0.15 : 0.0;
+    const timerEV = isPrintRender ? Math.log2(Math.max(0.1, printOpts.time || 12.0) / 12.0) : 0.0;
+    // Curva di contrasto variabile: offset limitato e attivo solo in stampa B&N.
+    const gradeDelta = (isPrintRender && paper.isBW) ? (printOpts.grade - 2.5) * 0.105 : 0.0;
 
     const dirSign = isSlide ? -1.0 : 1.0;
-    const cyanShift = (printOpts && !paper.isBW) ? (printOpts.cyan || 0) * 0.008 * dirSign : 0.0;
-    const magShift = (printOpts && !paper.isBW) ? (printOpts.mag || 0) * 0.008 * dirSign : 0.0;
-    const yelShift = (printOpts && !paper.isBW) ? (printOpts.yel || 0) * 0.008 * dirSign : 0.0;
+    const cyanShift = (isPrintRender && !paper.isBW) ? (printOpts.cyan || 0) * 0.006 * dirSign : 0.0;
+    const magShift = (isPrintRender && !paper.isBW) ? (printOpts.mag || 0) * 0.006 * dirSign : 0.0;
+    const yelShift = (isPrintRender && !paper.isBW) ? (printOpts.yel || 0) * 0.006 * dirSign : 0.0;
 
-    const edgeBurn = printOpts ? printOpts.burn : 0.08;
-    const grainScale = printOpts ? (printOpts.grainScale || 1.0) : 1.0;
-    const paperTexScale = (printOpts && typeof printOpts.paperTexScale === "number") ? printOpts.paperTexScale : 1.0;
+    const edgeBurn = isPrintRender ? (printOpts.burn || 0) : 0.0;
+    const grainScale = isPrintRender ? (printOpts.grainScale || 1.0) : 1.0;
+    const paperTexScale = (isPrintRender && typeof printOpts.paperTexScale === "number") ? printOpts.paperTexScale : 1.0;
 
     const frameDef = ensureFrameDefects(frameData);
     const activeDef = (printOpts && printOpts.defects) ? printOpts.defects : frameDef;
@@ -915,83 +939,83 @@ function renderFrameWithWebGL(imgElement, film, frameData, pushStops = 0, printO
     const seed = typeof activeDef.seed === "number" ? activeDef.seed : 0.42;
     const lightLeakAmount = activeDef.lightLeak.active ? activeDef.lightLeak.intensity : 0.0;
     const chemStainAmount = activeDef.chemStain.active ? activeDef.chemStain.intensity : 0.0;
-    const agedPaperAmount = activeDef.agedPaper.active ? activeDef.agedPaper.intensity : 0.0;
+    // L'invecchiamento della carta appartiene alla fase di stampa, mai all'emulsione/negativo.
+    const agedPaperAmount = isPrintRender && activeDef.agedPaper.active ? activeDef.agedPaper.intensity : 0.0;
     const scratchesAmount = activeDef.scratches.active ? activeDef.scratches.intensity : 0.0;
 
     const effectiveExp = (frameData.exposureEV || 0) + (pushStops * 0.55) + timerEV + enlargerEvShift;
-    const baseContrast = isSlide ? film.contrast + 0.18 : film.contrast;
-    const effectiveContrast = Math.min(0.95, Math.max(0.05, baseContrast + pushStops * 0.11 + gradeDelta + paper.contrastOffset));
+    const effectiveContrast = Math.min(0.90, Math.max(0.08, film.contrast + pushStops * 0.085 + (isPrintRender ? gradeDelta + paper.contrastOffset : 0)));
     const effectiveToe = Math.max(0.0, (isSlide ? film.toe * 0.4 : film.toe) - pushStops * 0.003);
     const effectiveGrain = film.grain * grainScale * (pushStops > 0 ? 1 + pushStops * 0.35 : 1 + pushStops * 0.15);
     const effectiveGrainSize = film.grainSize * (pushStops > 0 ? 1 + pushStops * 0.12 : 1.0);
 
-    gl.uniform2f(gl.getUniformLocation(program, "u_srcResolution"), effSrcW, effSrcH);
-    gl.uniform2f(gl.getUniformLocation(program, "u_outResolution"), outW, outH);
-    gl.uniform1f(gl.getUniformLocation(program, "u_zoom"), zoom);
-    gl.uniform1f(gl.getUniformLocation(program, "u_rotationRad"), rotRad);
-    gl.uniform2f(gl.getUniformLocation(program, "u_pan"), panX, panY);
-    gl.uniform1f(gl.getUniformLocation(program, "u_coverScale"), 1.0);
-    gl.uniform1i(gl.getUniformLocation(program, "u_showOriginal"), showOrig ? 1 : 0);
+    gl.uniform2f(getUniformLocationCached("u_srcResolution"), effSrcW, effSrcH);
+    gl.uniform2f(getUniformLocationCached("u_outResolution"), outW, outH);
+    gl.uniform1f(getUniformLocationCached("u_zoom"), zoom);
+    gl.uniform1f(getUniformLocationCached("u_rotationRad"), rotRad);
+    gl.uniform2f(getUniformLocationCached("u_pan"), panX, panY);
+    gl.uniform1f(getUniformLocationCached("u_coverScale"), 1.0);
+    gl.uniform1i(getUniformLocationCached("u_showOriginal"), showOrig ? 1 : 0);
 
-    gl.uniform1f(gl.getUniformLocation(program, "u_exposure"), effectiveExp);
-    gl.uniform1f(gl.getUniformLocation(program, "u_toe"), effectiveToe);
-    gl.uniform1f(gl.getUniformLocation(program, "u_shoulder"), isSlide ? film.shoulder * 0.5 : film.shoulder);
-    gl.uniform1f(gl.getUniformLocation(program, "u_contrast"), effectiveContrast);
-    gl.uniform1f(gl.getUniformLocation(program, "u_fadeBlack"), optics.fadeBlack || 0.0);
+    gl.uniform1f(getUniformLocationCached("u_exposure"), effectiveExp);
+    gl.uniform1f(getUniformLocationCached("u_toe"), effectiveToe);
+    gl.uniform1f(getUniformLocationCached("u_shoulder"), isSlide ? film.shoulder * 0.5 : film.shoulder);
+    gl.uniform1f(getUniformLocationCached("u_contrast"), effectiveContrast);
+    gl.uniform1f(getUniformLocationCached("u_fadeBlack"), optics.fadeBlack || 0.0);
 
     const rGain = 1.0 + film.temp * 0.75 + film.tint * 0.35 + cyanShift * 0.75 - magShift * 0.25 - yelShift * 0.25;
     const gGain = 1.0 - film.tint * 0.55 - cyanShift * 0.25 + magShift * 0.75 - yelShift * 0.25;
     const bGain = 1.0 - film.temp * 0.75 + film.tint * 0.35 - cyanShift * 0.25 - magShift * 0.25 + yelShift * 0.85;
-    gl.uniform3f(gl.getUniformLocation(program, "u_wbGain"), Math.max(0.25, rGain), Math.max(0.25, gGain), Math.max(0.25, bGain));
+    gl.uniform3f(getUniformLocationCached("u_wbGain"), Math.max(0.25, rGain), Math.max(0.25, gGain), Math.max(0.25, bGain));
 
-    gl.uniform1i(gl.getUniformLocation(program, "u_isBW"), isBW ? 1 : 0);
-    gl.uniform1i(gl.getUniformLocation(program, "u_orthoBW"), optics.orthoBW ? 1 : 0);
-    gl.uniformMatrix3fv(gl.getUniformLocation(program, "u_colorMatrix"), false, new Float32Array(film.matrix || [1, 0, 0, 0, 1, 0, 0, 0, 1]));
-    gl.uniform1f(gl.getUniformLocation(program, "u_saturation"), (isSlide ? film.saturation * 1.12 : film.saturation) * paper.satMult);
+    gl.uniform1i(getUniformLocationCached("u_isBW"), isBW ? 1 : 0);
+    gl.uniform1i(getUniformLocationCached("u_orthoBW"), optics.orthoBW ? 1 : 0);
+    gl.uniformMatrix3fv(getUniformLocationCached("u_colorMatrix"), false, new Float32Array(film.matrix || [1, 0, 0, 0, 1, 0, 0, 0, 1]));
+    gl.uniform1f(getUniformLocationCached("u_saturation"), film.saturation * (isPrintRender ? paper.satMult : 1.0));
 
-    gl.uniform3f(gl.getUniformLocation(program, "u_shadowTint"), 1.0 + film.shadowTemp * 0.45, 1.0 + Math.abs(film.shadowTemp) * 0.08, 1.0 - film.shadowTemp * 0.45);
-    gl.uniform3f(gl.getUniformLocation(program, "u_highlightTint"), 1.0 + film.highTemp * 0.45, 1.0 + film.highTemp * 0.12, 1.0 - film.highTemp * 0.45);
-    gl.uniform3f(gl.getUniformLocation(program, "u_bwWeights"), 0.34, 0.56, 0.10);
+    gl.uniform3f(getUniformLocationCached("u_shadowTint"), 1.0 + film.shadowTemp * 0.45, 1.0 + Math.abs(film.shadowTemp) * 0.08, 1.0 - film.shadowTemp * 0.45);
+    gl.uniform3f(getUniformLocationCached("u_highlightTint"), 1.0 + film.highTemp * 0.45, 1.0 + film.highTemp * 0.12, 1.0 - film.highTemp * 0.45);
+    gl.uniform3f(getUniformLocationCached("u_bwWeights"), 0.34, 0.56, 0.10);
 
     const grade = frameData.grade || {};
     const sLift = grade.shadowLift || [0.0, 0.0, 0.0];
     const mGain = grade.midGain || [1.0, 1.0, 1.0];
     const hGain = grade.highGain || [1.0, 1.0, 1.0];
-    gl.uniform3fv(gl.getUniformLocation(program, "u_shadowLift"), new Float32Array(sLift));
-    gl.uniform3fv(gl.getUniformLocation(program, "u_midGain"), new Float32Array(mGain));
-    gl.uniform3fv(gl.getUniformLocation(program, "u_highGain"), new Float32Array(hGain));
+    gl.uniform3fv(getUniformLocationCached("u_shadowLift"), new Float32Array(sLift));
+    gl.uniform3fv(getUniformLocationCached("u_midGain"), new Float32Array(mGain));
+    gl.uniform3fv(getUniformLocationCached("u_highGain"), new Float32Array(hGain));
 
-    gl.uniform1f(gl.getUniformLocation(program, "u_halation"), film.halation);
-    gl.uniform1f(gl.getUniformLocation(program, "u_halThreshold"), film.halThreshold);
-    gl.uniform3f(gl.getUniformLocation(program, "u_halationColor"), 0.96, 0.18, 0.04);
-    gl.uniform1f(gl.getUniformLocation(program, "u_bloom"), film.bloom);
+    gl.uniform1f(getUniformLocationCached("u_halation"), film.halation);
+    gl.uniform1f(getUniformLocationCached("u_halThreshold"), film.halThreshold);
+    gl.uniform3f(getUniformLocationCached("u_halationColor"), 0.96, 0.18, 0.04);
+    gl.uniform1f(getUniformLocationCached("u_bloom"), film.bloom);
 
-    gl.uniform1f(gl.getUniformLocation(program, "u_lensVignette"), lensVignette);
-    gl.uniform1f(gl.getUniformLocation(program, "u_lensSoftness"), lensSoftness);
-    gl.uniform1f(gl.getUniformLocation(program, "u_chromaticAberration"), optics.ca || 0.0);
-    gl.uniform1f(gl.getUniformLocation(program, "u_barrelDistort"), optics.barrel || 0.0);
-    gl.uniform1f(gl.getUniformLocation(program, "u_flashFalloff"), optics.flashFalloff || 0.0);
+    gl.uniform1f(getUniformLocationCached("u_lensVignette"), lensVignette);
+    gl.uniform1f(getUniformLocationCached("u_lensSoftness"), lensSoftness);
+    gl.uniform1f(getUniformLocationCached("u_chromaticAberration"), optics.ca || 0.0);
+    gl.uniform1f(getUniformLocationCached("u_barrelDistort"), optics.barrel || 0.0);
+    gl.uniform1f(getUniformLocationCached("u_flashFalloff"), optics.flashFalloff || 0.0);
 
-    gl.uniform1i(gl.getUniformLocation(program, "u_paperIsBW"), (negativeMode === 0 && paper.isBW) ? 1 : 0);
-    gl.uniform1f(gl.getUniformLocation(program, "u_paperDmax"), paper.dmax);
-    gl.uniform3fv(gl.getUniformLocation(program, "u_paperBaseTint"), new Float32Array(paper.baseTint));
-    gl.uniform3fv(gl.getUniformLocation(program, "u_paperShadowTint"), new Float32Array(paper.shadowTint || [1, 1, 1]));
-    gl.uniform3fv(gl.getUniformLocation(program, "u_paperHighTint"), new Float32Array(paper.highTint || [1, 1, 1]));
-    gl.uniform1f(gl.getUniformLocation(program, "u_paperTexture"), (paper.texture || 0.01) * paperTexScale);
-    gl.uniform1f(gl.getUniformLocation(program, "u_edgeBurn"), edgeBurn);
-    gl.uniform1f(gl.getUniformLocation(program, "u_tonerType"), printOpts ? (printOpts.tonerType || 0) : 0);
-    gl.uniform1f(gl.getUniformLocation(program, "u_tonerAmount"), printOpts ? (printOpts.tonerAmount || 0) : 0);
-    gl.uniform1i(gl.getUniformLocation(program, "u_testStrip"), (printOpts && printOpts.testStrip && negativeMode === 0) ? 1 : 0);
-    gl.uniform1i(gl.getUniformLocation(program, "u_negativeMode"), negativeMode || 0);
+    gl.uniform1i(getUniformLocationCached("u_paperIsBW"), (isPrintRender && paper.isBW) ? 1 : 0);
+    gl.uniform1f(getUniformLocationCached("u_paperBlackLimit"), paper.blackLimit);
+    gl.uniform3fv(getUniformLocationCached("u_paperBaseTint"), new Float32Array(paper.baseTint));
+    gl.uniform3fv(getUniformLocationCached("u_paperShadowTint"), new Float32Array(paper.shadowTint || [1, 1, 1]));
+    gl.uniform3fv(getUniformLocationCached("u_paperHighTint"), new Float32Array(paper.highTint || [1, 1, 1]));
+    gl.uniform1f(getUniformLocationCached("u_paperTexture"), isPrintRender ? (paper.texture || 0) * paperTexScale : 0.0);
+    gl.uniform1f(getUniformLocationCached("u_edgeBurn"), edgeBurn);
+    gl.uniform1f(getUniformLocationCached("u_tonerType"), isPrintRender ? (printOpts.tonerType || 0) : 0);
+    gl.uniform1f(getUniformLocationCached("u_tonerAmount"), isPrintRender ? (printOpts.tonerAmount || 0) : 0);
+    gl.uniform1i(getUniformLocationCached("u_testStrip"), (isPrintRender && printOpts.testStrip) ? 1 : 0);
+    gl.uniform1i(getUniformLocationCached("u_negativeMode"), negativeMode || 0);
 
-    gl.uniform1f(gl.getUniformLocation(program, "u_defectSeed"), seed);
-    gl.uniform1f(gl.getUniformLocation(program, "u_lightLeakAmount"), lightLeakAmount);
-    gl.uniform1f(gl.getUniformLocation(program, "u_chemStainAmount"), chemStainAmount);
-    gl.uniform1f(gl.getUniformLocation(program, "u_agedPaperAmount"), agedPaperAmount);
-    gl.uniform1f(gl.getUniformLocation(program, "u_scratchesAmount"), scratchesAmount);
+    gl.uniform1f(getUniformLocationCached("u_defectSeed"), seed);
+    gl.uniform1f(getUniformLocationCached("u_lightLeakAmount"), lightLeakAmount);
+    gl.uniform1f(getUniformLocationCached("u_chemStainAmount"), chemStainAmount);
+    gl.uniform1f(getUniformLocationCached("u_agedPaperAmount"), agedPaperAmount);
+    gl.uniform1f(getUniformLocationCached("u_scratchesAmount"), scratchesAmount);
 
-    gl.uniform1f(gl.getUniformLocation(program, "u_grain"), effectiveGrain);
-    gl.uniform1f(gl.getUniformLocation(program, "u_grainSize"), effectiveGrainSize);
+    gl.uniform1f(getUniformLocationCached("u_grain"), effectiveGrain);
+    gl.uniform1f(getUniformLocationCached("u_grainSize"), effectiveGrainSize);
 
     gl.clearColor(0.0, 0.0, 0.0, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -1003,18 +1027,18 @@ function renderFrameWithWebGL(imgElement, film, frameData, pushStops = 0, printO
    ========================================================= */
 let mediaStream = null;
 let facingMode = "environment";
-let hardwareFlashSupport = { hasTorch: false };
+let hardwareFlashSupport = { hasTorch: false, hasFlash: false, trackId: null };
 let cameraSessionSeq = 0;
 let activeTorchTrack = null;
 let lastCameraStopAt = 0;
 let cameraRestartPromise = Promise.resolve();
 let isCameraRestarting = false;
-let knownBackTorchSupported = false;
+const torchOperationQueues = new WeakMap();
+const photoCapabilityCache = new WeakMap();
 let meterInterval = null;
 let thirdsVisible = localStorage.getItem("analog_lab_thirds_v7") === "1";
 
 let bestCameraDeviceCache = { environment: null, user: null };
-let bestCameraScanDone = false;
 let lastSelectedLensInfo = "Automatica (predefinita)";
 
 function syncThirdsUI() {
@@ -1053,23 +1077,17 @@ function stopActiveMediaTracks() {
     if (activeTorchTrack) tracksToStop.add(activeTorchTrack);
     clearAllVideoSrcObjects();
 
-    const torchTrackRef = activeTorchTrack;
-    activeTorchTrack = null;
-    hardwareFlashSupport = { hasTorch: false };
-
     if (tracksToStop.size > 0) {
-        if (torchTrackRef && torchTrackRef.readyState !== "ended" && typeof torchTrackRef.applyConstraints === "function") {
-            try { torchTrackRef.applyConstraints({ advanced: [{ torch: false }] }).catch(() => { }); } catch (e) { }
-            try { torchTrackRef.applyConstraints({ torch: false }).catch(() => { }); } catch (e) { }
-            // Dai 100ms al driver Camera2 per spegnere fisicamente il LED prima di chiudere il track
-            setTimeout(() => {
-                tracksToStop.forEach(t => { try { t.stop(); } catch (e) { } });
-            }, 110);
-        } else {
-            tracksToStop.forEach(t => { try { t.stop(); } catch (e) { } });
-        }
+        tracksToStop.forEach(t => {
+            if (t === activeTorchTrack && typeof t.applyConstraints === "function") {
+                try { t.applyConstraints({ advanced: [{ torch: false }] }).catch(() => { }); } catch (e) { }
+            }
+            try { t.stop(); } catch (e) { }
+        });
         lastCameraStopAt = performance.now();
     }
+    activeTorchTrack = null;
+    hardwareFlashSupport = { hasTorch: false, hasFlash: false, trackId: null };
 }
 
 function stopCamera() {
@@ -1079,17 +1097,13 @@ function stopCamera() {
 }
 
 /* Selezione automatica della lente principale più prestazionale su smartphone multi-camera */
-async function analyzeAndPickBestCamera(targetFacingMode, forceRescan = false) {
-    if (!forceRescan && bestCameraDeviceCache[targetFacingMode]) {
-        return bestCameraDeviceCache[targetFacingMode];
-    }
+async function analyzeAndPickBestCamera(targetFacingMode) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return null;
     try {
         const devices = await navigator.mediaDevices.enumerateDevices();
         const videoDevs = devices.filter(d => d.kind === "videoinput");
         if (!videoDevs.length) return null;
 
-        const hasLabels = videoDevs.some(d => !!(d.label && d.label.trim()));
         const isEnv = targetFacingMode === "environment";
         const scored = [];
 
@@ -1145,10 +1159,7 @@ async function analyzeAndPickBestCamera(targetFacingMode, forceRescan = false) {
         if (!scored.length) return null;
         scored.sort((a, b) => b.score - a.score);
         const best = scored[0];
-        if (best.deviceId && hasLabels) {
-            bestCameraDeviceCache[targetFacingMode] = best;
-            bestCameraScanDone = true;
-        }
+        if (best.deviceId) bestCameraDeviceCache[targetFacingMode] = best;
         return best;
     } catch (e) {
         return null;
@@ -1156,23 +1167,23 @@ async function analyzeAndPickBestCamera(targetFacingMode, forceRescan = false) {
 }
 
 async function getCameraConstraintsForMode(targetFacingMode) {
-    // Mantiene 2560x1920 (4:3 fluido a 30fps, evita lag di stream 12MP)
+    // 4000x3000 (4:3 pieno) per evitare ritagli 16:9 sul sensore principale
     const best = await analyzeAndPickBestCamera(targetFacingMode);
     if (best && best.deviceId) {
-        const resStr = (best.maxW && best.maxH) ? ` • max ${best.maxW}×${best.maxH}` : "";
+        const resStr = (best.maxW && best.maxH) ? ` • ${best.maxW}×${best.maxH}` : "";
         const torchStr = best.hasTorch ? " • Torcia" : "";
         lastSelectedLensInfo = `${best.label}${resStr}${torchStr}`;
         return {
             deviceId: { exact: best.deviceId },
-            width: { ideal: best.maxW ? Math.min(2560, best.maxW) : 2560 },
-            height: { ideal: best.maxH ? Math.min(1920, best.maxH) : 1920 }
+            width: { ideal: best.maxW ? Math.min(4096, best.maxW) : 4000 },
+            height: { ideal: best.maxH ? Math.min(3072, best.maxH) : 3000 }
         };
     }
     lastSelectedLensInfo = targetFacingMode === "user" ? "Frontale (auto OS)" : "Posteriore principale (auto OS)";
     return {
         facingMode: targetFacingMode,
-        width: { ideal: 2560 },
-        height: { ideal: 1920 }
+        width: { ideal: 4000 },
+        height: { ideal: 3000 }
     };
 }
 
@@ -1192,19 +1203,11 @@ async function applyHyperfocal1mConstraint(track) {
         }
         const targetDist = Math.max(fd.min, Math.min(fd.max, 2.2));
         await withTimeout(
-            track.applyConstraints({ focusMode: "manual", focusDistance: targetDist }),
-            450,
+            track.applyConstraints({ advanced: [{ focusMode: "manual", focusDistance: targetDist }] }),
+            600,
             null
-        ).catch(() => { });
-        let settings = typeof track.getSettings === "function" ? track.getSettings() : {};
-        if (settings.focusMode !== "manual") {
-            await withTimeout(
-                track.applyConstraints({ advanced: [{ focusMode: "manual", focusDistance: targetDist }] }),
-                450,
-                null
-            ).catch(() => { });
-            settings = typeof track.getSettings === "function" ? track.getSettings() : {};
-        }
+        );
+        const settings = typeof track.getSettings === "function" ? track.getSettings() : {};
         if (settings.focusMode === "manual") {
             return { applied: true, distance: settings.focusDistance || targetDist };
         }
@@ -1216,8 +1219,8 @@ async function applyHyperfocal1mConstraint(track) {
 
 async function openCameraStreamWithRetry(videoConstraints, expectedSession = cameraSessionSeq, fallbackFacingMode = null) {
     const elapsedSinceStop = performance.now() - lastCameraStopAt;
-    if (lastCameraStopAt > 0 && elapsedSinceStop < 420) {
-        await new Promise(r => setTimeout(r, 420 - elapsedSinceStop));
+    if (lastCameraStopAt > 0 && elapsedSinceStop < 380) {
+        await new Promise(r => setTimeout(r, 380 - elapsedSinceStop));
     }
     if (expectedSession !== cameraSessionSeq) return null;
 
@@ -1225,34 +1228,29 @@ async function openCameraStreamWithRetry(videoConstraints, expectedSession = cam
     for (let attempt = 0; attempt < 3; attempt++) {
         if (expectedSession !== cameraSessionSeq) return null;
         const activeConstraints = (attempt > 0 && videoConstraints && videoConstraints.deviceId)
-            ? { facingMode: tryFacing, width: { ideal: 2560 }, height: { ideal: 1920 } }
+            ? { facingMode: tryFacing, width: { ideal: 4000 }, height: { ideal: 3000 } }
             : videoConstraints;
 
-        const stream = await withTimeout(
-            navigator.mediaDevices.getUserMedia({ video: activeConstraints, audio: false }),
-            4500,
-            null
-        );
+        const gumRequest = navigator.mediaDevices.getUserMedia({ video: activeConstraints, audio: false });
+        const stream = await withTimeout(gumRequest, 4500, null);
+        if (!stream) {
+            // getUserMedia non è annullabile con Promise.race: chiudi anche un eventuale stream tardivo.
+            gumRequest.then(lateStream => {
+                lateStream.getTracks().forEach(t => { try { t.stop(); } catch (e) { } });
+            }).catch(() => { });
+        }
         if (stream) {
             if (expectedSession !== cameraSessionSeq) {
                 stream.getTracks().forEach(t => { try { t.stop(); } catch (e) { } });
                 return null;
             }
             const track = stream.getVideoTracks()[0];
-            if (track) {
+            if (track && track.label) {
                 const s = typeof track.getSettings === "function" ? track.getSettings() : {};
-                if (track.label) {
-                    const resTag = (s.width && s.height) ? ` • ${s.width}×${s.height}` : "";
-                    lastSelectedLensInfo = `${track.label}${resTag}`;
-                }
-                // Assicura che la torcia parta spenta sul nuovo stream
-                if (tryFacing === "environment" && typeof track.applyConstraints === "function") {
-                    track.applyConstraints({ advanced: [{ torch: false }] }).catch(() => { });
-                }
+                const resTag = (s.width && s.height) ? ` • ${s.width}×${s.height}` : "";
+                lastSelectedLensInfo = `${track.label}${resTag}`;
             }
-            if (!bestCameraScanDone) {
-                analyzeAndPickBestCamera(tryFacing, true).catch(() => { });
-            }
+            analyzeAndPickBestCamera(tryFacing).catch(() => { });
             return stream;
         }
         await new Promise(r => setTimeout(r, 350));
@@ -1268,50 +1266,42 @@ function syncViewfinderAspectFromVideo(videoId, frameId) {
 }
 
 async function checkTrackSupportsTorch(track) {
-    if (!track || track.readyState === "ended") return false;
+    if (!track || track.readyState === "ended" || typeof track.getCapabilities !== "function") return false;
     try {
-        if (typeof track.getCapabilities === "function") {
-            const caps = track.getCapabilities();
-            if (caps && caps.torch === true) return true;
-            if (caps && caps.torch === false) return false;
-        }
-    } catch (e) { }
+        const caps = track.getCapabilities();
+        return !!(caps && caps.torch === true);
+    } catch (e) {
+        return false;
+    }
+}
 
-    await new Promise(r => setTimeout(r, 90));
-    if (!track || track.readyState === "ended") return false;
-    try {
-        if (typeof track.getCapabilities === "function") {
-            const caps2 = track.getCapabilities();
-            if (caps2 && caps2.torch === true) return true;
-            if (caps2 && caps2.torch === false) return false;
+async function getTrackPhotoCapabilities(track) {
+    if (!track || track.readyState === "ended" || typeof ImageCapture === "undefined") return null;
+    const cached = photoCapabilityCache.get(track);
+    if (cached) return cached;
+    const request = (async () => {
+        try {
+            const capture = new ImageCapture(track);
+            if (typeof capture.getPhotoCapabilities !== "function") return null;
+            return await withTimeout(capture.getPhotoCapabilities(), 650, null);
+        } catch (e) {
+            return null;
         }
-    } catch (e) { }
-
-    try {
-        if (typeof ImageCapture !== "undefined") {
-            const ic = new ImageCapture(track);
-            if (typeof ic.getPhotoCapabilities === "function") {
-                const pc = await withTimeout(ic.getPhotoCapabilities(), 500, null);
-                if (pc && Array.isArray(pc.fillLightMode) && pc.fillLightMode.includes("torch")) return true;
-            }
-        }
-    } catch (e) { }
-    return false;
+    })();
+    photoCapabilityCache.set(track, request);
+    return request;
 }
 
 async function detectFlashCapabilities() {
-    hardwareFlashSupport = { hasTorch: false };
-    if (!mediaStream) return hardwareFlashSupport;
-    const track = mediaStream.getVideoTracks()[0];
-    if (!track) return hardwareFlashSupport;
-    if (facingMode === "user") {
-        hardwareFlashSupport.hasTorch = false;
+    const track = mediaStream && mediaStream.getVideoTracks ? mediaStream.getVideoTracks()[0] : null;
+    if (!track) {
+        hardwareFlashSupport = { hasTorch: false, hasFlash: false, trackId: null };
         return hardwareFlashSupport;
     }
-    let supported = await checkTrackSupportsTorch(track);
-    if (!supported && knownBackTorchSupported) supported = true;
-    else if (supported) knownBackTorchSupported = true;
-    hardwareFlashSupport.hasTorch = supported;
+    const hasTorch = facingMode !== "user" && await checkTrackSupportsTorch(track);
+    const photoCaps = await getTrackPhotoCapabilities(track);
+    const hasFlash = !!(photoCaps && Array.isArray(photoCaps.fillLightMode) && photoCaps.fillLightMode.includes("flash"));
+    hardwareFlashSupport = { hasTorch, hasFlash, trackId: track.id || null };
     return hardwareFlashSupport;
 }
 
@@ -1346,90 +1336,94 @@ function triggerFlashStrobeVisual(durationMs = 70) {
     setTimeout(() => frontFlash.classList.remove("lit"), durationMs);
 }
 
-async function setTrackTorch(track, enabled) {
-    if (!track || track.readyState === "ended" || typeof track.applyConstraints !== "function") return false;
-    const timeoutMs = enabled ? 700 : 1200;
-    const okAdv = await withTimeout(
-        track.applyConstraints({ advanced: [{ torch: enabled }] }).then(() => true),
-        timeoutMs,
-        false
-    );
-    if (okAdv) {
-        activeTorchTrack = enabled ? track : null;
-        return true;
-    }
-    const okDirect = await withTimeout(
-        track.applyConstraints({ torch: enabled }).then(() => true),
-        enabled ? 500 : 900,
-        false
-    );
-    if (okDirect) {
-        activeTorchTrack = enabled ? track : null;
-        return true;
-    }
-    if (!enabled && activeTorchTrack === track) activeTorchTrack = null;
-    return false;
+function setTrackTorch(track, enabled) {
+    if (!track || track.readyState === "ended" || typeof track.applyConstraints !== "function") return Promise.resolve(false);
+    const previous = torchOperationQueues.get(track) || Promise.resolve();
+    const operation = previous.catch(() => false).then(async () => {
+        if (track.readyState === "ended") return false;
+        try {
+            await track.applyConstraints({ advanced: [{ torch: !!enabled }] });
+            if (enabled) activeTorchTrack = track;
+            else if (activeTorchTrack === track) activeTorchTrack = null;
+            return true;
+        } catch (advancedError) {
+            try {
+                await track.applyConstraints({ torch: !!enabled });
+                if (enabled) activeTorchTrack = track;
+                else if (activeTorchTrack === track) activeTorchTrack = null;
+                return true;
+            } catch (directError) {
+                if (!enabled && activeTorchTrack === track) activeTorchTrack = null;
+                return false;
+            }
+        }
+    });
+    torchOperationQueues.set(track, operation);
+    return operation;
 }
 
-function waitForLitVideoFrames(video, minMs = 240, minFrames = 3, maxMs = 450) {
+function waitForLitVideoFrames(video, minMs = 85, minFrames = 2, maxMs = 240) {
     return new Promise((resolve) => {
+        if (!video || typeof video.requestVideoFrameCallback !== "function") {
+            setTimeout(resolve, minMs);
+            return;
+        }
         const start = performance.now();
         let frames = 0;
         let done = false;
-
-        const finish = () => { if (!done) { done = true; resolve(); } };
         const hardTimer = setTimeout(finish, maxMs);
-
-        if (video && typeof video.requestVideoFrameCallback === "function") {
-            const onFrame = () => {
-                if (done) return;
-                frames++;
-                if (performance.now() - start >= minMs && frames >= minFrames) {
-                    clearTimeout(hardTimer);
-                    finish();
-                } else {
-                    video.requestVideoFrameCallback(onFrame);
-                }
-            };
-            video.requestVideoFrameCallback(onFrame);
-        } else {
-            setTimeout(() => { clearTimeout(hardTimer); finish(); }, minMs);
+        function finish() {
+            if (done) return;
+            done = true;
+            clearTimeout(hardTimer);
+            resolve();
         }
+        function onFrame() {
+            if (done) return;
+            frames++;
+            if (frames >= minFrames && performance.now() - start >= minMs) finish();
+            else video.requestVideoFrameCallback(onFrame);
+        }
+        video.requestVideoFrameCallback(onFrame);
     });
 }
 
 async function stopTorchAndResetStream(track, restartStreamFn, mySession) {
-    await setTrackTorch(track, false);
-    await new Promise(r => setTimeout(r, 120));
-    if (track && track.readyState !== "ended") {
-        await setTrackTorch(track, false);
-        await new Promise(r => setTimeout(r, 80));
-    }
+    if (!track) return true;
+    // L'operazione OFF viene accodata dopo un eventuale ON ancora pendente.
+    const offTask = setTrackTorch(track, false);
+    const offOk = await withTimeout(offTask, 650, false);
+    if (offOk) return true;
 
-    activeTorchTrack = null;
+    // Failsafe: se il driver non conferma lo spegnimento, terminare la traccia è il modo
+    // più affidabile per togliere alimentazione al LED. Il riavvio è riservato a questo caso anomalo.
+    try { track.stop(); } catch (e) { }
+    if (mySession !== cameraSessionSeq) return false;
     stopActiveMediaTracks();
-    if (track && track.readyState !== "ended") {
-        try { track.stop(); } catch (e) { }
-        lastCameraStopAt = performance.now();
-    }
-
-    if (mySession !== cameraSessionSeq) return;
-
-    if (typeof restartStreamFn === "function") {
+    if (typeof restartStreamFn === "function" && mySession === cameraSessionSeq) {
         isCameraRestarting = true;
-        const restartJob = (async () => {
-            try {
-                await new Promise(r => setTimeout(r, 420));
-                if (mySession !== cameraSessionSeq) return;
-                await restartStreamFn();
-            } catch (e) {
-            } finally {
-                isCameraRestarting = false;
-            }
+        cameraRestartPromise = (async () => {
+            try { await restartStreamFn(); }
+            catch (e) { }
+            finally { isCameraRestarting = false; }
         })();
-        cameraRestartPromise = restartJob;
-        await restartJob;
+        await cameraRestartPromise;
     }
+    return false;
+}
+
+async function canvasFromPhotoBlob(blob, targetRatio, maxLongSide) {
+    if (!blob) return null;
+    if (typeof createImageBitmap === "function") {
+        const bitmap = await createImageBitmap(blob);
+        try {
+            return drawCroppedToCanvas(bitmap, bitmap.width, bitmap.height, targetRatio, false, maxLongSide);
+        } finally {
+            if (typeof bitmap.close === "function") bitmap.close();
+        }
+    }
+    const image = await loadImageFromSource(blob);
+    return drawCroppedToCanvas(image, image.naturalWidth || image.width, image.naturalHeight || image.height, targetRatio, false, maxLongSide);
 }
 
 async function captureFrameWithSyncedFlash(video, targetRatio, opts = {}) {
@@ -1443,6 +1437,12 @@ async function captureFrameWithSyncedFlash(video, targetRatio, opts = {}) {
     } = opts;
     const isFrontCam = facingMode === "user";
     const mySession = cameraSessionSeq;
+    let shutterSoundFired = false;
+    const fireShutterSound = () => {
+        if (shutterSoundFired) return;
+        shutterSoundFired = true;
+        if (onShutterFire) onShutterFire();
+    };
 
     const blinkCurtain = (ms) => {
         if (!curtainEl) return;
@@ -1450,69 +1450,120 @@ async function captureFrameWithSyncedFlash(video, targetRatio, opts = {}) {
         curtainEl.classList.add("blink");
         setTimeout(() => curtainEl.classList.remove("blink"), ms);
     };
+    const captureVideoFrame = () => {
+        if (!video || !video.videoWidth || !video.videoHeight) return null;
+        return drawCroppedToCanvas(video, video.videoWidth, video.videoHeight, targetRatio, false, maxLongSide);
+    };
 
     if (!useFlash) {
-        if (onShutterFire) onShutterFire();
+        fireShutterSound();
         blinkCurtain(curtainMinMs);
-        const c = drawCroppedToCanvas(video, video.videoWidth, video.videoHeight, targetRatio, false, maxLongSide);
-        return { canvas: c, hardwareFlashFired: false };
+        return { canvas: captureVideoFrame(), hardwareFlashFired: false, flashSource: "none" };
     }
 
+    // Frontale: lo schermo è una sorgente di riempimento plausibile per un selfie.
     if (isFrontCam) {
         const frontFlash = document.getElementById("frontScreenFlash");
         if (frontFlash) frontFlash.classList.add("lit");
         try {
-            await waitForLitVideoFrames(video, 200, 3, 380);
-            if (mySession !== cameraSessionSeq) return { canvas: null, hardwareFlashFired: false };
-            if (onShutterFire) onShutterFire();
+            await waitForLitVideoFrames(video, 95, 2, 240);
+            if (mySession !== cameraSessionSeq) return { canvas: null, hardwareFlashFired: false, flashSource: "none" };
+            fireShutterSound();
             blinkCurtain(curtainMinMs);
-            const c = drawCroppedToCanvas(video, video.videoWidth, video.videoHeight, targetRatio, false, maxLongSide);
-            return { canvas: c, hardwareFlashFired: true };
+            return { canvas: captureVideoFrame(), hardwareFlashFired: true, flashSource: "screen" };
         } finally {
             if (frontFlash) frontFlash.classList.remove("lit");
         }
     }
 
     const track = mediaStream && mediaStream.getVideoTracks ? mediaStream.getVideoTracks()[0] : null;
-    const hasTorch = hardwareFlashSupport.hasTorch || await checkTrackSupportsTorch(track);
+    if (!track || mySession !== cameraSessionSeq) {
+        fireShutterSound();
+        blinkCurtain(curtainMinMs);
+        return { canvas: captureVideoFrame(), hardwareFlashFired: false, flashSource: "unavailable" };
+    }
 
-    if (track && hasTorch && mySession === cameraSessionSeq) {
-        const litOk = await setTrackTorch(track, true);
-        if (litOk) {
-            let capturedCanvas = null;
-            const curtainStart = performance.now();
-            try {
-                await waitForLitVideoFrames(video, 240, 3, 450);
-                if (mySession !== cameraSessionSeq || !video.videoWidth) {
-                    return { canvas: null, hardwareFlashFired: false };
-                }
-                if (onShutterFire) onShutterFire();
-                if (curtainEl) {
-                    curtainEl.style.backgroundColor = "#000000";
-                    curtainEl.classList.add("blink");
-                }
-                capturedCanvas = drawCroppedToCanvas(video, video.videoWidth, video.videoHeight, targetRatio, false, maxLongSide);
-                await new Promise(r => setTimeout(r, 35));
-            } finally {
-                try {
-                    await stopTorchAndResetStream(track, restartStreamFn, mySession);
-                } finally {
-                    if (curtainEl) {
-                        const rem = Math.max(0, curtainMinMs - (performance.now() - curtainStart));
-                        setTimeout(() => curtainEl.classList.remove("blink"), rem);
-                    }
-                }
+    // Preferire un vero lampo sincronizzato quando il browser/driver lo dichiara disponibile.
+    const photoCaps = await getTrackPhotoCapabilities(track);
+    const supportsPhotoFlash = !!(photoCaps && Array.isArray(photoCaps.fillLightMode) && photoCaps.fillLightMode.includes("flash"));
+    if (supportsPhotoFlash && typeof ImageCapture !== "undefined") {
+        let photoPromise = null;
+        try {
+            const imageCapture = new ImageCapture(track);
+            fireShutterSound();
+            photoPromise = imageCapture.takePhoto({ fillLightMode: "flash" });
+            const timeoutToken = Symbol("photo-timeout");
+            const photoBlob = await withTimeout(photoPromise, 2200, timeoutToken);
+            if (mySession !== cameraSessionSeq) return { canvas: null, hardwareFlashFired: false, flashSource: "none" };
+            if (photoBlob && photoBlob !== timeoutToken) {
+                blinkCurtain(curtainMinMs);
+                return { canvas: await canvasFromPhotoBlob(photoBlob, targetRatio, maxLongSide), hardwareFlashFired: true, flashSource: "hardware" };
             }
-            return { canvas: capturedCanvas, hardwareFlashFired: true };
+            if (photoBlob === timeoutToken) {
+                // takePhoto non è cancellabile. Non avviare un secondo flash: si chiude la traccia
+                // per evitare che un comando nativo tardivo lasci il LED attivo.
+                const fallbackCanvas = captureVideoFrame();
+                blinkCurtain(curtainMinMs);
+                try { track.stop(); } catch (e) { }
+                stopActiveMediaTracks();
+                mediaStream = null;
+                lastCameraStopAt = performance.now();
+                if (typeof restartStreamFn === "function" && mySession === cameraSessionSeq) {
+                    isCameraRestarting = true;
+                    cameraRestartPromise = (async () => {
+                        try {
+                            await new Promise(r => setTimeout(r, 220));
+                            if (mySession === cameraSessionSeq) await restartStreamFn();
+                        } catch (e) {
+                        } finally {
+                            isCameraRestarting = false;
+                        }
+                    })();
+                }
+                return { canvas: fallbackCanvas, hardwareFlashFired: false, flashSource: "timeout" };
+            }
+        } catch (e) {
+            // Se il driver rifiuta esplicitamente il flash, è sicuro provare il fallback LED.
         }
     }
 
-    if (mySession !== cameraSessionSeq) return { canvas: null, hardwareFlashFired: false };
-    if (onShutterFire) onShutterFire();
-    triggerFlashStrobeVisual(70);
+    // Fallback: usare LED continuo come luce di riempimento breve, senza interrompere lo stream.
+    const hasTorch = await checkTrackSupportsTorch(track);
+    if (hasTorch && mySession === cameraSessionSeq) {
+        const enableTask = setTrackTorch(track, true);
+        const litOk = await withTimeout(enableTask, 900, false);
+        if (litOk) {
+            const shotStart = performance.now();
+            try {
+                await waitForLitVideoFrames(video, 90, 2, 240);
+                if (mySession !== cameraSessionSeq) return { canvas: null, hardwareFlashFired: false, flashSource: "none" };
+                fireShutterSound();
+                blinkCurtain(curtainMinMs);
+                return { canvas: captureVideoFrame(), hardwareFlashFired: true, flashSource: "torch" };
+            } finally {
+                await stopTorchAndResetStream(track, restartStreamFn, mySession);
+                const remaining = Math.max(0, curtainMinMs - (performance.now() - shotStart));
+                if (curtainEl && remaining > 0) setTimeout(() => curtainEl.classList.remove("blink"), remaining);
+            }
+        }
+        // L'accensione può completarsi dopo il timeout. Acquisisci subito il frame corrente,
+        // poi esegui il failsafe in background: OFF in coda e stop traccia se il driver non risponde.
+        const fallbackCanvas = captureVideoFrame();
+        fireShutterSound();
+        blinkCurtain(curtainMinMs);
+        isCameraRestarting = true;
+        cameraRestartPromise = stopTorchAndResetStream(track, restartStreamFn, mySession)
+            .catch(() => false)
+            .finally(() => { isCameraRestarting = false; });
+        return { canvas: fallbackCanvas, hardwareFlashFired: false, flashSource: "torch-timeout" };
+    }
+
+    // Nessun vero flash: non fingere che lo schermo posteriore illumini il soggetto.
+    // L'immagine viene scattata normalmente e i metadati segnalano che il flash non è partito.
+    if (mySession !== cameraSessionSeq) return { canvas: null, hardwareFlashFired: false, flashSource: "none" };
+    fireShutterSound();
     blinkCurtain(curtainMinMs);
-    const c = drawCroppedToCanvas(video, video.videoWidth, video.videoHeight, targetRatio, false, maxLongSide);
-    return { canvas: c, hardwareFlashFired: false };
+    return { canvas: captureVideoFrame(), hardwareFlashFired: false, flashSource: "unavailable" };
 }
 
 /* =========================================================
@@ -1555,7 +1606,7 @@ function switchView(viewId) {
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
     const target = document.getElementById(viewId);
     if (target) target.classList.add("active");
-    if (viewId !== "view-camera" && viewId !== "view-vintage-camera" && viewId !== "view-polaroid") {
+    if (!["view-camera", "view-vintage-camera", "view-polaroid"].includes(viewId)) {
         stopCamera();
         if (meterInterval) { clearInterval(meterInterval); meterInterval = null; }
     }
@@ -1786,7 +1837,7 @@ async function refreshDiagSummary() {
             const devs = await navigator.mediaDevices.enumerateDevices();
             const cams = devs.filter(d => d.kind === "videoinput");
             document.getElementById("diagCams").textContent = `${cams.length} sensori`;
-            await analyzeAndPickBestCamera("environment", true);
+            await analyzeAndPickBestCamera("environment");
             const lensEl = document.getElementById("diagBestLens");
             if (lensEl) {
                 const best = bestCameraDeviceCache.environment;
@@ -2060,7 +2111,7 @@ function initCoreEventListeners() {
         }
 
         const backupPayload = {
-            app: "AnalogPhotoLab", version: "3.5", exportedAt: new Date().toISOString(),
+            app: "AnalogPhotoLab", version: "3.4", exportedAt: new Date().toISOString(),
             films, rolls: serRolls, vintageRolls: serVRolls, polaroidShots: serPShots
         };
         const blob = new Blob([JSON.stringify(backupPayload)], { type: "application/json" });

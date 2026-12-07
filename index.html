@@ -5,13 +5,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="color-scheme" content="dark light" />
-  <title>Analog Lab — Polaroid, Usa &amp; Getta &amp; Pellicole 35mm</title>
+  <title>Analog Lab — Simulazione fotografica analogica</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Gloria+Hallelujah&family=Homemade+Apple&family=Indie+Flower&family=Kalam:wght@400;700&family=Nothing+You+Could+Do&family=Patrick+Hand&family=Permanent+Marker&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Reenie+Beanie&family=Righteous&family=Shadows+Into+Light&family=Share+Tech+Mono&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3.5" />
+  <link rel="stylesheet" href="style.css?v=3.5.0" />
 </head>
 
 <body>
@@ -1225,8 +1225,9 @@
     </header>
 
     <div class="print-stage" id="printStage">
-      <div class="print-frame-wrapper" id="printWrapper">
+      <div class="print-frame-wrapper" id="printWrapper" data-paper-surface="lustre">
         <canvas id="printCanvas"></canvas>
+        <div id="paperSurfaceOverlay" class="paper-surface-overlay" aria-hidden="true"></div>
         <div id="testStripOverlay" class="test-strip-overlay"></div>
       </div>
     </div>
@@ -1547,7 +1548,7 @@
           <button type="button" class="iso-chip" data-iso="3200">3200</button>
         </div>
         <span style="font-size:10px; color:var(--muted);" id="labIsoHint">
-          Cambiare ISO ricalcola automaticamente grana, saturazione e contrasto reali dell'emulsione.
+          ISO/EI modifica l'esposizione di riferimento. Grana, contrasto e risposta colore dell'emulsione si regolano separatamente; push e pull si impostano nello sviluppo.
         </span>
 
         <div class="lab-brand-color-row">
@@ -1733,7 +1734,7 @@
     uniform float u_flashFalloff;
 
     uniform bool u_paperIsBW;
-    uniform float u_paperDmax;
+    uniform float u_paperBlackLimit;
     uniform vec3 u_paperBaseTint;
     uniform vec3 u_paperShadowTint;
     uniform vec3 u_paperHighTint;
@@ -1823,31 +1824,46 @@
       return vec3(r, g, b);
     }
 
-    void computeOpticalEffects(vec2 uv, vec2 optUnit, float threshold, out vec3 halationOut, out vec3 bloomOut) {
+    void computeOpticalEffects(
+      vec2 uv,
+      vec2 optUnit,
+      float threshold,
+      float halationAmount,
+      float bloomAmount,
+      out vec3 halationOut,
+      out vec3 bloomOut
+    ) {
       vec3 halAccum = vec3(0.0);
       vec3 bloomAccum = vec3(0.0);
       float wHalTotal = 0.0;
       float wBloomTotal = 0.0;
 
-      for (int i = 0; i < 16; i++) {
+      // 8 punti distribuiti a spirale: metà campionamenti rispetto alla versione precedente.
+      // I due effetti sono condizionali e non vengono calcolati se il preset li disattiva.
+      for (int i = 0; i < 8; i++) {
         float angle = float(i) * 2.3999632;
-        float normDist = sqrt(float(i + 1) / 16.0);
+        float normDist = sqrt(float(i + 1) / 8.0);
+        vec2 direction = vec2(cos(angle), sin(angle));
 
-        vec2 offH = vec2(cos(angle), sin(angle)) * (normDist * 16.0) * optUnit;
-        vec3 sH = texture2D(u_image, clamp(uv + offH, 0.001, 0.999)).rgb;
-        float lumH = dot(sH, vec3(0.299, 0.587, 0.114));
-        float bright = max(0.0, lumH - threshold) / max(0.05, 1.0 - threshold);
-        float wH = 1.0 - normDist * 0.65;
-        halAccum += sH * (bright * bright) * wH;
-        wHalTotal += wH;
+        if (halationAmount > 0.001) {
+          vec2 offH = direction * (normDist * 15.0) * optUnit;
+          vec3 sH = texture2D(u_image, clamp(uv + offH, 0.001, 0.999)).rgb;
+          float lumH = dot(sH, vec3(0.299, 0.587, 0.114));
+          float bright = max(0.0, lumH - threshold) / max(0.05, 1.0 - threshold);
+          float wH = 1.0 - normDist * 0.58;
+          halAccum += sH * (bright * bright) * wH;
+          wHalTotal += wH;
+        }
 
-        vec2 offB = vec2(cos(angle + 0.5), sin(angle + 0.5)) * (normDist * 18.0) * optUnit;
-        vec3 sB = texture2D(u_image, clamp(uv + offB, 0.001, 0.999)).rgb;
-        float lumB = dot(sB, vec3(0.299, 0.587, 0.114));
-        float bBright = max(0.0, lumB - 0.86) / 0.14;
-        float wB = 1.0 - normDist * 0.55;
-        bloomAccum += sB * (bBright * bBright) * wB;
-        wBloomTotal += wB;
+        if (bloomAmount > 0.001 && i < 4) {
+          vec2 offB = vec2(cos(angle + 0.5), sin(angle + 0.5)) * (normDist * 17.0) * optUnit;
+          vec3 sB = texture2D(u_image, clamp(uv + offB, 0.001, 0.999)).rgb;
+          float lumB = dot(sB, vec3(0.299, 0.587, 0.114));
+          float bBright = max(0.0, lumB - 0.88) / 0.12;
+          float wB = 1.0 - normDist * 0.48;
+          bloomAccum += sB * (bBright * bBright) * wB;
+          wBloomTotal += wB;
+        }
       }
       halationOut = halAccum / max(wHalTotal, 0.0001);
       bloomOut = bloomAccum / max(wBloomTotal, 0.0001);
@@ -1918,7 +1934,7 @@
 
       if (u_halation > 0.001 || u_bloom > 0.001) {
         vec3 halVec, bloomVec;
-        computeOpticalEffects(srcUV, optUnit, u_halThreshold, halVec, bloomVec);
+        computeOpticalEffects(srcUV, optUnit, u_halThreshold, u_halation, u_bloom, halVec, bloomVec);
         col += halVec * u_halationColor * u_halation;
         col += bloomVec * u_bloom;
       }
@@ -1948,10 +1964,8 @@
       }
 
       col = pow(max(col, vec3(0.0001)), vec3(1.0 / 2.2));
+      // La patina della carta viene applicata dopo la resa dell'emulsione, nella fase di stampa.
       float effectiveToe = max(0.0, u_toe + u_fadeBlack);
-      if (u_agedPaperAmount > 0.001) {
-        effectiveToe += 0.085 * clamp(u_agedPaperAmount, 0.0, 1.0);
-      }
       col = filmicCurve(col, effectiveToe, u_shoulder, u_contrast);
 
       if (u_isBW) {
@@ -2032,7 +2046,7 @@
       }
 
       if (u_negativeMode == 0) {
-        float blackFloor = max(0.0, (1.0 - clamp(u_paperDmax, 0.60, 1.0)) * 0.24);
+        float blackFloor = max(0.0, (1.0 - clamp(u_paperBlackLimit, 0.60, 1.0)) * 0.24);
         col = mix(vec3(blackFloor), vec3(1.0), col);
 
         float paperLuma = clamp(dot(col, vec3(0.299, 0.587, 0.114)), 0.0, 1.0);
@@ -2184,10 +2198,10 @@
     }
   </script>
 
-  <script src="app.js?v=3.5"></script>
-  <script src="polaroid.js?v=3.5"></script>
-  <script src="vintage-presets.js?v=3.5"></script>
-  <script src="film35mm.js?v=3.5"></script>
+  <script src="app.js?v=3.5.0"></script>
+  <script src="polaroid.js?v=3.5.0"></script>
+  <script src="vintage-presets.js?v=3.5.0"></script>
+  <script src="film35mm.js?v=3.5.0"></script>
 
 </body>
 

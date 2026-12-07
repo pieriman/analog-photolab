@@ -1,13 +1,13 @@
 /* =========================================================
-   FILM35MM.JS — MODULO DEDICATO SIMULAZIONE PELLICOLE 35MM
+   FILM35MM.JS v3.5.0 — SIMULAZIONE PELLICOLE 35MM
    Fotocamera M/Av/Tv/Auto con selezione lente ottimale,
    Camera Oscura, Tavolo Luminoso, Ingranditore & Lab Emulsioni
    ========================================================= */
 
 const PRINT_PRESETS = [
     { id: "lab-std", name: "Lab RA-4 Neutro", sub: "Endura Satinata • Colore fedele", paperId: "kodak-endura", time: 12.0, grade: 2.5, cyan: 0, mag: 0, yel: 0, burn: 0.10, border: "none", tonerType: 0, tonerAmount: 0 },
-    { id: "bw-portrait", name: "Ritratto Baritata Calda", sub: "Ilford FB Warm • Gr. 2.0 morbida", paperId: "ilford-fb-warm", time: 11.5, grade: 2.0, cyan: 0, mag: 0, yel: 0, burn: 0.18, border: "white", tonerType: 2, tonerAmount: 0.18 },
-    { id: "bw-street", name: "Street B&N Contrasto Duro", sub: "RC Lucida Gr. 3.5 + Selenio", paperId: "ilford-rc-glossy", time: 13.0, grade: 3.5, cyan: 0, mag: 0, yel: 0, burn: 0.30, border: "white", tonerType: 1, tonerAmount: 0.45 },
+    { id: "bw-portrait", name: "Ritratto Baritata Calda", sub: "Ilford FB Warm • Gr. 2.0 morbida", paperId: "ilford-fb-warm", time: 11.5, grade: 2.0, cyan: 0, mag: 0, yel: 0, burn: 0.10, border: "white", tonerType: 0, tonerAmount: 0 },
+    { id: "bw-street", name: "Street B&N Contrasto Duro", sub: "RC Lucida Gr. 3.0 + Selenio leggero", paperId: "ilford-rc-glossy", time: 13.0, grade: 3.0, cyan: 0, mag: 0, yel: 0, burn: 0.18, border: "white", tonerType: 1, tonerAmount: 0.22 },
     { id: "vivid-gallery", name: "Galleria Alta Brillantezza", sub: "Fuji Crystal Lucida • Marginatore", paperId: "fuji-crystal-glossy", time: 13.0, grade: 2.5, cyan: 0, mag: 0, yel: 0, burn: 0.22, border: "white", tonerType: 0, tonerAmount: 0 }
 ];
 
@@ -189,8 +189,9 @@ function recalculateExposureTriangle() {
 
     if (flashActive) {
         if (facingMode === "user") hudSt.textContent = "FLASH SCHERMO ⚡";
-        else if (hardwareFlashSupport.hasTorch) hudSt.textContent = "FLASH LED PRONTO ⚡";
-        else hudSt.textContent = "FLASH SIMULATO ⚡";
+        else if (hardwareFlashSupport.hasFlash) hudSt.textContent = "FLASH NATIVO PRONTO ⚡";
+        else if (hardwareFlashSupport.hasTorch) hudSt.textContent = "LUCE LED PRONTA ⚡";
+        else hudSt.textContent = "FLASH NON DISPONIBILE";
         hudSt.className = "meter-status meter-warn";
     } else if (exposureErrorEV < -0.7) {
         hudSt.textContent = `SOTTO ${exposureErrorEV.toFixed(1)} EV`;
@@ -449,9 +450,8 @@ function enqueueLatentFrame(sourceCanvas, expInfo, usedFlash = false, hardwareFl
             }
 
             const clampedErrEV = Math.max(-2.5, Math.min(2.5, expInfo.exposureErrorEV));
-            const flashFillBoost = usedFlash
-                ? (hardwareFlashFired ? (modeSnap === "M" ? Math.max(0, -clampedErrEV * 0.5) : 0.05) : Math.max(0.35, -clampedErrEV * 0.55))
-                : 0.0;
+            // La luce del flash/torcia è già contenuta nel frame catturato: non aggiungere EV fittizi.
+            const flashFillBoost = 0.0;
             const effectiveFrameEV = Math.max(-2.5, Math.min(2.5, (modeSnap === "M" ? 0 : compSnap) + clampedErrEV + flashFillBoost));
             const seed = Math.random();
 
@@ -464,10 +464,9 @@ function enqueueLatentFrame(sourceCanvas, expInfo, usedFlash = false, hardwareFl
                 aperture: expInfo.aperture,
                 shutterLabel: expInfo.shutter.label,
                 mode: modeSnap,
-                flash: usedFlash,
-                optics: {
-                    flashFalloff: usedFlash ? (hardwareFlashFired ? 0.28 : 0.80) : 0.0
-                },
+                flash: !!hardwareFlashFired,
+                flashRequested: !!usedFlash,
+                optics: { flashFalloff: 0.0 },
                 starred: false,
                 savedLocally: false,
                 defectSeed: seed,
@@ -856,7 +855,7 @@ function renderPrintPresetsAndPapers() {
             activePrintPresetDefaults = {
                 ...activePrintPresetDefaults,
                 time: pr.time, grade: pr.grade, cyan: pr.cyan, mag: pr.mag, yel: pr.yel,
-                burn: pr.burn, tonerType: pr.tonerType, tonerAmount: pr.tonerAmount || 0.5
+                burn: pr.burn, tonerType: pr.tonerType, tonerAmount: (typeof pr.tonerAmount === "number" ? pr.tonerAmount : 0)
             };
             printState = {
                 ...printState,
@@ -870,7 +869,7 @@ function renderPrintPresetsAndPapers() {
                 burn: pr.burn,
                 border: pr.border,
                 tonerType: pr.tonerType,
-                tonerAmount: pr.tonerAmount || 0.5
+                tonerAmount: (typeof pr.tonerAmount === "number" ? pr.tonerAmount : 0)
             };
             syncPrintControlsUI();
             updatePrintPreview();
@@ -1006,6 +1005,9 @@ function syncPrintControlsUI() {
     const wrap = document.getElementById("printWrapper");
     const effectiveSwatch = (d.agedPaper.active && d.agedPaper.intensity > 0) ? "#e8d6b3" : paper.swatch;
     wrap.style.setProperty("--paper-bg", effectiveSwatch);
+    wrap.style.setProperty("--paper-sheen", String(Math.max(0, Math.min(0.4, Number(paper.sheen) || 0))));
+    wrap.style.setProperty("--paper-matte-opacity", String(Math.max(0.02, Math.min(0.12, (Number(paper.roughness) || 0.2) * 0.12))));
+    wrap.dataset.paperSurface = paper.finish || "lustre";
     wrap.className = "print-frame-wrapper";
     if (printState.border === "white") wrap.classList.add("border-white");
 
@@ -1045,7 +1047,7 @@ async function openPrintEnlarger(idx) {
 
     activePrintPresetDefaults = {
         time: defPreset.time, grade: defPreset.grade, cyan: 0, mag: 0, yel: 0, burn: defPreset.burn,
-        enlargerApIdx: 3, tonerType: defPreset.tonerType, tonerAmount: defPreset.tonerAmount || 0.5,
+        enlargerApIdx: 3, tonerType: defPreset.tonerType, tonerAmount: (typeof defPreset.tonerAmount === "number" ? defPreset.tonerAmount : 0),
         zoom: 1.0, rotation: 0, borderThickness: 0.06, grainScale: 1.0, paperTexScale: 1.0
     };
 
@@ -1059,7 +1061,7 @@ async function openPrintEnlarger(idx) {
         mag: 0,
         yel: 0,
         tonerType: defPreset.tonerType,
-        tonerAmount: defPreset.tonerAmount || 0.5,
+        tonerAmount: (typeof defPreset.tonerAmount === "number" ? defPreset.tonerAmount : 0),
         testStrip: false,
         burn: defPreset.burn,
         border: defPreset.border,
@@ -1117,7 +1119,7 @@ function getLabPresetBaseline(film) {
     return {
         toe: 0.018, shoulder: 0.45, contrast: 0.34, temp: 0.0, tint: 0.0,
         saturation: film.mode === "bw" ? 0.0 : 1.0,
-        halation: 0.28, bloom: 0.08, grain: 0.026, grainSize: 1.10
+        halation: 0.05, bloom: 0.03, grain: 0.026, grainSize: 1.08
     };
 }
 
@@ -1237,22 +1239,10 @@ function renderLabPreview() {
 }
 
 function applyIsoPhysics(film, newIso) {
-    const clampedIso = Math.max(12, Math.min(12800, Math.round(newIso)));
-    const prevIso = Math.max(12, film.iso || 400);
-    if (clampedIso === prevIso) return;
-
-    const stops = Math.log2(clampedIso / prevIso);
-    film.iso = clampedIso;
-    film.grain = +Math.max(0.006, Math.min(0.095, film.grain * Math.pow(1.42, stops))).toFixed(3);
-    film.grainSize = +Math.max(0.80, Math.min(2.25, film.grainSize + stops * 0.14)).toFixed(2);
-    film.contrast = +Math.max(0.08, Math.min(0.82, film.contrast + stops * 0.032)).toFixed(2);
-    film.toe = +Math.max(0.004, Math.min(0.055, film.toe + (stops > 0 ? stops * 0.0022 : stops * 0.0014))).toFixed(3);
-    if (film.mode !== "bw") {
-        film.saturation = +Math.max(0.60, Math.min(1.38, film.saturation * Math.pow(0.955, stops))).toFixed(2);
-    }
-    film.bloom = +Math.max(0.0, Math.min(0.65, film.bloom + stops * 0.015)).toFixed(2);
+    // EI/ISO cambia la misurazione e l'esposizione, non la formulazione dell'emulsione.
+    // La grana e la curva si affinano separatamente nei controlli di post-produzione.
+    film.iso = Math.max(12, Math.min(12800, Math.round(newIso)));
 }
-
 function openLabModal() {
     labSnapshotFilms = JSON.parse(JSON.stringify(films));
     labSnapshotSelectedId = selectedLoadFilmId;
@@ -1383,7 +1373,10 @@ function initFilm35mmEventListeners() {
         const btn = document.getElementById("flashToggleBtn");
         if (btn) btn.classList.toggle("active", flashActive);
         const lbl = document.getElementById("flashBtnLabel");
-        if (lbl) lbl.textContent = flashActive ? "FLASH: ON" : "FLASH: OFF";
+        if (lbl) {
+            const available = hardwareFlashSupport.hasFlash || hardwareFlashSupport.hasTorch || facingMode === "user";
+            lbl.textContent = !flashActive ? "FLASH: OFF" : (available ? "FLASH: ON" : "FLASH: NON DISP.");
+        }
         playLockedShutterTick();
         recalculateExposureTriangle();
     });
