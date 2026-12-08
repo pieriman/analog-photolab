@@ -1,10 +1,10 @@
 /* =========================================================
-   DISPOSABLE.JS — USA & GETTA v4.0
+   DISPOSABLE.JS — USA & GETTA v4.1
+   - Fix completo vOn("click") su cestino e multi-selezione gallery
    - 6 Decadi ('40–'90, Y2K rimosso) con Ottica/Emulsione/Lab/Aging separati
-   - Collegato al motore unificato AnalogWebGLEngine (zero duplicazione)
+   - Collegato al motore unificato AnalogWebGLEngine
    - 6 Datari distinti per epoca (anche con camera frontale)
    - Messa a fuoco fissa 1m–∞ (iperfocale hardware + simulazione <1m)
-   - Flash onesto per deviceId, multi-selezione long-press, cestino & swipe
    ========================================================= */
 
 let vintageStampFontsLoaded = false;
@@ -886,7 +886,7 @@ function enqueueVintageLatentFrame(sourceCanvas, usedFlash = false, hardwareFlas
     updateVintageCameraHUD();
 
     const job = vintageSaveQueue.then(async () => {
-        await new Promise(r => setTimeout(r, 40));
+        await new Promise(r => setTimeout(r, 60));
         try {
             const rawBlob = await canvasToBlob(sourceCanvas, "image/jpeg", 0.90);
             sourceCanvas.width = 0; sourceCanvas.height = 0;
@@ -1633,9 +1633,12 @@ async function exportVintageFrames(framesToExport, labelSlug) {
 function initVintageEventListeners() {
     renderVintageHomeGrid();
 
-    const vOn = (id, ev, fn) => {
+    const vOn = (id, evOrFn, maybeFn) => {
         const el = document.getElementById(id);
-        if (el) el.addEventListener(ev, fn);
+        if (!el) return;
+        const ev = typeof evOrFn === "function" ? "click" : evOrFn;
+        const fn = typeof evOrFn === "function" ? evOrFn : maybeFn;
+        if (typeof fn === "function") el.addEventListener(ev, fn);
     };
 
     function rotateActiveVintageShot(deltaDeg) {
@@ -1839,7 +1842,6 @@ function initVintageEventListeners() {
             });
             if (!capCanvas) return;
             setVintageWheelArmedState(false);
-            await vWaitPaint();
             enqueueVintageLatentFrame(capCanvas, useFlash, hardwareFlashFired);
         } finally {
             vintageCapturing = false;

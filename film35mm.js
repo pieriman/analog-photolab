@@ -1,10 +1,10 @@
 /* =========================================================
-   FILM35MM.JS — ANALOG LAB v4.0
-   - Fotocamera meccanica M/Av/Tv/Auto con Flash onesto per deviceId
+   FILM35MM.JS — ANALOG LAB v4.1
+   - Esposimetro calibrato su luce reale (base 6.5 EV100 interni,
+     ISO 100 scurisce davvero al buio, M ignora slider EV, AUTO limite 1/15s)
+   - Leva caricamento istantanea (0ms) + meter senza DOM thrashing
    - Camera Oscura, Tavolo Luminoso Negativi & Carosello Zoom
-   - Ingranditore con separazione Pellicola/Carta, preview veloce rAF,
-     curve Multigrade 00-5, compensazione Tungsteno/Daylight (85B)
-   - Lab Emulsioni (anteprima senza carta + ISO non distruttivo)
+   - Ingranditore (curve Multigrade 00-5, 2*log2(8/N), filtro 85B)
    ========================================================= */
 
 const APERTURES = [1.4, 2.0, 2.8, 4.0, 5.6, 8.0, 11, 16];
@@ -21,12 +21,13 @@ const SHUTTERS = [
     { label: "1/2", sec: 1 / 2 },
     { label: '1"', sec: 1.0 }
 ];
+const AUTO_HANDHELD_SHUTTERS = SHUTTERS.slice(0, 7); // 1/1000 .. 1/15s
 
 let camMode = "AUTO";
 let selectedApertureIdx = 3;
 let selectedShutterIdx = 3;
 let camCompEV = 0.0;
-let measuredSceneEV100 = 9.0;
+let measuredSceneEV100 = 6.5;
 
 let isShutterArmed = false;
 let flashActive = false;
@@ -34,6 +35,9 @@ let isCapturing = false;
 let isRewinding = false;
 let rollPendingCount = 0;
 let rollSaveQueue = Promise.resolve();
+
+let lastCamFilterVal = "";
+let lastFlashUiKey = "";
 
 let selectedLoadFilmId = films[0].id;
 let selectedExposures = 12;
@@ -97,9 +101,10 @@ function sampleLiveSceneEV() {
         let sum = 0;
         for (let i = 0; i < data.length; i += 4) sum += (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
         const avg = sum / 256;
-        if (avg > 0.005) measuredSceneEV100 = 9.0 + Math.log2(avg / 0.18) * 1.6;
+        // Base realistica 6.5 EV100 su grigio medio AE interno; scende a 2-4 al buio e sale a 11+ alla luce forte
+        measuredSceneEV100 = 6.5 + Math.log2(Math.max(0.01, avg) / 0.18) * 2.2;
     } else {
-        measuredSceneEV100 = 9.0;
+        measuredSceneEV100 = 6.5;
     }
     recalculateExposureTriangle();
 }
@@ -109,6 +114,10 @@ function update35mmFlashUI() {
     const lbl = document.getElementById("flashBtnLabel");
     if (!btn || !lbl) return;
     const fCap = getActiveFlashCapability();
+    const key = `${!!mediaStream}|${fCap.available}|${fCap.label}|${flashActive}`;
+    if (key === lastFlashUiKey) return;
+    lastFlashUiKey = key;
+
     if (mediaStream && !fCap.available) {
         flashActive = false;
         btn.classList.remove("active");
@@ -127,7 +136,9 @@ function recalculateExposureTriangle() {
 
     const iso = currentRoll.film.iso || 400;
     const isoStops = Math.log2(iso / 100);
-    const targetCamEV = measuredSceneEV100 + isoStops - camCompEV;
+    // In Manuale (M) la ghiera EV non sposta il target: comandano solo f/, tempo e ISO!
+    const activeComp = (camMode === "M") ? 0.0 : camCompEV;
+    const targetCamEV = measuredSceneEV100 + isoStops - activeComp;
 
     let finalAp = APERTURES[selectedApertureIdx];
     let finalShutter = SHUTTERS[selectedShutterIdx];
@@ -135,9 +146,9 @@ function recalculateExposureTriangle() {
 
     if (camMode === "AUTO") {
         let bestAp = 4.0;
-        if (targetCamEV < 9) bestAp = 2.0;
-        else if (targetCamEV < 11) bestAp = 2.8;
-        else if (targetCamEV < 13) bestAp = 5.6;
+        if (targetCamEV < 8.5) bestAp = 2.0;
+        else if (targetCamEV < 10.5) bestAp = 2.8;
+        else if (targetCamEV < 12.5) bestAp = 5.6;
         else bestAp = 8.0;
 
         if (flashActive) {
@@ -146,7 +157,7 @@ function recalculateExposureTriangle() {
             actualCamEV = targetCamEV;
         } else {
             const idealSec = (bestAp * bestAp) / Math.pow(2, targetCamEV);
-            finalShutter = SHUTTERS.reduce((prev, curr) =>
+            finalShutter = AUTO_HANDHELD_SHUTTERS.reduce((prev, curr) =>
                 Math.abs(Math.log2(curr.sec) - Math.log2(idealSec)) < Math.abs(Math.log2(prev.sec) - Math.log2(idealSec)) ? curr : prev
             );
             finalAp = bestAp;
@@ -166,11 +177,16 @@ function recalculateExposureTriangle() {
         }
     } else if (camMode === "TV") {
         finalShutter = SHUTTERS[selectedShutterIdx];
-        const idealAp = Math.sqrt(finalShutter.sec * Math.pow(2, targetCamEV));
-        finalAp = APERTURES.reduce((prev, curr) =>
-            Math.abs(Math.log2(curr) - Math.log2(idealAp)) < Math.abs(Math.log2(prev) - Math.log2(idealAp)) ? curr : prev
-        );
-        actualCamEV = flashActive ? targetCamEV : Math.log2((finalAp * finalAp) / finalShutter.sec);
+        if (flashActive) {
+            finalAp = 5.6;
+            actualCamEV = targetCamEV;
+        } else {
+            const idealAp = Math.sqrt(finalShutter.sec * Math.pow(2, targetCamEV));
+            finalAp = APERTURES.reduce((prev, curr) =>
+                Math.abs(Math.log2(curr) - Math.log2(idealAp)) < Math.abs(Math.log2(prev) - Math.log2(idealAp)) ? curr : prev
+            );
+            actualCamEV = Math.log2((finalAp * finalAp) / finalShutter.sec);
+        }
     } else if (camMode === "M") {
         finalAp = APERTURES[selectedApertureIdx];
         finalShutter = SHUTTERS[selectedShutterIdx];
@@ -222,8 +238,12 @@ function recalculateExposureTriangle() {
     const vigOpacity = finalAp <= 2.0 ? 0.75 : (finalAp <= 4.0 ? 0.40 : 0.20);
     document.getElementById("vfOpticalVignette").style.opacity = vigOpacity;
 
-    const visualEV = (camMode === "M" ? 0 : camCompEV) + Math.max(-2.0, Math.min(2.0, exposureErrorEV));
-    document.getElementById("camVideo").style.filter = `brightness(${Math.pow(2, visualEV * 0.45).toFixed(2)})`;
+    const visualEV = activeComp + Math.max(-4.0, Math.min(2.2, exposureErrorEV));
+    const nextFilter = `brightness(${Math.pow(2, visualEV * 0.65).toFixed(2)})`;
+    if (nextFilter !== lastCamFilterVal) {
+        lastCamFilterVal = nextFilter;
+        document.getElementById("camVideo").style.filter = nextFilter;
+    }
 
     return { aperture: finalAp, shutter: finalShutter, exposureErrorEV };
 }
@@ -357,6 +377,7 @@ async function startCamera() {
     const localSession = ++cameraSessionSeq;
     const video = document.getElementById("camVideo");
     const fallback = document.getElementById("camFallbackMsg");
+    lastFlashUiKey = "";
     try {
         const stream = await openBestCameraStream(facingMode, localSession);
         if (!stream || localSession !== cameraSessionSeq) return;
@@ -401,6 +422,8 @@ function enterCameraMode() {
     isCapturing = false;
     rollPendingCount = 0;
     camCompEV = 0.0;
+    lastCamFilterVal = "";
+    lastFlashUiKey = "";
     document.getElementById("camExpSlider").value = 0;
     document.getElementById("camExpVal").textContent = "0.0";
     document.getElementById("rollFinishedOverlay").classList.remove("open");
@@ -432,7 +455,7 @@ function enqueueLatentFrame(sourceCanvas, expInfo, usedFlash = false, hardwareFl
     updateCameraHUD();
 
     const job = rollSaveQueue.then(async () => {
-        await new Promise(r => setTimeout(r, 40));
+        await new Promise(r => setTimeout(r, 70));
         try {
             let encodeCanvas = sourceCanvas;
 
@@ -451,11 +474,11 @@ function enqueueLatentFrame(sourceCanvas, expInfo, usedFlash = false, hardwareFl
                 snapCanvas.width = 0; snapCanvas.height = 0;
             }
 
-            const clampedErrEV = Math.max(-2.5, Math.min(2.5, expInfo.exposureErrorEV));
+            const clampedErrEV = Math.max(-5.0, Math.min(2.8, expInfo.exposureErrorEV));
             const flashFillBoost = (usedFlash && hardwareFlashFired)
                 ? (modeSnap === "M" ? Math.max(0, -clampedErrEV * 0.5) : 0.05)
                 : 0.0;
-            const effectiveFrameEV = Math.max(-2.5, Math.min(2.5, (modeSnap === "M" ? 0 : compSnap) + clampedErrEV + flashFillBoost));
+            const effectiveFrameEV = Math.max(-5.0, Math.min(2.8, (modeSnap === "M" ? 0 : compSnap) + clampedErrEV + flashFillBoost));
             const seed = Math.random();
 
             const rawBlob = await canvasToBlob(encodeCanvas, "image/jpeg", 0.90);
@@ -1291,7 +1314,6 @@ function renderLabPreview() {
     const sample = ensureLabSampleImage();
     const previewCanvas = document.getElementById("labPreviewCanvas");
 
-    // Anteprima Lab EMULSIONE PURA (printOpts = null -> nessuna carta applicata!)
     AnalogWebGLEngine.renderFilmPipeline(
         sample,
         f,
@@ -1305,7 +1327,6 @@ function renderLabPreview() {
     );
 }
 
-/* Calcola i parametri ISO rispetto alla base nominale (zero deriva cumulativa!) */
 function applyIsoPhysics(film, newIso) {
     const clampedIso = Math.max(12, Math.min(12800, Math.round(newIso)));
     if (clampedIso === film.iso) return;
@@ -1434,6 +1455,7 @@ function initFilm35mmEventListeners() {
         syncThirdsUI();
     });
 
+    // Leva caricamento reattiva istantanea (0ms)
     onId("advanceLeverBtn", "click", () => {
         if (isRewinding || (currentRoll && getEffectiveRollCount() >= currentRoll.capacity)) {
             playLockedShutterTick();
@@ -1444,12 +1466,12 @@ function initFilm35mmEventListeners() {
             return;
         }
         const leverBtn = document.getElementById("advanceLeverBtn");
-        if (leverBtn) leverBtn.classList.add("cocking");
+        setShutterArmedState(true);
+        if (leverBtn) {
+            leverBtn.classList.add("cocking");
+            setTimeout(() => leverBtn.classList.remove("cocking"), 180);
+        }
         playAdvanceLeverSound();
-        setTimeout(() => {
-            if (leverBtn) leverBtn.classList.remove("cocking");
-            setShutterArmedState(true);
-        }, 220);
     });
 
     onId("flashToggleBtn", "click", () => {
@@ -1612,7 +1634,6 @@ function initFilm35mmEventListeners() {
             });
             if (!capCanvas) return;
             setShutterArmedState(false);
-            await appWaitPaint();
             enqueueLatentFrame(capCanvas, expInfo, useFlash, hardwareFlashFired);
         } finally {
             isCapturing = false;
@@ -2238,7 +2259,6 @@ function initFilm35mmEventListeners() {
         onId(id, "input", (e) => {
             const f = films.find(x => x.id === labEditingId);
             f[prop] = parseFloat(e.target.value);
-            // Aggiorna la base ISO corrente per questi parametri modificati manualmente
             f._baseIsoProfile = {
                 iso: f.iso, grain: f.grain, grainSize: f.grainSize,
                 contrast: f.contrast, toe: f.toe, saturation: f.saturation, bloom: f.bloom
