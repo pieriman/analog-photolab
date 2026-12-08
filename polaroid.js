@@ -1,8 +1,9 @@
 /* =========================================================
-   POLAROID.JS — ANALOG LAB v4.1
+   POLAROID.JS — ANALOG LAB v4.2
    - Fix completo pOn("click") su tutti i pulsanti Polaroid
+   - Messaggio "In corso..." e blocco doppi tocchi su invio WhatsApp
    - Emulsione integrale autonoma (zero contaminazione carte RA-4)
-   - Flash onesto per deviceId, WhatsApp istantaneo, multi-selezione & swipe
+   - Flash onesto per deviceId, multi-selezione & swipe fullscreen
    ========================================================= */
 
 let selectedPolaroidStockId = localStorage.getItem("analog_photolab_pol_stock") || "color-600";
@@ -134,7 +135,6 @@ function getPaperGrainTile(frameId) {
     return c;
 }
 
-/* Sviluppo chimico accelerato (~2 min) cross-browser (anche Safari iOS) */
 function drawDevelopingPhotoRegion(ctx, imgSource, x, y, w, h, progress, isBW = false, srcDrawParams = null) {
     const p = Math.max(0, Math.min(1, progress));
     if (p >= 0.999) {
@@ -1812,12 +1812,23 @@ async function closePolaroidDetailModal() {
 }
 
 /* =========================================================
-   CONDIVISIONE WHATSAPP ISTANTANEA
+   CONDIVISIONE WHATSAPP ISTANTANEA CON STATO "IN CORSO..."
    ========================================================= */
 let pendingShareShotId = null;
 let pendingShareReadyShot = null;
 let pendingSharePdfBlob = null;
 let pendingSharePrepPromise = null;
+
+function setShareModalBusy(busy, statusText = null) {
+    const modal = document.getElementById("polaroidShareModal");
+    if (!modal) return;
+    const subEl = modal.querySelector(".pol-share-sub");
+    if (subEl && statusText) subEl.textContent = statusText;
+    ["polaroidShareAsPhotoBtn", "polaroidShareAsDocBtn", "polaroidShareSaveJpgBtn"].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.disabled = !!busy;
+    });
+}
 
 function openPolaroidShareModal(shotId) {
     pendingShareShotId = shotId;
@@ -1827,8 +1838,8 @@ function openPolaroidShareModal(shotId) {
     const modal = document.getElementById("polaroidShareModal");
     if (modal) modal.classList.add("open");
     ensureBackGuard();
+    setShareModalBusy(false, "Scegli come inviare la Polaroid (con dedica e sticker inclusi):");
 
-    const subEl = modal ? modal.querySelector(".pol-share-sub") : null;
     const fastShot = (activePolaroidShot && activePolaroidShot.id === shotId)
         ? activePolaroidShot
         : ((livePolActiveShot && livePolActiveShot.id === shotId) ? livePolActiveShot : null);
@@ -1838,7 +1849,6 @@ function openPolaroidShareModal(shotId) {
 
     if (!needsRebuild && fastShot && fastShot.sheetBlob) {
         pendingShareReadyShot = fastShot;
-        if (subEl) subEl.textContent = "Scegli come inviare la Polaroid (con dedica e sticker inclusi):";
         pendingSharePrepPromise = buildSingleImagePdfBlob(fastShot.sheetBlob, fastShot.width || 1800, fastShot.height || 2186)
             .then(pdf => {
                 if (pendingShareShotId === shotId) pendingSharePdfBlob = pdf;
@@ -1848,7 +1858,7 @@ function openPolaroidShareModal(shotId) {
         return;
     }
 
-    if (subEl) subEl.textContent = "⏳ Preparazione file HD in corso...";
+    setShareModalBusy(false, "⏳ Preparazione file HD in corso...");
     pendingSharePrepPromise = (async () => {
         let shot = fastShot || (await getAllPolaroidShotsFromDB()).find(s => s.id === shotId);
         if (!shot) return null;
@@ -1863,20 +1873,26 @@ function openPolaroidShareModal(shotId) {
         if (shot.sheetBlob) {
             pendingSharePdfBlob = await buildSingleImagePdfBlob(shot.sheetBlob, shot.width || 1800, shot.height || 2186);
         }
-        if (subEl && pendingShareShotId === shotId) {
-            subEl.textContent = "✓ Pronto! Scegli come inviare la Polaroid:";
+        if (pendingShareShotId === shotId) {
+            setShareModalBusy(false, "✓ Pronto! Scegli come inviare la Polaroid:");
         }
         return shot;
     })().catch(() => null);
 }
 
 function closePolaroidShareModal() {
+    setShareModalBusy(false, "Scegli come inviare la Polaroid (con dedica e sticker inclusi):");
     const modal = document.getElementById("polaroidShareModal");
     if (modal) modal.classList.remove("open");
     pendingShareShotId = null;
 }
 
 async function sharePolaroidWithMode(mode) {
+    const busyMsg = mode === "doc-pdf"
+        ? "⏳ Generazione PDF e apertura WhatsApp in corso..."
+        : (mode === "save-jpg" ? "⏳ Salvataggio JPG in corso..." : "⏳ Invio su WhatsApp in corso...");
+    setShareModalBusy(true, busyMsg);
+
     let shot = pendingShareReadyShot;
     let pdfBlob = pendingSharePdfBlob;
 
@@ -1887,6 +1903,7 @@ async function sharePolaroidWithMode(mode) {
         }
     }
     if (!shot || !shot.sheetBlob) {
+        setShareModalBusy(false, "Impossibile preparare l'immagine.");
         alert("Impossibile preparare l'immagine da condividere.");
         return;
     }
@@ -1926,8 +1943,7 @@ async function sharePolaroidWithMode(mode) {
             return;
         }
         if (err && err.name === "NotAllowedError") {
-            const subEl = document.querySelector("#polaroidShareModal .pol-share-sub");
-            if (subEl) subEl.textContent = "✓ File pronto! Tocca di nuovo per aprire WhatsApp.";
+            setShareModalBusy(false, "✓ File HD pronto! Tocca di nuovo per aprire WhatsApp.");
             return;
         }
     }
@@ -1970,7 +1986,7 @@ async function exportPolaroidBatch(shotsToExport, zipName) {
 }
 
 /* =========================================================
-   EVENT LISTENERS POLAROID (TUTTI CON EVENTO ESPLICITO)
+   EVENT LISTENERS POLAROID
    ========================================================= */
 function initPolaroidEventListeners() {
     updatePolaroidUI();
@@ -2048,7 +2064,7 @@ function initPolaroidEventListeners() {
         await exportPolaroidBatch(chosen, "polaroid-selezionate.zip");
     });
 
-    pOn("polaroidMultiDeleteBtn", async () => {
+    pOn("polaroidMultiDeleteBtn", "click", async () => {
         const cnt = polaroidSelectedIds.size;
         if (!cnt) return;
         if (!confirm(`Eliminare definitivamente ${cnt} Polaroid dalla memoria?`)) return;

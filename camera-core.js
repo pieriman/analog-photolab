@@ -1,14 +1,11 @@
 /* =========================================================
-   CAMERA-CORE.JS — ANALOG LAB v4.0
+   CAMERA-CORE.JS — ANALOG LAB v4.2
+   - Fix direzione foto camera frontale (non specchiate in cattura)
    - Coda hardware serializzata (zero race condition tra torch/focus/open/stop)
    - Selezione automatica lente principale migliore su multi-camera
    - Capacità Flash/Torcia salvate per singolo deviceId
-   - Flash a 3 livelli:
-       1) ImageCapture.takePhoto({ fillLightMode: "flash" }) se supportato
-       2) Torcia LED continua serializzata (con spegnimento verificato)
-       3) Schermo flash SOLO per camera frontale (nessun finto lampo dietro)
+   - Flash a 3 livelli (ImageCapture flash / Torcia LED / Schermo frontale)
    - Messa a fuoco iperfocale 1m–∞ su sensori compatibili
-   - Sintesi audio meccanica + crop immagine
    ========================================================= */
 
 let mediaStream = null;
@@ -436,7 +433,7 @@ function waitForLitVideoFrames(video, minMs = 220, minFrames = 3, maxMs = 440) {
 }
 
 /* =========================================================
-   SCATTO & FLASH SERIALIZZATO A 3 LIVELLI (ZERO RACE CONDITION)
+   SCATTO & FLASH SERIALIZZATO A 3 LIVELLI (CAMERA FRONTALE DRITTA)
    ========================================================= */
 async function captureFrameWithSyncedFlash(video, targetRatio, opts = {}) {
     const {
@@ -460,11 +457,11 @@ async function captureFrameWithSyncedFlash(video, targetRatio, opts = {}) {
     if (!useFlash) {
         if (onShutterFire) onShutterFire();
         blinkCurtain(curtainMinMs);
-        const c = drawCroppedToCanvas(video, video.videoWidth, video.videoHeight, targetRatio, false, maxLongSide);
+        const c = drawCroppedToCanvas(video, video.videoWidth, video.videoHeight, targetRatio, isFrontCam, maxLongSide);
         return { canvas: c, hardwareFlashFired: false };
     }
 
-    // LIVELLO FRONTALE: usa lo schermo bianco reale
+    // LIVELLO FRONTALE: usa lo schermo bianco reale e corregge lo specchio del driver
     if (isFrontCam) {
         const frontFlash = document.getElementById("frontScreenFlash");
         if (frontFlash) frontFlash.classList.add("lit");
@@ -473,7 +470,7 @@ async function captureFrameWithSyncedFlash(video, targetRatio, opts = {}) {
             if (mySession !== cameraSessionSeq) return { canvas: null, hardwareFlashFired: false };
             if (onShutterFire) onShutterFire();
             blinkCurtain(curtainMinMs);
-            const c = drawCroppedToCanvas(video, video.videoWidth, video.videoHeight, targetRatio, false, maxLongSide);
+            const c = drawCroppedToCanvas(video, video.videoWidth, video.videoHeight, targetRatio, true, maxLongSide);
             return { canvas: c, hardwareFlashFired: true };
         } finally {
             if (frontFlash) frontFlash.classList.remove("lit");
@@ -486,7 +483,6 @@ async function captureFrameWithSyncedFlash(video, targetRatio, opts = {}) {
         const track = mediaStream && mediaStream.getVideoTracks ? mediaStream.getVideoTracks()[0] : null;
         if (!track || track.readyState === "ended") return { canvas: null, hardwareFlashFired: false };
 
-        // TIER 1: Vero flash fotografico via ImageCapture.takePhoto (se supportato da Android)
         if (activeCamCaps.hasFlash && typeof ImageCapture !== "undefined") {
             try {
                 const ic = new ImageCapture(track);
@@ -508,7 +504,6 @@ async function captureFrameWithSyncedFlash(video, targetRatio, opts = {}) {
             } catch (e) { }
         }
 
-        // TIER 2: Torcia LED continua serializzata (attesa completa, zero race condition)
         if (activeCamCaps.hasTorch) {
             let torchLit = false;
             const curtainStart = performance.now();
@@ -547,7 +542,6 @@ async function captureFrameWithSyncedFlash(video, targetRatio, opts = {}) {
                     await stopActiveMediaTracksInternal();
                     if (mySession === cameraSessionSeq && typeof restartStreamFn === "function") {
                         isCameraRestarting = true;
-                        // Riavvio stream eseguito fuori dalla coda interna per non creare deadlock
                         cameraRestartPromise = new Promise((resolve) => {
                             setTimeout(() => {
                                 if (mySession === cameraSessionSeq) {
@@ -570,7 +564,6 @@ async function captureFrameWithSyncedFlash(video, targetRatio, opts = {}) {
             }
         }
 
-        // TIER 3: Nessun flash hardware sulla camera posteriore — scatto pulito senza finto lampo
         if (mySession !== cameraSessionSeq) return { canvas: null, hardwareFlashFired: false };
         if (onShutterFire) onShutterFire();
         blinkCurtain(curtainMinMs);
