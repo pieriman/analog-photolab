@@ -98,8 +98,10 @@ export function initStorageDB(): Promise<IDBDatabase | null> {
   });
 }
 
+
 function putRecord<T>(storeName: string, record: T): Promise<boolean> {
-  if (!db || !db.objectStoreNames.contains(storeName)) return Promise.resolve(true);
+  const database = db;
+  if (!database || !database.objectStoreNames.contains(storeName)) return Promise.resolve(true);
   return new Promise((resolve) => {
     let settled = false;
     const done = (ok: boolean) => {
@@ -110,7 +112,7 @@ function putRecord<T>(storeName: string, record: T): Promise<boolean> {
     };
     const timer = setTimeout(() => done(false), 4500);
     try {
-      const tx = db.transaction(storeName, "readwrite");
+      const tx = database.transaction(storeName, "readwrite");
       tx.objectStore(storeName).put(record);
       tx.oncomplete = () => { clearTimeout(timer); done(true); };
       tx.onerror = () => { clearTimeout(timer); notifyStorageError(tx.error); done(false); };
@@ -124,7 +126,8 @@ function putRecord<T>(storeName: string, record: T): Promise<boolean> {
 }
 
 function deleteRecord(storeName: string, key: string): Promise<boolean> {
-  if (!db || !db.objectStoreNames.contains(storeName)) return Promise.resolve(true);
+  const database = db;
+  if (!database || !database.objectStoreNames.contains(storeName)) return Promise.resolve(true);
   return new Promise((resolve) => {
     let settled = false;
     const done = (ok: boolean) => {
@@ -135,7 +138,7 @@ function deleteRecord(storeName: string, key: string): Promise<boolean> {
     };
     const timer = setTimeout(() => done(false), 2500);
     try {
-      const tx = db.transaction(storeName, "readwrite");
+      const tx = database.transaction(storeName, "readwrite");
       tx.objectStore(storeName).delete(key);
       tx.oncomplete = () => { clearTimeout(timer); done(true); };
       tx.onerror = () => { clearTimeout(timer); done(false); };
@@ -148,10 +151,11 @@ function deleteRecord(storeName: string, key: string): Promise<boolean> {
 }
 
 function getAllRecords<T>(storeName: string): Promise<T[]> {
-  if (!db || !db.objectStoreNames.contains(storeName)) return Promise.resolve([]);
+  const database = db;
+  if (!database || !database.objectStoreNames.contains(storeName)) return Promise.resolve([]);
   return new Promise((resolve) => {
     try {
-      const tx = db.transaction(storeName, "readonly");
+      const tx = database.transaction(storeName, "readonly");
       const req = tx.objectStore(storeName).getAll();
       req.onsuccess = () => resolve((req.result as T[]) || []);
       req.onerror = () => resolve([]);
@@ -162,10 +166,11 @@ function getAllRecords<T>(storeName: string): Promise<T[]> {
 }
 
 function getByRollIndex<T>(storeName: string, rollId: string): Promise<T[]> {
-  if (!db || !db.objectStoreNames.contains(storeName)) return Promise.resolve([]);
+  const database = db;
+  if (!database || !database.objectStoreNames.contains(storeName)) return Promise.resolve([]);
   return new Promise((resolve) => {
     try {
-      const tx = db.transaction(storeName, "readonly");
+      const tx = database.transaction(storeName, "readonly");
       const idx = tx.objectStore(storeName).index("by_roll");
       const req = idx.getAll(rollId);
       req.onsuccess = () => resolve((req.result as T[]) || []);
