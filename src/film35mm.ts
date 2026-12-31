@@ -913,7 +913,7 @@ async function exportAuthenticContactSheet(): Promise<void> {
 
       const rawImg = await loadFastThumbnailSource(f.rawBlob, 420);
       const rendered = renderFilmPipeline(rawImg, currentRoll.film, f, currentRoll.pushStops, {
-        paperId: defPid, time: 12.0, enlargerApIdx: 3, grade: 2.5,
+        presetId: "custom", paperId: defPid, time: 12.0,, enlargerApIdx: 3, grade: 2.5,
         cyan: 0, mag: 0, yel: 0, tonerType: 0, tonerAmount: 0,
         testStrip: false, burn: 0.06, border: "none", borderThickness: 0.06,
         grainScale: 1.0, paperTexScale: 0.5, zoom: 1.0, rotation: 0,
@@ -2003,7 +2003,7 @@ export function initFilm35mmModule(callbacks: Film35mmHost): void {
     currentRoll.devDefects = { lightLeaks: devLightLeaks, chemStains: devChemStains, agedPaper: devAgedPaper };
     const total = currentRoll.frames.length;
     const negMode = getRollNegativeMode(currentRoll);
-    let prevHadLeak = false;
+     let prevHadLeak: boolean = false;
 
     for (let i = 0; i < total; i++) {
       if (statusTxt) statusTxt.textContent = `Sviluppo chimico fotogramma ${i + 1} di ${total}...`;
@@ -2015,7 +2015,7 @@ export function initFilm35mmModule(callbacks: Film35mmHost): void {
       const fDef = ensureFrameDefects(frame);
 
       if (devLightLeaks) {
-        const hit = Math.random() < (prevHadLeak ? 0.55 : 0.4);
+      const hit: boolean = Math.random() < (prevHadLeak ? 0.55 : 0.4);
         fDef.lightLeak.active = hit;
         fDef.lightLeak.intensity = hit ? +(0.35 + Math.random() * 0.65).toFixed(2) : 0;
         prevHadLeak = hit;
