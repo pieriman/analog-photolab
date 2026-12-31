@@ -913,11 +913,29 @@ async function exportAuthenticContactSheet(): Promise<void> {
 
       const rawImg = await loadFastThumbnailSource(f.rawBlob, 420);
       const rendered = renderFilmPipeline(rawImg, currentRoll.film, f, currentRoll.pushStops, {
-        presetId: "custom", paperId: defPid, time: 12.0,, enlargerApIdx: 3, grade: 2.5,
-        cyan: 0, mag: 0, yel: 0, tonerType: 0, tonerAmount: 0,
-        testStrip: false, burn: 0.06, border: "none", borderThickness: 0.06,
-        grainScale: 1.0, paperTexScale: 0.5, zoom: 1.0, rotation: 0,
-        panX: 0, panY: 0, autoCropRotate: false, darkroomPhysics: false, bwFilter: "none",
+        presetId: "custom",
+        paperId: defPid,
+        time: 12.0,
+        enlargerApIdx: 3,
+        grade: 2.5,
+        cyan: 0,
+        mag: 0,
+        yel: 0,
+        tonerType: 0,
+        tonerAmount: 0,
+        testStrip: false,
+        burn: 0.06,
+        border: "none",
+        borderThickness: 0.06,
+        grainScale: 1.0,
+        paperTexScale: 0.5,
+        zoom: 1.0,
+        rotation: 0,
+        panX: 0,
+        panY: 0,
+        autoCropRotate: false,
+        darkroomPhysics: false,
+        bwFilter: "none",
         defects: ensureFrameDefects(f)
       }, false, 380, 0);
       closeBitmapIfNeeded(rawImg);
