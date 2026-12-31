@@ -320,6 +320,7 @@ async function probeTrackCapabilities(
   let hasTorch = false;
   let hasFlash = false;
 
+const isTrackEnded = (t: MediaStreamTrack): boolean => t.readyState === "ended";
   const readTrackCaps = (): (MediaTrackCapabilities & { torch?: boolean }) | null => {
     if (typeof track.getCapabilities !== "function") return null;
     try { return track.getCapabilities() as MediaTrackCapabilities & { torch?: boolean }; } catch { return null; }
@@ -328,7 +329,7 @@ async function probeTrackCapabilities(
   let caps = readTrackCaps();
   if (!caps || caps.torch === undefined) {
     await new Promise((r) => setTimeout(r, 85));
-    if (track.readyState !== "ended") caps = readTrackCaps();
+    if (!isTrackEnded(track)) caps = readTrackCaps();
   }
   if (caps?.torch === true) hasTorch = true;
 
@@ -338,7 +339,7 @@ async function probeTrackCapabilities(
       takePhoto?: (opts: { fillLightMode: string }) => Promise<Blob>;
     };
   };
-  if (typeof W.ImageCapture !== "undefined" && track.readyState !== "ended") {
+  if (typeof W.ImageCapture !== "undefined" && !isTrackEnded(track)) {
     try {
       const ic = new W.ImageCapture(track);
       if (typeof ic.getPhotoCapabilities === "function") {
@@ -352,7 +353,7 @@ async function probeTrackCapabilities(
   }
 
   // Non salvare un falso negativo se il track si è chiuso durante il controllo asincrono.
-  if (track.readyState === "ended") {
+  if (isTrackEnded(track)) {
     return cameraCapsById.get(devId) ?? { deviceId: devId, hasTorch: false, hasFlash: false, mode: "none" };
   }
 
