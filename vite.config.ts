@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
-  base: "/",
+  base: "/analog-photolab/",
   build: {
     outDir: "dist",
     sourcemap: false,
@@ -16,7 +16,6 @@ export default defineConfig({
   plugins: [
     VitePWA({
       registerType: "prompt",
-      includeAssets: ["icons/icon.svg"],
       manifest: {
         name: "Analog Lab",
         short_name: "Analog Lab",
@@ -25,8 +24,8 @@ export default defineConfig({
         background_color: "#0b0b0d",
         display: "standalone",
         orientation: "portrait",
-        scope: "/",
-        start_url: "/",
+        scope: "/analog-photolab/",
+        start_url: "/analog-photolab/",
         lang: "it",
         icons: [
           {
