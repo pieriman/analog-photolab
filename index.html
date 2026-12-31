@@ -4,593 +4,818 @@
 <head>
   <meta name="robots" content="noindex, follow" />
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="dark light" />
-  <title>GRANA: simulatore di fotografia analogica — Polaroid, Usa &amp; Getta &amp; Pellicole 35mm</title>
+  <meta name="theme-color" content="#f4efe6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Analog Lab" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data: https://cdn.jsdelivr.net; media-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com;"
+  />
+  <title>GRANA — Simulatore di Fotografia Analogica: Polaroid, Usa &amp; Getta &amp; Pellicole 35mm</title>
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Gloria+Hallelujah&family=Homemade+Apple&family=Indie+Flower&family=Kalam:wght@400;700&family=Nothing+You+Could+Do&family=Patrick+Hand&family=Permanent+Marker&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Reenie+Beanie&family=Righteous&family=Shadows+Into+Light&family=Share+Tech+Mono&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=4.1" />
 </head>
 
 <body>
-
-  <!-- Flash schermo per camera frontale -->
   <div id="frontScreenFlash"></div>
 
-  <!-- =========================================================
-       VIEW 0: HOME — LO SCAFFALE DELLE MACCHINE (FLAT POP)
-       ========================================================= -->
-  <div id="view-home" class="view active">
-    <header class="home-pop-header">
-      <div class="home-brand-wrap">
-        <div class="home-brand-dots">
-          <span style="background:#e63946;"></span>
-          <span style="background:#f4b400;"></span>
-          <span style="background:#2a9d8f;"></span>
+  <div id="appRoot">
+    <!-- =========================================================
+         VIEW 0: HOME — LO SCAFFALE DELLE MACCHINE (FLAT POP)
+         ========================================================= -->
+    <div id="view-home" class="view active">
+      <header class="home-pop-header">
+        <div class="home-brand-wrap">
+          <div class="home-brand-dots">
+            <span style="background:#e63946;"></span>
+            <span style="background:#f4b400;"></span>
+            <span style="background:#2a9d8f;"></span>
+          </div>
+          <div>
+            <h1>Analog Lab</h1>
+            <span>Scegli la tua fotocamera</span>
+          </div>
         </div>
-        <div>
-          <h1>Analog Lab</h1>
-          <span>Scegli la tua fotocamera</span>
+        <div class="home-header-actions">
+          <button type="button" class="pop-icon-btn" id="globalMuteBtn" data-mute-btn aria-label="Silenzia suoni fotocamera">🔊</button>
+          <button type="button" class="pop-pill-btn" id="openDiagBtn">Info &amp; Test</button>
+          <button type="button" class="pop-icon-btn" id="openSettingsBtn" title="Memoria, Backup &amp; Lab Pellicole" aria-label="Impostazioni">⚙️</button>
         </div>
-      </div>
-      <div class="home-header-actions">
-        <button type="button" class="pop-pill-btn" id="openDiagBtn">Info &amp; Test</button>
-        <button type="button" class="pop-icon-btn" id="openSettingsBtn" title="Memoria, Backup &amp; Lab Pellicole"
-          aria-label="Impostazioni">⚙️</button>
-      </div>
-    </header>
+      </header>
 
-    <div class="scroll-body home-shelf-body">
-      <div class="home-paths-grid">
-
-        <!-- 1. POLAROID -->
-        <div class="shelf-card shelf-polaroid" id="pathPolaroidBtn" role="button" tabindex="0">
-          <div class="shelf-rainbow"></div>
-          <div class="shelf-card-main">
-            <div class="shelf-cam-svg-box" aria-hidden="true">
-              <svg viewBox="0 0 88 76" class="shelf-cam-svg">
-                <rect x="6" y="6" width="76" height="44" rx="10" fill="#ede7da" stroke="#cfc6b4" stroke-width="2" />
-                <rect x="37" y="6" width="14" height="44" fill="#e63946" opacity="0.22" />
-                <rect x="38" y="6" width="3" height="44" fill="#e63946" />
-                <rect x="41" y="6" width="3" height="44" fill="#f4a261" />
-                <rect x="44" y="6" width="3" height="44" fill="#e9c46a" />
-                <rect x="47" y="6" width="3" height="44" fill="#2a9d8f" />
-                <rect x="50" y="6" width="3" height="44" fill="#457b9d" />
-                <rect x="13" y="13" width="16" height="12" rx="3" fill="#18181b" />
-                <circle cx="44" cy="29" r="13" fill="#18181b" />
-                <circle cx="44" cy="29" r="6" fill="#3a6b8c" />
-                <circle cx="41" cy="26" r="2.2" fill="#ffffff" opacity="0.65" />
-                <circle cx="70" cy="36" r="6.5" fill="#e63946" stroke="#ffffff" stroke-width="1.8" />
-                <rect x="12" y="50" width="64" height="7" rx="3.5" fill="#18181b" />
-                <rect x="22" y="54" width="44" height="18" rx="2" fill="#ffffff" stroke="#d9d1c2" stroke-width="1.5" />
-                <rect x="27" y="57" width="34" height="10" fill="#4f6d6a" opacity="0.7" />
-              </svg>
-            </div>
-            <div class="shelf-info">
-              <div class="shelf-title-row">
-                <strong>Polaroid</strong>
-                <span class="shelf-badge" id="homePolaroidStatusBadge">0 scatti</span>
+      <div class="scroll-body home-shelf-body">
+        <div class="home-paths-grid">
+          <!-- 1. POLAROID -->
+          <div class="shelf-card shelf-polaroid" id="pathPolaroidBtn">
+            <div class="shelf-rainbow"></div>
+            <div class="shelf-card-main">
+              <div class="shelf-cam-svg-box" aria-hidden="true">
+                <svg viewBox="0 0 88 76" class="shelf-cam-svg">
+                  <rect x="6" y="6" width="76" height="44" rx="10" fill="#ede7da" stroke="#cfc6b4" stroke-width="2" />
+                  <rect x="38" y="6" width="3" height="44" fill="#e63946" />
+                  <rect x="41" y="6" width="3" height="44" fill="#f4a261" />
+                  <rect x="44" y="6" width="3" height="44" fill="#e9c46a" />
+                  <rect x="47" y="6" width="3" height="44" fill="#2a9d8f" />
+                  <rect x="50" y="6" width="3" height="44" fill="#457b9d" />
+                  <rect x="13" y="13" width="16" height="12" rx="3" fill="#18181b" />
+                  <circle cx="44" cy="29" r="13" fill="#18181b" />
+                  <circle cx="44" cy="29" r="6" fill="#3a6b8c" />
+                  <circle cx="41" cy="26" r="2.2" fill="#ffffff" opacity="0.65" />
+                  <circle cx="70" cy="36" r="6.5" fill="#e63946" stroke="#ffffff" stroke-width="1.8" />
+                  <rect x="12" y="50" width="64" height="7" rx="3.5" fill="#18181b" />
+                  <rect x="22" y="54" width="44" height="18" rx="2" fill="#ffffff" stroke="#d9d1c2" stroke-width="1.5" />
+                  <rect x="27" y="57" width="34" height="10" fill="#4f6d6a" opacity="0.7" />
+                </svg>
+                <div class="shelf-mini-shot" id="homePolaroidMiniShot">
+                  <img id="homePolaroidMiniImg" alt="" />
+                </div>
               </div>
-              <small>Scatto istantaneo con sviluppo accelerato, dedica scritta a mano, sticker e WhatsApp.</small>
-              <div class="shelf-foot">
-                <span class="shelf-cta">Scatta ora →</span>
-                <button type="button" class="shelf-sub-btn" id="homePolaroidGalleryBtn">Galleria (0)</button>
+              <div class="shelf-info">
+                <div class="shelf-title-row">
+                  <strong>Polaroid</strong>
+                  <span class="shelf-badge" id="homePolaroidStatusBadge">0 scatti</span>
+                </div>
+                <small>Sviluppo istantaneo 3D (scuoti o sventola!), dedica a mano, sticker pinch e WhatsApp HD.</small>
+                <div class="shelf-foot">
+                  <span class="shelf-cta">Scatta ora →</span>
+                  <button type="button" class="shelf-sub-btn" id="homePolaroidGalleryBtn">Galleria (0)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. USA & GETTA -->
+          <div class="shelf-card shelf-disposable" id="pathDisposableBtn">
+            <div class="shelf-card-main">
+              <div class="shelf-cam-svg-box" aria-hidden="true">
+                <svg viewBox="0 0 96 66" class="shelf-cam-svg">
+                  <rect x="65" y="4" width="19" height="6" rx="2" fill="#ff6a2b" />
+                  <rect x="5" y="9" width="86" height="48" rx="10" fill="#144d31" stroke="rgba(255,255,255,0.22)" stroke-width="1.8" />
+                  <rect x="68" y="9" width="23" height="48" rx="8" fill="#0e3723" />
+                  <line x1="74" y1="16" x2="74" y2="50" stroke="rgba(255,255,255,0.16)" stroke-width="2" stroke-linecap="round" />
+                  <line x1="80" y1="16" x2="80" y2="50" stroke="rgba(255,255,255,0.16)" stroke-width="2" stroke-linecap="round" />
+                  <rect x="13" y="16" width="21" height="12" rx="3" fill="#ffd166" stroke="#ff9f43" stroke-width="1.5" />
+                  <rect x="40" y="15" width="13" height="10" rx="2.5" fill="#0a1610" stroke="rgba(255,255,255,0.25)" stroke-width="1.2" />
+                  <rect x="55" y="5" width="9" height="5" rx="2" fill="#ffd166" />
+                  <circle cx="46" cy="39" r="13" fill="#0a1610" stroke="#ff6a2b" stroke-width="3" />
+                  <circle cx="46" cy="39" r="6" fill="#1b3a2b" />
+                  <circle cx="44" cy="37" r="2" fill="#ffffff" opacity="0.55" />
+                  <rect x="13" y="34" width="14" height="15" rx="3" fill="#ff6a2b" />
+                  <text x="20" y="44.5" text-anchor="middle" font-family="monospace" font-weight="900" font-size="8" fill="#ffffff">800</text>
+                </svg>
+              </div>
+              <div class="shelf-info">
+                <div class="shelf-title-row">
+                  <strong>Usa &amp; Getta</strong>
+                  <span class="shelf-badge" id="homeDisposableStatusBadge">Pronto</span>
+                </div>
+                <small>6 decadi ('40–'90) con corpo dedicato, rotella meccanica, flash e datari storici.</small>
+                <div class="shelf-foot">
+                  <span class="shelf-cta" id="homeDisposableCta">Carica Usa &amp; Getta →</span>
+                  <button type="button" class="shelf-sub-btn" id="homeDisposableArchiveBtn">Archivio (0)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. PELLICOLE 35MM -->
+          <div class="shelf-card shelf-slr" id="pathRollsBtn">
+            <div class="shelf-slr-topplate"></div>
+            <div class="shelf-card-main">
+              <div class="shelf-cam-svg-box" aria-hidden="true">
+                <svg viewBox="0 0 98 68" class="shelf-cam-svg">
+                  <rect x="10" y="9" width="11" height="5" rx="2" fill="#d8d3c8" />
+                  <path d="M31 14 L37 5 L55 5 L61 14 Z" fill="#d8d3c8" />
+                  <rect x="67" y="9" width="12" height="5" rx="1.5" fill="#e0a13c" />
+                  <rect x="6" y="13" width="80" height="12" rx="4" fill="#d8d3c8" />
+                  <rect x="6" y="23" width="80" height="36" rx="6" fill="#2c2c34" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" />
+                  <circle cx="20" cy="30" r="3" fill="#e0a13c" />
+                  <circle cx="46" cy="39" r="16.5" fill="#121216" stroke="#d8d3c8" stroke-width="3.2" />
+                  <circle cx="46" cy="39" r="11" fill="#1b1b22" stroke="#5c5c68" stroke-width="1.4" />
+                  <circle cx="46" cy="39" r="5.5" fill="#e0a13c" opacity="0.28" />
+                  <circle cx="43.5" cy="36.5" r="2.2" fill="#ffffff" opacity="0.6" />
+                  <rect x="74" y="28" width="18" height="27" rx="3" fill="#f4b400" stroke="#14120e" stroke-width="1.5" />
+                  <rect x="74" y="28" width="18" height="6" rx="1.5" fill="#18181b" />
+                  <rect x="79" y="24" width="8" height="4" rx="1" fill="#18181b" />
+                  <text x="83" y="46" text-anchor="middle" font-family="monospace" font-weight="900" font-size="6.8" fill="#14120e">35mm</text>
+                </svg>
+              </div>
+              <div class="shelf-info">
+                <div class="shelf-title-row">
+                  <strong>Pellicole 35mm</strong>
+                  <span class="shelf-badge" id="homeRollsStatusBadge">Pronto</span>
+                </div>
+                <small>Modalità M/Av/Tv, Camera Oscura, foglio provini a contatto e Ingranditore con filtri B&amp;N.</small>
+                <div class="shelf-foot">
+                  <span class="shelf-cta" id="homeRollsCta">Apri 35mm →</span>
+                  <button type="button" class="shelf-sub-btn" id="homeRollsArchiveBtn">Archivio (0)</button>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 2. USA & GETTA -->
-        <div class="shelf-card shelf-disposable" id="pathDisposableBtn" role="button" tabindex="0">
-          <div class="shelf-card-main">
-            <div class="shelf-cam-svg-box" aria-hidden="true">
-              <svg viewBox="0 0 96 66" class="shelf-cam-svg">
-                <rect x="65" y="4" width="19" height="6" rx="2" fill="#ff6a2b" />
-                <rect x="5" y="9" width="86" height="48" rx="10" fill="#144d31" stroke="rgba(255,255,255,0.22)"
-                  stroke-width="1.8" />
-                <rect x="68" y="9" width="23" height="48" rx="8" fill="#0e3723" />
-                <line x1="74" y1="16" x2="74" y2="50" stroke="rgba(255,255,255,0.16)" stroke-width="2"
-                  stroke-linecap="round" />
-                <line x1="80" y1="16" x2="80" y2="50" stroke="rgba(255,255,255,0.16)" stroke-width="2"
-                  stroke-linecap="round" />
-                <rect x="13" y="16" width="21" height="12" rx="3" fill="#ffd166" stroke="#ff9f43" stroke-width="1.5" />
-                <line x1="17" y1="18" x2="17" y2="26" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" />
-                <line x1="23" y1="18" x2="23" y2="26" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" />
-                <rect x="40" y="15" width="13" height="10" rx="2.5" fill="#0a1610" stroke="rgba(255,255,255,0.25)"
-                  stroke-width="1.2" />
-                <rect x="55" y="5" width="9" height="5" rx="2" fill="#ffd166" />
-                <circle cx="46" cy="39" r="13" fill="#0a1610" stroke="#ff6a2b" stroke-width="3" />
-                <circle cx="46" cy="39" r="6" fill="#1b3a2b" />
-                <circle cx="44" cy="37" r="2" fill="#ffffff" opacity="0.55" />
-                <rect x="13" y="34" width="14" height="15" rx="3" fill="#ff6a2b" />
-                <text x="20" y="44.5" text-anchor="middle" font-family="monospace" font-weight="900" font-size="8"
-                  fill="#ffffff">800</text>
-              </svg>
-            </div>
-            <div class="shelf-info">
-              <div class="shelf-title-row">
-                <strong>Usa &amp; Getta</strong>
-                <span class="shelf-badge" id="homeDisposableStatusBadge">Pronto</span>
-              </div>
-              <small>Rullini per ogni epoca (dagli anni '40 agli anni '90), rotella meccanica e fuoco 1m–∞.</small>
-              <div class="shelf-foot">
-                <span class="shelf-cta" id="homeDisposableCta">Carica Usa &amp; Getta →</span>
-                <button type="button" class="shelf-sub-btn" id="homeDisposableArchiveBtn">Archivio (0)</button>
+        <button type="button" class="home-storage-strip" id="homeStorageQuickBtn">
+          <span>💾 Memoria &amp; Backup</span>
+          <strong id="homeStorageQuickVal">0.0 MB • Gestisci ⚙️</strong>
+        </button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         VIEW 1: SETUP 35MM (STILE CREMA FLAT POP COERENTE)
+         ========================================================= -->
+    <div id="view-load" class="view pop-light-view">
+      <header class="pop-modal-header">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+          <button type="button" class="pop-round-back" id="backHomeFromLoadBtn" aria-label="Torna alla Home">←</button>
+          <div class="pop-modal-title" style="min-width:0;">
+            <h1>Pellicole 35mm</h1>
+            <span>Scegli emulsione, pose o archivio</span>
+          </div>
+        </div>
+        <button type="button" class="pop-pill-btn" id="openLabFromRollsBtn" style="flex-shrink:0;">Lab Pellicole</button>
+      </header>
+
+      <div class="scroll-body pop-modal-body">
+        <div class="pop-card">
+          <div class="pop-card-title">
+            <span>1. Scegli la Pellicola</span>
+            <span id="selectedFilmIso" class="pop-usage-badge">ISO 400</span>
+          </div>
+          <div class="helper-tip">
+            Le pellicole <b>Negativo Colore (C-41)</b> e <b>B&amp;N</b> appaiono come veri negativi sul tavolo luminoso. Le <b>Diapositive</b> restano positive trasparenti.
+          </div>
+          <div class="film-grid" id="loadFilmGrid"></div>
+
+          <div class="pop-card-title" style="margin-top:4px;">
+            <span>2. Lunghezza Rullino</span>
+          </div>
+          <div class="exposures-row cols-3" id="expCountRow">
+            <div class="exp-pill selected" data-count="12">12 Pose<span>Test rapido</span></div>
+            <div class="exp-pill" data-count="24">24 Pose<span>Standard</span></div>
+            <div class="exp-pill" data-count="36">36 Pose<span>Lungo</span></div>
+          </div>
+
+          <button type="button" class="pop-btn pop-btn-dark" id="loadRollBtn" style="padding:13px; font-size:13px;">
+            Carica Pellicola nella Fotocamera
+          </button>
+        </div>
+
+        <div class="pop-card" id="archiveCard">
+          <div class="pop-card-title">
+            <span>Archivio Rullini Sviluppati</span>
+            <span id="archiveCount" style="color:#6b655c;">0 rullini</span>
+          </div>
+          <div id="archiveEmptyMsg" style="font-size:11.5px; color:#6b655c; text-align:center; padding:4px 0;">
+            Nessun rullino sviluppato in questo browser.
+          </div>
+          <div class="archive-list" id="archiveList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         VIEW 2: FOTOCAMERA 35MM
+         ========================================================= -->
+    <div id="view-camera" class="view">
+      <div class="wa-top-plate">
+        <div class="wa-left-cluster">
+          <button type="button" class="wa-home-btn back-nav-btn" id="camHomeBtn" title="Torna alla Home">← Home</button>
+          <div class="wa-film-slot">
+            <div class="wa-film-slot-glass">
+              <div class="wa-film-canister" id="camFilmCanister">
+                <span class="wa-can-brand" id="camFilmBrand">KODAK</span>
+                <span class="wa-can-name" id="camFilmBadge">PORTRA 400</span>
               </div>
             </div>
           </div>
         </div>
-
-        <!-- 3. PELLICOLE 35MM -->
-        <div class="shelf-card shelf-slr" id="pathRollsBtn" role="button" tabindex="0">
-          <div class="shelf-slr-topplate"></div>
-          <div class="shelf-card-main">
-            <div class="shelf-cam-svg-box" aria-hidden="true">
-              <svg viewBox="0 0 98 68" class="shelf-cam-svg">
-                <rect x="10" y="9" width="11" height="5" rx="2" fill="#d8d3c8" />
-                <path d="M31 14 L37 5 L55 5 L61 14 Z" fill="#d8d3c8" />
-                <rect x="67" y="9" width="12" height="5" rx="1.5" fill="#e0a13c" />
-                <rect x="6" y="13" width="80" height="12" rx="4" fill="#d8d3c8" />
-                <rect x="6" y="23" width="80" height="36" rx="6" fill="#2c2c34" stroke="rgba(255,255,255,0.16)"
-                  stroke-width="1.5" />
-                <circle cx="20" cy="30" r="3" fill="#e0a13c" />
-                <circle cx="46" cy="39" r="16.5" fill="#121216" stroke="#d8d3c8" stroke-width="3.2" />
-                <circle cx="46" cy="39" r="11" fill="#1b1b22" stroke="#5c5c68" stroke-width="1.4" />
-                <circle cx="46" cy="39" r="5.5" fill="#e0a13c" opacity="0.28" />
-                <circle cx="43.5" cy="36.5" r="2.2" fill="#ffffff" opacity="0.6" />
-                <rect x="74" y="28" width="18" height="27" rx="3" fill="#f4b400" stroke="#14120e" stroke-width="1.5" />
-                <rect x="74" y="28" width="18" height="6" rx="1.5" fill="#18181b" />
-                <rect x="79" y="24" width="8" height="4" rx="1" fill="#18181b" />
-                <text x="83" y="46" text-anchor="middle" font-family="monospace" font-weight="900" font-size="6.8"
-                  fill="#14120e">35mm</text>
-              </svg>
-            </div>
-            <div class="shelf-info">
-              <div class="shelf-title-row">
-                <strong>Pellicole 35mm</strong>
-                <span class="shelf-badge" id="homeRollsStatusBadge">Pronto</span>
-              </div>
-              <small>Rullini classici, controllo manuale M/Av/Tv, Camera Oscura e stampa all'Ingranditore.</small>
-              <div class="shelf-foot">
-                <span class="shelf-cta" id="homeRollsCta">Apri 35mm →</span>
-                <button type="button" class="shelf-sub-btn" id="homeRollsArchiveBtn">Archivio (0)</button>
-              </div>
-            </div>
-          </div>
+        <div class="wa-counter-window">
+          <div class="wa-counter-dot" id="waCockDot"></div>
+          <div class="frame-counter" id="camCounter">00 / 12</div>
         </div>
-
+        <div class="wa-right-cluster">
+          <button type="button" class="wa-rewind-crank" id="rewindEarlyBtn">Riavvolgi</button>
+        </div>
       </div>
 
-      <button type="button" class="home-storage-strip" id="homeStorageQuickBtn">
-        <span>💾 Memoria &amp; Backup</span>
-        <strong id="homeStorageQuickVal">0.0 MB • Gestisci ⚙️</strong>
-      </button>
+      <div class="viewfinder-stage">
+        <div class="viewfinder-frame" id="vfFrame">
+          <video id="camVideo" autoplay playsinline muted></video>
+          <div id="vfOpticalVignette"></div>
+          <div class="vf-thirds-grid" id="vfThirdsGrid">
+            <div class="thirds-v v1"></div><div class="thirds-v v2"></div>
+            <div class="thirds-h h1"></div><div class="thirds-h h2"></div>
+          </div>
+          <div class="vf-overlay">
+            <div class="vf-corner tl"></div><div class="vf-corner tr"></div>
+            <div class="vf-corner bl"></div><div class="vf-corner br"></div>
+          </div>
+          <div class="vf-reticle"></div>
+          <button type="button" class="vf-thirds-btn" id="vfThirdsToggleBtn" aria-label="Griglia terzi">⊞ 3×3</button>
+          <div class="vf-cock-badge" id="vfCockBadge">TIRA LEVA PER CARICARE</div>
+
+          <div class="vf-needle-meter" id="vfNeedleMeter">
+            <div class="needle-meter-face">
+              <svg viewBox="0 0 140 54" class="needle-svg">
+                <path d="M 18 46 A 54 54 0 0 1 122 46" fill="none" stroke="rgba(243,236,224,0.28)" stroke-width="2" />
+                <path d="M 61 8 A 54 54 0 0 1 79 8" fill="none" stroke="#6b8e78" stroke-width="4" />
+                <line x1="22" y1="42" x2="27" y2="37" stroke="#ff6b6b" stroke-width="1.5" />
+                <line x1="42" y1="19" x2="45" y2="24" stroke="#f3ece0" stroke-width="1.5" />
+                <line x1="70" y1="5" x2="70" y2="13" stroke="#7ce8a2" stroke-width="2" />
+                <line x1="98" y1="19" x2="95" y2="24" stroke="#f3ece0" stroke-width="1.5" />
+                <line x1="118" y1="42" x2="113" y2="37" stroke="#ff6b6b" stroke-width="1.5" />
+                <g id="meterNeedleArm" transform="rotate(0 70 52)">
+                  <line x1="70" y1="52" x2="70" y2="10" stroke="#d94e3f" stroke-width="2.2" stroke-linecap="round" />
+                  <circle cx="70" cy="52" r="4" fill="#d99b38" stroke="#1f1d1a" stroke-width="1.2" />
+                </g>
+              </svg>
+              <div class="needle-caption">
+                <span>ESPOSIMETRO M</span>
+                <strong id="needleEvDelta">0.0 EV</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="vf-meter-hud">
+            <div class="vf-led-strip">
+              <div class="meter-readout">
+                <span class="vf-seg" id="hudAperture">f/4.0</span>
+                <span class="vf-seg" id="hudShutter">1/125s</span>
+              </div>
+              <span id="hudStatus" class="meter-status meter-ok">● OK</span>
+            </div>
+          </div>
+
+          <div id="shutterCurtain"></div>
+          <div id="rollFinishedOverlay" class="vf-modal-overlay">
+            <div class="vf-modal-box">
+              <strong>Rullino Completo!</strong>
+              <span id="rollFinishedSub">Riavvolgi la pellicola prima di aprire il dorso.</span>
+              <button type="button" class="btn btn-gold" id="finishRewindBtn">↺ Riavvolgi Rullino</button>
+            </div>
+          </div>
+          <div id="rewindAnimOverlay" class="vf-modal-overlay">
+            <div class="vf-modal-box">
+              <div class="rewind-reel-icon">↺</div>
+              <strong>Riavvolgimento in corso...</strong>
+              <span id="rewindAnimSub">Recupero pellicola nel caricatore</span>
+              <div class="progress-track" style="width:100%;">
+                <div class="progress-fill" id="rewindProgressFill" style="background:var(--gold);"></div>
+              </div>
+            </div>
+          </div>
+          <div id="camFallbackMsg">
+            <strong style="color:#fff;">Mirino Live non attivo</strong>
+            <span>Usa <b>+ Galleria</b> in basso a sinistra per esporre una foto sul rullino!</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="wa-deck">
+        <div class="wa-mode-bar" id="camModeSelector">
+          <div class="mode-pill active" data-mode="AUTO">AUTO (P)</div>
+          <div class="mode-pill" data-mode="AV">Av • DIAF.</div>
+          <div class="mode-pill" data-mode="TV">Tv • TEMPI</div>
+          <div class="mode-pill" data-mode="M">M • MANUALE</div>
+        </div>
+
+        <div class="wa-dials-grid" id="waDialsGrid">
+          <div class="wa-dial-box" id="apertureDialBox" style="display:none;">
+            <div class="dial-header">
+              <span>Diaframma</span>
+              <div style="display:flex; align-items:center; gap:5px;">
+                <strong id="apDialValue">f/4.0</strong>
+                <button type="button" class="dial-reset-btn" id="resetApertureBtn" aria-label="Reset diaframma">↺</button>
+              </div>
+            </div>
+            <div class="stepped-slider-wrap">
+              <input type="range" id="apertureSteppedSlider" class="stepped-range" min="0" max="7" step="1" value="3" />
+              <div class="stepped-ticks" id="apSteppedTicks"></div>
+            </div>
+          </div>
+
+          <div class="wa-dial-box" id="shutterDialBox" style="display:none;">
+            <div class="dial-header">
+              <span>Otturatore</span>
+              <div style="display:flex; align-items:center; gap:5px;">
+                <strong id="shDialValue">1/125s</strong>
+                <button type="button" class="dial-reset-btn" id="resetShutterBtn" aria-label="Reset otturatore">↺</button>
+              </div>
+            </div>
+            <div class="stepped-slider-wrap">
+              <input type="range" id="shutterSteppedSlider" class="stepped-range" min="0" max="10" step="1" value="3" />
+              <div class="stepped-ticks" id="shSteppedTicks"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wa-aux-row">
+          <div class="wa-ev-box" id="camEvBoxWrap">
+            <span>EV</span>
+            <input type="range" id="camExpSlider" min="-2.0" max="2.0" step="0.5" value="0.0" />
+            <span id="camExpVal">0.0</span>
+            <button type="button" class="dial-reset-btn" id="resetCamEvBtn" aria-label="Reset EV">↺</button>
+          </div>
+          <button type="button" class="wa-flash-btn" id="flashToggleBtn">
+            <span class="flash-led"></span>
+            <span id="flashBtnLabel">FLASH: OFF</span>
+          </button>
+          <button type="button" class="dial-reset-btn" data-mute-btn aria-label="Silenzia suoni" style="width:32px; height:32px;">🔊</button>
+        </div>
+
+        <div class="wa-mechanics-dock">
+          <div class="wa-side-actions">
+            <label class="wa-mini-btn">
+              + GALLERIA
+              <input type="file" id="camGalleryInput" accept="image/*" />
+            </label>
+            <button class="wa-mini-btn secondary" id="switchCamBtn" type="button">GIRA CAM</button>
+          </div>
+          <div class="shutter-assembly">
+            <div class="shutter-collar">
+              <button type="button" class="shutter-btn locked" id="shutterBtn" aria-label="Scatta"></button>
+            </div>
+            <span class="mech-label" id="shutterMechLabel">BLOCCATO</span>
+          </div>
+          <div class="advance-assembly">
+            <button class="advance-lever-btn needs-cock" id="advanceLeverBtn" type="button" aria-label="Leva caricamento rullino">
+              <div class="lever-hub"></div>
+              <div class="lever-arm"></div>
+              <span class="lever-status-txt" id="leverStatusTxt">CARICA</span>
+            </button>
+            <span class="mech-label">LEVA (TOCCA/TIRA)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         VIEW 2P: POLAROID ONESTEP FLAT-TACTILE
+         ========================================================= -->
+    <div id="view-polaroid" class="view">
+      <div class="pol-onestep-head">
+        <div class="pol-head-left">
+          <button type="button" class="pol-round-ctrl" id="polaroidExitBtn" aria-label="Torna alla Home">←</button>
+          <div class="pol-stock-pill-mini" id="polaroidVfStockTag">600 CLASSIC</div>
+        </div>
+        <div class="pol-head-rainbow" aria-hidden="true">
+          <span style="background:#e63946;"></span><span style="background:#f4a261;"></span>
+          <span style="background:#e9c46a;"></span><span style="background:#2a9d8f;"></span>
+          <span style="background:#457b9d;"></span>
+        </div>
+        <div class="pol-head-right">
+          <div class="pol-counter-mech" id="polaroidCounterDigit">00</div>
+          <button type="button" class="pol-pill-ctrl" id="polaroidFlashBtn">⚡ OFF</button>
+          <button type="button" class="pol-round-ctrl" id="polaroidSwitchCamBtn" aria-label="Gira camera">↻</button>
+        </div>
+      </div>
+
+      <div class="pol-onestep-stage">
+        <div class="pol-body-shell">
+          <div class="pol-viewfinder-wrap">
+            <div class="pol-viewfinder" id="polaroidVfFrame">
+              <video id="polaroidVideo" autoplay playsinline muted></video>
+              <div class="vf-thirds-grid" id="polaroidThirdsGrid">
+                <div class="thirds-v v1"></div><div class="thirds-v v2"></div>
+                <div class="thirds-h h1"></div><div class="thirds-h h2"></div>
+              </div>
+              <div class="pol-round-mask" id="polaroidRoundMask"></div>
+              <button type="button" class="vf-thirds-btn" id="polaroidThirdsToggleBtn" aria-label="Griglia terzi">⊞ 3×3</button>
+              <div class="pol-vf-ld-pill" title="Scuro (D) / Chiaro (L)">
+                <span>D</span>
+                <button type="button" id="polaroidLdMinus" aria-label="Più scura">−</button>
+                <strong id="polaroidLdVal">0.0</strong>
+                <button type="button" id="polaroidLdPlus" aria-label="Più chiara">+</button>
+                <span>L</span>
+              </div>
+              <div id="polaroidCurtain"></div>
+              <div id="polaroidFallbackMsg" class="pol-fallback-msg">
+                <strong style="color:#fff;">Mirino Live non attivo</strong>
+                <span>Tocca <b>Modelli</b> in basso a sinistra per caricare una foto dalla galleria!</span>
+              </div>
+            </div>
+          </div>
+          <div class="pol-ejection-slot"><div class="pol-slot-lip"></div></div>
+        </div>
+
+        <div class="pol-tray" id="polaroidDevTray">
+          <div class="pol-card-ejecting" id="polaroidEjectCard">
+            <div class="pol-card-inner" id="polaroidEjectFrame">
+              <canvas id="polaroidLiveCanvas"></canvas>
+              <div class="pol-card-chin" id="polaroidEjectChin">Sviluppo accelerato...</div>
+            </div>
+            <div class="pol-dev-bar-row">
+              <span id="polaroidDevStatusTxt">👋 Sventola o scuoti... 0%</span>
+              <div class="pol-dev-actions">
+                <button type="button" class="pop-btn pop-btn-soft pol-dev-mini-btn" id="polaroidSkipDevBtn">Completa</button>
+                <button type="button" class="pop-btn pop-btn-dark pol-dev-mini-btn" id="polaroidOpenEjectedBtn">Dedica / Sticker</button>
+                <button type="button" class="pop-btn btn-whatsapp pol-dev-mini-btn" id="polaroidEjectWhatsappBtn" style="display:none;">WhatsApp</button>
+                <button type="button" class="pop-btn pop-btn-soft pol-dev-mini-btn" id="polaroidCloseTrayBtn">Salva in Galleria ✕</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pol-onestep-deck">
+        <button type="button" class="pol-pack-trigger" id="polaroidPackBtn" aria-label="Scegli pellicola e cornice">
+          <div class="pol-4dots">
+            <span style="background:#e63946;"></span><span style="background:#f4b400;"></span>
+            <span style="background:#2a9d8f;"></span><span style="background:#18181b;"></span>
+          </div>
+          <small>Modelli</small>
+        </button>
+        <div class="pol-shutter-collar">
+          <button type="button" class="pol-red-shutter" id="polaroidShutterBtn" aria-label="Scatta Polaroid"></button>
+        </div>
+        <button type="button" class="pol-pocket-btn" id="polaroidOpenGalleryBtn" aria-label="Apri galleria Polaroid">
+          <div class="pol-pocket-frame">
+            <img id="polaroidPocketThumb" alt="" style="display:none;" />
+            <span class="pol-pocket-empty-ico" id="polaroidPocketEmptyIco">🖼️</span>
+          </div>
+          <span class="pol-pocket-badge" id="polaroidPocketBadge">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         VIEW 2PG: GALLERIA POLAROID
+         ========================================================= -->
+    <div id="view-polaroid-gallery" class="view">
+      <header>
+        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+          <button type="button" class="btn back-nav-btn" id="polaroidGalleryBackCamBtn">← Camera</button>
+          <div class="brand" style="min-width:0;">
+            <h1>Istantanee Polaroid</h1>
+            <span id="polaroidGallerySub">Tieni premuto per selezionare • Tocca per aprire</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-gold" id="polaroidGalleryHomeBtn" style="flex-shrink:0;">Home</button>
+      </header>
+      <div class="sheet-toolbar" id="polaroidGalleryToolbar">
+        <button type="button" class="btn" id="polaroidSelectAllBtn">★ Tutte</button>
+        <button type="button" class="btn btn-gold-outline" id="polaroidSaveSelectedBtn">Salva Selezionate (0)</button>
+        <button type="button" class="btn btn-gold" id="polaroidSaveAllBtn">Salva Tutte (HD)</button>
+        <button type="button" class="btn gallery-trash-btn" id="polaroidGalleryTrashBtn" aria-label="Seleziona ed elimina">🗑</button>
+      </div>
+      <div class="multi-select-toolbar" id="polaroidMultiToolbar" style="display:none;">
+        <span class="multi-count-pill" id="polaroidMultiCount">0 selezionate</span>
+        <button type="button" class="pop-mini-btn" id="polaroidMultiSelectAllBtn">Tutte</button>
+        <button type="button" class="pop-btn pop-btn-dark multi-save-btn" id="polaroidMultiSaveBtn">💾 Salva</button>
+        <button type="button" class="pop-btn pop-btn-danger multi-del-btn" id="polaroidMultiDeleteBtn">🗑 Cancella</button>
+        <button type="button" class="pop-mini-btn multi-cancel-btn" id="polaroidMultiCancelBtn" aria-label="Esci da selezione">✕</button>
+      </div>
+      <div class="scroll-body">
+        <div id="polaroidGalleryEmpty" style="font-size:12px; color:#6b655c; text-align:center; padding:30px 10px;">
+          Nessuna Polaroid scattata. Torna alla fotocamera istantanea!
+        </div>
+        <div class="contact-grid" id="polaroidGalleryGrid"></div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         VIEW 2D: SETUP USA & GETTA
+         ========================================================= -->
+    <div id="view-disposable-load" class="view pop-light-view">
+      <header class="pop-modal-header">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+          <button type="button" class="pop-round-back" id="backHomeFromDisposableBtn" aria-label="Home">←</button>
+          <div class="pop-modal-title" style="min-width:0;">
+            <h1>Usa &amp; Getta</h1>
+            <span>Ogni epoca ha corpo macchina e resa ottica</span>
+          </div>
+        </div>
+        <span id="selectedVintageEraBadge" class="vintage-era-pill" style="flex-shrink:0;">ANNI '90</span>
+      </header>
+      <div class="scroll-body pop-modal-body">
+        <div class="pop-card">
+          <div class="pop-card-title"><span>1. Scegli la Decade Iconica</span></div>
+          <p class="pop-card-desc">Cambiano ottica (1m–∞), emulsione, corpo macchina e datario. Ogni effetto resta modificabile dopo lo sviluppo!</p>
+          <div class="vintage-decade-grid" id="vintageDecadeGrid"></div>
+          <div class="pop-card-title" style="margin-top:4px;"><span>2. Pose del Rullino</span></div>
+          <div class="exposures-row cols-3" id="vintageExpCountRow">
+            <div class="exp-pill selected" data-count="12">12 Pose<span>Test veloce</span></div>
+            <div class="exp-pill" data-count="24">24 Pose<span>Standard</span></div>
+            <div class="exp-pill" data-count="36">36 Pose<span>Viaggio</span></div>
+          </div>
+          <button type="button" class="pop-btn pop-btn-accent" id="startVintageCamBtn" style="padding:13px; font-size:13px;">
+            ⚡ Carica Macchinetta Usa &amp; Getta
+          </button>
+        </div>
+        <div class="pop-card" id="vintageArchiveCard">
+          <div class="pop-card-title">
+            <span>🎞️ Rullini Usa &amp; Getta Sviluppati</span>
+            <span id="vintageArchiveCount" style="color:#6b655c;">0 rullini</span>
+          </div>
+          <div id="vintageArchiveEmptyMsg" style="font-size:11.5px; color:#6b655c; text-align:center; padding:6px 0;">
+            Nessun rullino Usa &amp; Getta sviluppato in questo browser.
+          </div>
+          <div class="archive-list" id="vintageArchiveList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         VIEW 2B: FOTOCAMERA USA & GETTA
+         ========================================================= -->
+    <div id="view-vintage-camera" class="view" data-era="1990s">
+      <div class="vintage-top-bar">
+        <div style="display:flex; align-items:center; gap:7px;">
+          <button type="button" class="disp-round-ctrl" id="vintageExitBtn" aria-label="Home">←</button>
+          <div class="vintage-era-pill" id="vintageTopEraBadge">ANNI '90</div>
+        </div>
+        <div class="disp-counter-window">
+          <div class="wa-counter-dot" id="vintageCockDot"></div>
+          <div class="frame-counter" id="vintageCounter">00 / 12</div>
+        </div>
+        <button type="button" class="disp-rewind-pill" id="vintageRewindBtn">Sviluppa</button>
+      </div>
+      <div class="viewfinder-stage disp-era-stage">
+        <div class="viewfinder-frame vintage-vf-frame" id="vintageVfFrame">
+          <video id="vintageVideo" autoplay playsinline muted></video>
+          <div class="vf-thirds-grid" id="vintageThirdsGrid">
+            <div class="thirds-v v1"></div><div class="thirds-v v2"></div>
+            <div class="thirds-h h1"></div><div class="thirds-h h2"></div>
+          </div>
+          <button type="button" class="vf-thirds-btn" id="vintageThirdsToggleBtn" aria-label="Griglia terzi">⊞ 3×3</button>
+          <div class="vf-cock-badge" id="vintageCockBadge">GIRA ROTELLA PER CARICARE</div>
+          <button type="button" class="vintage-focus-badge" id="vintageFocusBadge">📏 1m–∞</button>
+          <div class="vintage-vf-badge" id="vintageVfEraLabel">ANNI '90 • 30mm f/10</div>
+          <div class="vintage-date-preview" id="vintageDatePreview">'96 12 05</div>
+          <div id="vintageCurtain"></div>
+          <div id="vintageFinishedOverlay" class="vf-modal-overlay">
+            <div class="vf-modal-box">
+              <strong>Rullino Usa &amp; Getta Completo!</strong>
+              <span id="vintageFinishedSub">Tutte le pose sono pronte. Riavvolgi e sviluppa.</span>
+              <button type="button" class="btn btn-gold" id="vintageFinishRewindBtn">↺ Riavvolgi e Sviluppa</button>
+            </div>
+          </div>
+          <div id="vintageDevAnimOverlay" class="vf-modal-overlay">
+            <div class="vf-modal-box">
+              <div class="rewind-reel-icon">↺</div>
+              <strong>Sviluppo Rullino in corso...</strong>
+              <span id="vintageDevAnimSub">Preparazione provini...</span>
+              <div class="progress-track" style="width:100%;">
+                <div class="progress-fill" id="vintageDevProgressFill" style="background:var(--gold);"></div>
+              </div>
+            </div>
+          </div>
+          <div id="vintageFallbackMsg" style="display:none; position:absolute; inset:20px; text-align:center; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:#d6cfc2; font-size:11px;">
+            <strong style="color:#fff;">Mirino Live non attivo</strong>
+            <span>Gira la rotella e usa <b>📷 Carica</b> qui sotto!</span>
+          </div>
+        </div>
+      </div>
+      <div class="vintage-deck">
+        <div class="vintage-toggles-row">
+          <button type="button" class="vintage-chip" id="vintageRandomBtn">✨ Difetti: OFF</button>
+          <button type="button" class="vintage-chip active" id="vintageDateBtn">📅 Data: Era</button>
+          <button type="button" class="disp-flash-charge-btn" id="vintageFlashChargeBtn">
+            <span class="neon-ready-led" id="vintageFlashNeonLed"></span>
+            <span id="vintageFlashLabel">⚡ CARICA FLASH</span>
+          </button>
+        </div>
+        <div class="vintage-decade-strip" id="vintageQuickDecadeStrip"></div>
+        <div class="vintage-shoot-dock">
+          <div class="disp-left-stack">
+            <label class="disp-action-pill" style="cursor:pointer;">
+              📷 Carica
+              <input type="file" id="vintageGalleryInput" accept="image/*" multiple />
+            </label>
+            <button type="button" class="disp-action-pill" id="vintageSwitchCamBtn">↻ Gira Cam</button>
+          </div>
+          <div class="shutter-assembly">
+            <button type="button" class="vintage-shutter-btn locked" id="vintageShutterBtn" aria-label="Scatta Usa e Getta"></button>
+            <span class="mech-label" id="vintageShutterLabel">BLOCCATO</span>
+          </div>
+          <div class="disp-wheel-assembly">
+            <div class="disp-wheel-housing" id="vintageWheelControl" title="Trascina per caricare">
+              <div class="disp-wheel-disc" id="vintageWheelDisc">
+                <div class="disp-wheel-knurls"></div>
+                <div class="disp-wheel-marker"></div>
+              </div>
+              <div class="disp-wheel-progress">
+                <div class="disp-wheel-progress-fill" id="vintageWheelProgressFill"></div>
+              </div>
+            </div>
+            <span class="mech-label" id="vintageWheelHint">TRASCINA ROTELLA</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         VIEW 2C: GALLERIA USA & GETTA
+         ========================================================= -->
+    <div id="view-vintage-lab" class="view pop-light-view">
+      <header class="pop-modal-header">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+          <button type="button" class="pop-round-back" id="vintageLabBackBtn" aria-label="Archivio">←</button>
+          <div class="pop-modal-title" style="min-width:0;">
+            <h1 id="vintageLabTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Rullino Usa &amp; Getta</h1>
+            <span id="vintageLabSubtitle">Tieni premuto per selezionare • Tocca per modificare</span>
+          </div>
+        </div>
+        <button type="button" class="pop-pill-btn" id="vintageLabHomeBtn" style="flex-shrink:0;">Home</button>
+      </header>
+      <div class="sheet-toolbar pop-light-toolbar" id="vintageToolbar">
+        <button type="button" class="btn" id="vintageSelectAllBtn">★ Tutte</button>
+        <button type="button" class="btn btn-gold-outline" id="vintageSaveSelectedBtn">Salva Selezionate (0)</button>
+        <button type="button" class="btn btn-gold" id="vintageSaveAllBtn">Salva Tutte</button>
+        <button type="button" class="btn gallery-trash-btn" id="vintageLabTrashBtn" aria-label="Seleziona ed elimina">🗑</button>
+      </div>
+      <div class="multi-select-toolbar" id="vintageMultiToolbar" style="display:none;">
+        <span class="multi-count-pill" id="vintageMultiCount">0 selezionate</span>
+        <button type="button" class="pop-mini-btn" id="vintageMultiSelectAllBtn">Tutte</button>
+        <button type="button" class="pop-btn pop-btn-dark multi-save-btn" id="vintageMultiSaveBtn">💾 Salva</button>
+        <button type="button" class="pop-btn pop-btn-danger multi-del-btn" id="vintageMultiDeleteBtn">🗑 Cancella</button>
+        <button type="button" class="pop-mini-btn multi-cancel-btn" id="vintageMultiCancelBtn" aria-label="Esci da selezione">✕</button>
+      </div>
+      <div class="scroll-body pop-light-bacheca">
+        <div id="vintageLabEmpty" style="font-size:12px; color:#6b655c; text-align:center; padding:30px 10px;">
+          Nessuno scatto nel rullino.
+        </div>
+        <div class="contact-grid" id="vintageLabGrid"></div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         VIEW 3: CAMERA OSCURA 35MM
+         ========================================================= -->
+    <div id="view-darkroom" class="view">
+      <header>
+        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+          <button type="button" class="btn back-nav-btn" id="darkroomHomeBtn">← Home</button>
+          <div class="brand" style="min-width:0;">
+            <h1 style="color:#ff6b5b;">Camera Oscura</h1>
+            <span>Bagno Chimico, Sviluppo &amp; Imperfezioni Casuali</span>
+          </div>
+        </div>
+      </header>
+      <div class="darkroom-center">
+        <div class="canister-card">
+          <span style="font-size:11px; text-transform:uppercase; color:var(--muted);">Rullino Riavvolto</span>
+          <h2 id="drFilmTitle">Kodak Portra 400</h2>
+          <p id="drFrameSummary" style="font-size:13px; color:#ccc;">12 fotogrammi latenti pronti per lo sviluppo</p>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>1. Processo di Sviluppo (Push / Pull)</span></div>
+          <div class="push-grid" id="pushGrid">
+            <div class="push-btn" data-push="-1"><strong>Pull -1 Stop</strong><small>Contrasto morbido</small></div>
+            <div class="push-btn selected" data-push="0"><strong>Standard (0)</strong><small>Sviluppo nominale</small></div>
+            <div class="push-btn" data-push="1"><strong>Push +1 Stop</strong><small>+Contrasto e grana</small></div>
+            <div class="push-btn" data-push="2"><strong>Push +2 Stop</strong><small>Contrasto spinto</small></div>
+          </div>
+          <div class="card-title" style="margin-top:2px;"><span>2. Accidenti Alla Cieca sul Rullino</span></div>
+          <div class="toggle-row" id="drToggleLeaks">
+            <div class="toggle-info"><strong>Light Leaks</strong><small>Infiltrazioni di luce casuali</small></div>
+            <div class="toggle-pill"></div>
+          </div>
+          <div class="toggle-row" id="drToggleChem">
+            <div class="toggle-info"><strong>Sviluppo Irregolare</strong><small>Aloni e colature chimiche</small></div>
+            <div class="toggle-pill"></div>
+          </div>
+          <div class="toggle-row" id="drToggleAged">
+            <div class="toggle-info"><strong>Carta Invecchiata</strong><small>Patina ossidata e foxing</small></div>
+            <div class="toggle-pill"></div>
+          </div>
+          <div id="devProgressBox">
+            <span id="devStatusText" style="font-size:12px; color:#ff9b8f;">Agitazione chimica in corso...</span>
+            <div class="progress-track"><div class="progress-fill" id="devProgressFill"></div></div>
+          </div>
+          <button type="button" class="btn btn-gold" id="startDevelopBtn" style="padding:13px; font-size:13px;">
+            Sviluppa Rullino Ora
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         VIEW 4: TAVOLO LUMINOSO NEGATIVI
+         ========================================================= -->
+    <div id="view-contact" class="view">
+      <header>
+        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+          <button type="button" class="btn back-nav-btn" id="csBackArchiveBtn">← Archivio</button>
+          <div class="brand" style="min-width:0;">
+            <h1 id="csTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tavolo Luminoso</h1>
+            <span id="csSubtitle">Tocca un negativo per ispezionarlo</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-gold" id="newRollFromCsBtn" style="flex-shrink:0;">Home</button>
+      </header>
+      <div class="sheet-toolbar" id="csToolbar">
+        <button type="button" class="btn" id="csSelectAllBtn">★ Tutte</button>
+        <button type="button" class="btn" id="csExportSheetBtn" title="Esporta Foglio Provini con matita rossa sui preferiti">🎞 Foglio Provini</button>
+        <button type="button" class="btn btn-gold-outline" id="csSaveSelectedBtn">Stampa (0)</button>
+        <button type="button" class="btn btn-gold" id="csSaveAllBtn">Stampa Tutte</button>
+      </div>
+      <div class="scroll-body">
+        <div class="helper-tip" id="csLightTableHint">
+          Tavolo Luminoso: tocca un fotogramma per ispezionarlo, zoomare o passarlo all'Ingranditore.
+        </div>
+        <div class="contact-sheet-paper light-table">
+          <div class="sheet-header">
+            <span id="csFilmEdge">KODAK PORTRA 400</span>
+            <span id="csDevEdge">DEV: STD</span>
+          </div>
+          <div class="contact-grid" id="contactGrid"></div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- MODAL IMPOSTAZIONI: GESTIONE MEMORIA, BACKUP & LAB PELLICOLE -->
+  <!-- =========================================================
+       MODALI
+       ========================================================= -->
   <div id="settingsModal" class="full-modal pop-light-modal">
     <header class="pop-modal-header">
-      <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-        <button class="pop-round-back" id="closeSettingsModalBtn" aria-label="Indietro">←</button>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button type="button" class="pop-round-back" id="closeSettingsModalBtn" aria-label="Indietro">←</button>
         <div class="pop-modal-title">
           <h1>Impostazioni &amp; Memoria</h1>
           <span>Backup, pulizia spazio e Lab Emulsioni</span>
         </div>
       </div>
     </header>
-
     <div class="scroll-body pop-modal-body">
       <div class="pop-card">
-        <div class="pop-card-title">
-          <span>🎞️ Laboratorio Pellicole 35mm</span>
-        </div>
-        <p class="pop-card-desc">
-          Crea o personalizza le emulsioni della fotocamera 35mm (ISO, contrasto, grana, halation).
-        </p>
-        <button class="pop-btn pop-btn-dark" id="openLabFromLoadBtn">Apri Lab Pellicole</button>
+        <div class="pop-card-title"><span>🎞️ Laboratorio Pellicole 35mm</span></div>
+        <p class="pop-card-desc">Crea o personalizza emulsioni senza mai sovrascrivere gli originali.</p>
+        <button type="button" class="pop-btn pop-btn-dark" id="openLabFromLoadBtn">Apri Lab Pellicole</button>
       </div>
-
       <div class="pop-card" id="storageCard">
         <div class="pop-card-title">
           <span>💾 Gestione Memoria &amp; Backup</span>
           <span class="pop-usage-badge" id="storageUsageBadge">0.0 MB</span>
         </div>
-        <div id="storageBreakdown" class="pop-card-desc">
-          Calcolo spazio occupato nel browser...
-        </div>
-
+        <div id="storageBreakdown" class="pop-card-desc">Calcolo spazio occupato...</div>
         <div class="backup-bar">
-          <button class="pop-btn pop-btn-accent" id="exportBackupBtn">Esporta Backup (.json)</button>
+          <button type="button" class="pop-btn pop-btn-accent" id="exportBackupBtn">Esporta Backup (.json)</button>
           <label class="pop-btn pop-btn-soft" style="cursor:pointer;">
             Ripristina Backup
             <input type="file" id="importBackupInput" accept=".json,application/json" />
           </label>
         </div>
-
         <div class="storage-actions">
-          <button type="button" class="pop-btn pop-btn-soft" id="cleanDiscardsBtn">
-            ★ Tieni solo Scelte (★) e Salvate (✓)
-          </button>
-          <button type="button" class="pop-btn pop-btn-soft" id="cleanSavedBtn">
-            ✓ Libera spazio delle foto già salvate in locale
-          </button>
-          <button type="button" class="pop-btn pop-btn-danger" id="clearAllStorageBtn">
-            Svuota tutta la memoria temporanea
-          </button>
+          <button type="button" class="pop-btn pop-btn-soft" id="cleanDiscardsBtn">★ Tieni solo Scelte (★) e Salvate (✓)</button>
+          <button type="button" class="pop-btn pop-btn-soft" id="cleanSavedBtn">✓ Libera spazio delle foto già salvate</button>
+          <button type="button" class="pop-btn pop-btn-danger" id="clearAllStorageBtn">Svuota tutta la memoria temporanea</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- =========================================================
-       VIEW 1: CONFIGURAZIONE RULLINO — SIMULAZIONE PELLICOLE
-       ========================================================= -->
-  <div id="view-load" class="view">
-    <header>
-      <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-        <button class="btn back-nav-btn" id="backHomeFromLoadBtn">← Home</button>
-        <div class="brand" style="min-width:0;">
-          <h1>Simulazione Pellicole</h1>
-          <span>Scegli emulsione, lunghezza rullino o archivio</span>
-        </div>
-      </div>
-      <button class="btn btn-gold-outline" id="openLabFromRollsBtn" style="flex-shrink:0;">Lab Pellicole</button>
-    </header>
-
-    <div class="scroll-body">
-      <div class="card">
-        <div class="card-title">
-          <span>1. Scegli la Pellicola</span>
-          <span id="selectedFilmIso" style="color:#fff;">ISO 400</span>
-        </div>
-        <div class="helper-tip">
-          Le pellicole <b>Negativo Colore (C-41)</b> e <b>Bianco &amp; Nero</b> dopo lo sviluppo appariranno come veri
-          negativi sul tavolo luminoso. Le <b>Diapositive</b> mostrano subito il positivo trasparente. Pellicola e carta
-          sono ora completamente separate.
-        </div>
-        <div class="film-grid" id="loadFilmGrid"></div>
-
-        <div class="card-title" style="margin-top:2px;">
-          <span>2. Lunghezza Rullino</span>
-        </div>
-        <div class="exposures-row cols-3" id="expCountRow">
-          <div class="exp-pill selected" data-count="12">12 Pose<span>Test rapido</span></div>
-          <div class="exp-pill" data-count="24">24 Pose<span>Standard</span></div>
-          <div class="exp-pill" data-count="36">36 Pose<span>Lungo</span></div>
-        </div>
-
-        <button class="btn btn-gold" id="loadRollBtn" style="padding:12px; font-size:13px; margin-top:2px;">
-          Carica Pellicola nella Fotocamera
-        </button>
-      </div>
-
-      <div class="card" id="archiveCard">
-        <div class="card-title">
-          <span>Archivio Rullini Sviluppati</span>
-          <span id="archiveCount">0 rullini</span>
-        </div>
-        <div id="archiveEmptyMsg" style="font-size:11px; color:var(--muted); text-align:center; padding:4px 0;">
-          Nessun rullino sviluppato in questo browser.
-        </div>
-        <div class="archive-list" id="archiveList"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       VIEW 2: FOTOCAMERA ANALOGICA (SIMULAZIONE PELLICOLE)
-       ========================================================= -->
-  <div id="view-camera" class="view">
-    <div class="wa-top-plate">
-      <div class="wa-left-cluster">
-        <button type="button" class="wa-home-btn back-nav-btn" id="camHomeBtn"
-          title="Torna alla Home (il rullino resta attivo)">← Home</button>
-        <div class="wa-film-slot" title="Finestrella pellicola caricata">
-          <div class="wa-film-slot-glass">
-            <div class="wa-film-canister" id="camFilmCanister">
-              <span class="wa-can-brand" id="camFilmBrand">KODAK</span>
-              <span class="wa-can-name" id="camFilmBadge">PORTRA 400</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="wa-counter-window" title="Indicatore meccanico otturatore e contapose">
-        <div class="wa-counter-dot" id="waCockDot"></div>
-        <div class="frame-counter" id="camCounter">00 / 12</div>
-      </div>
-
-      <div class="wa-right-cluster">
-        <button class="wa-rewind-crank" id="rewindEarlyBtn">Riavvolgi</button>
-      </div>
-    </div>
-
-    <div class="viewfinder-stage">
-      <div class="viewfinder-frame" id="vfFrame">
-        <video id="camVideo" autoplay playsinline muted></video>
-        <div id="vfOpticalVignette"></div>
-
-        <div class="vf-thirds-grid" id="vfThirdsGrid">
-          <div class="thirds-v v1"></div>
-          <div class="thirds-v v2"></div>
-          <div class="thirds-h h1"></div>
-          <div class="thirds-h h2"></div>
-        </div>
-
-        <div class="vf-overlay">
-          <div class="vf-corner tl"></div>
-          <div class="vf-corner tr"></div>
-          <div class="vf-corner bl"></div>
-          <div class="vf-corner br"></div>
-        </div>
-        <div class="vf-reticle"></div>
-
-        <button type="button" class="vf-thirds-btn" id="vfThirdsToggleBtn" title="Attiva/Disattiva regola dei terzi">
-          ⊞ 3×3
-        </button>
-
-        <div class="vf-cock-badge" id="vfCockBadge">TIRA LEVA PER CARICARE</div>
-
-        <div class="vf-needle-meter" id="vfNeedleMeter">
-          <div class="needle-meter-face">
-            <svg viewBox="0 0 140 54" class="needle-svg">
-              <path d="M 18 46 A 54 54 0 0 1 122 46" fill="none" stroke="rgba(243,236,224,0.28)" stroke-width="2" />
-              <path d="M 61 8 A 54 54 0 0 1 79 8" fill="none" stroke="#6b8e78" stroke-width="4" />
-              <line x1="22" y1="42" x2="27" y2="37" stroke="#ff6b6b" stroke-width="1.5" />
-              <line x1="42" y1="19" x2="45" y2="24" stroke="#f3ece0" stroke-width="1.5" />
-              <line x1="70" y1="5" x2="70" y2="13" stroke="#7ce8a2" stroke-width="2" />
-              <line x1="98" y1="19" x2="95" y2="24" stroke="#f3ece0" stroke-width="1.5" />
-              <line x1="118" y1="42" x2="113" y2="37" stroke="#ff6b6b" stroke-width="1.5" />
-              <text x="15" y="36" fill="#ff8f8f" font-size="8" font-family="monospace" font-weight="bold">-2</text>
-              <text x="36" y="16" fill="#f3ece0" font-size="7.5" font-family="monospace">-1</text>
-              <text x="67.5" y="5" fill="#7ce8a2" font-size="7.5" font-family="monospace" font-weight="bold">0</text>
-              <text x="96" y="16" fill="#f3ece0" font-size="7.5" font-family="monospace">+1</text>
-              <text x="115" y="36" fill="#ff8f8f" font-size="8" font-family="monospace" font-weight="bold">+2</text>
-              <g id="meterNeedleArm" transform="rotate(0 70 52)">
-                <line x1="70" y1="52" x2="70" y2="10" stroke="#d94e3f" stroke-width="2.2" stroke-linecap="round" />
-                <circle cx="70" cy="52" r="4" fill="#d99b38" stroke="#1f1d1a" stroke-width="1.2" />
-              </g>
-            </svg>
-            <div class="needle-caption">
-              <span>ESPOSIMETRO M</span>
-              <strong id="needleEvDelta">0.0 EV</strong>
-            </div>
-          </div>
-        </div>
-
-        <div class="vf-meter-hud">
-          <div class="vf-led-strip">
-            <div class="meter-readout">
-              <span class="vf-seg" id="hudAperture">f/4.0</span>
-              <span class="vf-seg" id="hudShutter">1/125s</span>
-            </div>
-            <span id="hudStatus" class="meter-status meter-ok">● OK</span>
-          </div>
-        </div>
-
-        <div id="shutterCurtain"></div>
-
-        <div id="rollFinishedOverlay" class="vf-modal-overlay">
-          <div class="vf-modal-box">
-            <strong>Rullino Completo!</strong>
-            <span id="rollFinishedSub">Tutte le pose sono state esposte. Riavvolgi la pellicola prima di aprire il
-              dorso.</span>
-            <button type="button" class="btn btn-gold" id="finishRewindBtn">↺ Riavvolgi Rullino</button>
-          </div>
-        </div>
-
-        <div id="rewindAnimOverlay" class="vf-modal-overlay">
-          <div class="vf-modal-box">
-            <div class="rewind-reel-icon">↺</div>
-            <strong>Riavvolgimento in corso...</strong>
-            <span id="rewindAnimSub">Recupero pellicola nel caricatore</span>
-            <div class="progress-track" style="width:100%;">
-              <div class="progress-fill" id="rewindProgressFill" style="background:var(--gold);"></div>
-            </div>
-          </div>
-        </div>
-
-        <div id="camFallbackMsg">
-          <strong style="color:#fff;">Mirino Live non attivo (file://)</strong>
-          <span>I browser bloccano la camera se apri un file locale senza HTTPS. Usa <b>+ Galleria</b> in basso a
-            sinistra per caricare foto sul rullino!</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="wa-deck">
-      <div class="wa-mode-bar" id="camModeSelector">
-        <div class="mode-pill active" data-mode="AUTO">AUTO (P)</div>
-        <div class="mode-pill" data-mode="AV">Av • DIAF.</div>
-        <div class="mode-pill" data-mode="TV">Tv • TEMPI</div>
-        <div class="mode-pill" data-mode="M">M • MANUALE</div>
-      </div>
-
-      <div class="wa-dials-grid" id="waDialsGrid">
-        <div class="wa-dial-box" id="apertureDialBox" style="display:none;">
-          <div class="dial-header">
-            <span>Diaframma</span>
-            <div style="display:flex; align-items:center; gap:5px;">
-              <strong id="apDialValue">f/4.0</strong>
-              <button type="button" class="dial-reset-btn" id="resetApertureBtn" title="Reset f/4.0">↺</button>
-            </div>
-          </div>
-          <div class="stepped-slider-wrap">
-            <input type="range" id="apertureSteppedSlider" class="stepped-range" min="0" max="7" step="1" value="3" />
-            <div class="stepped-ticks" id="apSteppedTicks"></div>
-          </div>
-        </div>
-
-        <div class="wa-dial-box" id="shutterDialBox" style="display:none;">
-          <div class="dial-header">
-            <span>Otturatore</span>
-            <div style="display:flex; align-items:center; gap:5px;">
-              <strong id="shDialValue">1/125s</strong>
-              <button type="button" class="dial-reset-btn" id="resetShutterBtn" title="Reset 1/125s">↺</button>
-            </div>
-          </div>
-          <div class="stepped-slider-wrap">
-            <input type="range" id="shutterSteppedSlider" class="stepped-range" min="0" max="10" step="1" value="3" />
-            <div class="stepped-ticks" id="shSteppedTicks"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="wa-aux-row">
-        <div class="wa-ev-box">
-          <span>EV</span>
-          <input type="range" id="camExpSlider" min="-2.0" max="2.0" step="0.5" value="0.0" />
-          <span id="camExpVal">0.0</span>
-          <button type="button" class="dial-reset-btn dark" id="resetCamEvBtn" title="Reset EV 0.0">↺</button>
-        </div>
-        <button class="wa-flash-btn" id="flashToggleBtn" type="button" title="Attiva flash allo scatto">
-          <span class="flash-led"></span>
-          <span id="flashBtnLabel">FLASH: OFF</span>
-        </button>
-      </div>
-
-      <div class="wa-mechanics-dock">
-        <div class="wa-side-actions">
-          <label class="wa-mini-btn">
-            + GALLERIA
-            <input type="file" id="camGalleryInput" accept="image/*" />
-          </label>
-          <button class="wa-mini-btn secondary" id="switchCamBtn" type="button">GIRA CAM</button>
-        </div>
-
-        <div class="shutter-assembly">
-          <div class="shutter-collar">
-            <button class="shutter-btn locked" id="shutterBtn" aria-label="Pulsante di Scatto"></button>
-          </div>
-          <span class="mech-label" id="shutterMechLabel">BLOCCATO</span>
-        </div>
-
-        <div class="advance-assembly">
-          <button class="advance-lever-btn needs-cock" id="advanceLeverBtn" type="button"
-            aria-label="Leva Caricamento Rullino">
-            <div class="lever-hub"></div>
-            <div class="lever-arm"></div>
-            <span class="lever-status-txt" id="leverStatusTxt">CARICA</span>
-          </button>
-          <span class="mech-label">LEVA RULLINO</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       VIEW 2P: POLAROID ONESTEP FLAT-TACTILE
-       ========================================================= -->
-  <div id="view-polaroid" class="view">
-    <div class="pol-onestep-head">
-      <div class="pol-head-left">
-        <button type="button" class="pol-round-ctrl" id="polaroidExitBtn" aria-label="Torna alla Home">←</button>
-        <div class="pol-stock-pill-mini" id="polaroidVfStockTag">600 CLASSIC</div>
-      </div>
-
-      <div class="pol-head-rainbow" aria-hidden="true">
-        <span style="background:#e63946;"></span>
-        <span style="background:#f4a261;"></span>
-        <span style="background:#e9c46a;"></span>
-        <span style="background:#2a9d8f;"></span>
-        <span style="background:#457b9d;"></span>
-      </div>
-
-      <div class="pol-head-right">
-        <div class="pol-counter-mech" id="polaroidCounterDigit" title="Scatti in galleria">00</div>
-        <button type="button" class="pol-pill-ctrl" id="polaroidFlashBtn">⚡ OFF</button>
-        <button type="button" class="pol-round-ctrl" id="polaroidSwitchCamBtn" aria-label="Gira Camera">↻</button>
-      </div>
-    </div>
-
-    <div class="pol-onestep-stage">
-      <div class="pol-body-shell">
-        <div class="pol-viewfinder-wrap">
-          <div class="pol-viewfinder" id="polaroidVfFrame">
-            <video id="polaroidVideo" autoplay playsinline muted></video>
-            <div class="vf-thirds-grid" id="polaroidThirdsGrid">
-              <div class="thirds-v v1"></div>
-              <div class="thirds-v v2"></div>
-              <div class="thirds-h h1"></div>
-              <div class="thirds-h h2"></div>
-            </div>
-            <div class="pol-round-mask" id="polaroidRoundMask"></div>
-            <button type="button" class="vf-thirds-btn" id="polaroidThirdsToggleBtn">⊞ 3×3</button>
-
-            <div class="pol-vf-ld-pill" title="Chiaro / Scuro">
-              <span>L/D</span>
-              <button type="button" id="polaroidLdMinus">−</button>
-              <strong id="polaroidLdVal">0.0</strong>
-              <button type="button" id="polaroidLdPlus">+</button>
-            </div>
-
-            <div id="polaroidCurtain"></div>
-            <div id="polaroidFallbackMsg" class="pol-fallback-msg">
-              <strong style="color:#fff;">Mirino Live non attivo</strong>
-              <span>Tocca il pulsante a <b>4 pallini colorati</b> in basso a sinistra per caricare una foto dalla
-                galleria!</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="pol-ejection-slot">
-          <div class="pol-slot-lip"></div>
-        </div>
-      </div>
-
-      <div class="pol-tray" id="polaroidDevTray">
-        <div class="pol-card-ejecting" id="polaroidEjectCard">
-          <div class="pol-card-inner" id="polaroidEjectFrame">
-            <canvas id="polaroidLiveCanvas"></canvas>
-            <div class="pol-card-chin" id="polaroidEjectChin">Sviluppo accelerato...</div>
-          </div>
-          <div class="pol-dev-bar-row">
-            <span id="polaroidDevStatusTxt">👋 Sventola col dito per rivelare... 0%</span>
-            <div class="pol-dev-actions">
-              <button type="button" class="pop-btn pop-btn-soft pol-dev-mini-btn"
-                id="polaroidSkipDevBtn">Completa</button>
-              <button type="button" class="pop-btn pop-btn-dark pol-dev-mini-btn" id="polaroidOpenEjectedBtn">Dedica /
-                Sticker</button>
-              <button type="button" class="pop-btn btn-whatsapp pol-dev-mini-btn" id="polaroidEjectWhatsappBtn"
-                style="display:none;">WhatsApp</button>
-              <button type="button" class="pop-btn pop-btn-soft pol-dev-mini-btn" id="polaroidCloseTrayBtn"
-                title="Lascia sviluppare in Galleria e scatta ancora">Salva in Galleria ✕</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="pol-onestep-deck">
-      <button type="button" class="pol-pack-trigger" id="polaroidPackBtn" aria-label="Scegli Pellicola e Cornice">
-        <div class="pol-4dots">
-          <span style="background:#e63946;"></span>
-          <span style="background:#f4b400;"></span>
-          <span style="background:#2a9d8f;"></span>
-          <span style="background:#18181b;"></span>
-        </div>
-        <small>Modelli</small>
-      </button>
-
-      <div class="pol-shutter-collar">
-        <button type="button" class="pol-red-shutter" id="polaroidShutterBtn" aria-label="Scatta Polaroid"></button>
-      </div>
-
-      <button type="button" class="pol-pocket-btn" id="polaroidOpenGalleryBtn" aria-label="Apri Galleria Polaroid">
-        <div class="pol-pocket-frame">
-          <img id="polaroidPocketThumb" alt="" style="display:none;" />
-          <span class="pol-pocket-empty-ico" id="polaroidPocketEmptyIco">🖼️</span>
-        </div>
-        <span class="pol-pocket-badge" id="polaroidPocketBadge">0</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- MODAL CASSETTO PELLICOLA, CORNICE & CARICA FOTO POLAROID -->
   <div id="polaroidPackModal" class="vf-modal-overlay" style="z-index:55; position:fixed;">
     <div class="pol-pack-sheet">
       <div class="pol-pack-sheet-head">
@@ -598,15 +823,12 @@
           <strong>Scegli Modello &amp; Cornice</strong>
           <small id="polaroidSpecBadge">88.5×107.5mm • Bianca</small>
         </div>
-        <button type="button" class="pop-round-close" id="polaroidPackCloseBtn">✕</button>
+        <button type="button" class="pop-round-close" id="polaroidPackCloseBtn" aria-label="Chiudi">✕</button>
       </div>
-
-      <span class="pol-pack-label">PELLICOLA POLAROID (TUTTI I FORMATI)</span>
+      <span class="pol-pack-label">PELLICOLA POLAROID</span>
       <div class="pol-stock-grid" id="polaroidStockStrip"></div>
-
       <span class="pol-pack-label">CORNICE</span>
       <div class="pol-frame-grid" id="polaroidFrameStrip"></div>
-
       <label class="pol-upload-full-btn">
         📷 Carica una foto dalla Galleria
         <input type="file" id="polaroidGalleryInput" accept="image/*" />
@@ -614,104 +836,49 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       VIEW 2PG: GALLERIA POLAROID (MULTI-SELEZIONE + CESTINO)
-       ========================================================= -->
-  <div id="view-polaroid-gallery" class="view">
-    <header>
-      <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-        <button class="btn back-nav-btn" id="polaroidGalleryBackCamBtn">← Camera</button>
-        <div class="brand" style="min-width:0;">
-          <h1>Istantanee Polaroid</h1>
-          <span id="polaroidGallerySub">Tieni premuto per selezionare • Tocca per aprire</span>
-        </div>
-      </div>
-      <button class="btn btn-gold" id="polaroidGalleryHomeBtn" style="flex-shrink:0;">Home</button>
-    </header>
-
-    <div class="sheet-toolbar" id="polaroidGalleryToolbar">
-      <button type="button" class="btn" id="polaroidSelectAllBtn">★ Tutte</button>
-      <button type="button" class="btn btn-gold-outline" id="polaroidSaveSelectedBtn">Salva Selezionate (0)</button>
-      <button type="button" class="btn btn-gold" id="polaroidSaveAllBtn">Salva Tutte (HD)</button>
-      <button type="button" class="btn gallery-trash-btn" id="polaroidGalleryTrashBtn"
-        title="Seleziona foto da salvare o cancellare" aria-label="Seleziona ed elimina">🗑</button>
-    </div>
-
-    <div class="multi-select-toolbar" id="polaroidMultiToolbar" style="display:none;">
-      <span class="multi-count-pill" id="polaroidMultiCount">0 selezionate</span>
-      <button type="button" class="pop-mini-btn" id="polaroidMultiSelectAllBtn">Tutte</button>
-      <button type="button" class="pop-btn pop-btn-dark multi-save-btn" id="polaroidMultiSaveBtn">💾 Salva sul
-        dispositivo</button>
-      <button type="button" class="pop-btn pop-btn-danger multi-del-btn" id="polaroidMultiDeleteBtn">🗑
-        Cancella</button>
-      <button type="button" class="pop-mini-btn multi-cancel-btn" id="polaroidMultiCancelBtn" title="Esci">✕</button>
-    </div>
-
-    <div class="scroll-body">
-      <div id="polaroidGalleryEmpty" style="font-size:12px; color:#6b655c; text-align:center; padding:30px 10px;">
-        Nessuna Polaroid scattata. Torna alla fotocamera istantanea!
-      </div>
-      <div class="contact-grid" id="polaroidGalleryGrid"></div>
-    </div>
-  </div>
-
-  <!-- Modal dettaglio Polaroid -->
   <div id="polaroidDetailModal" class="full-modal pop-light-modal">
     <header class="pop-modal-header">
       <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
-        <button class="pop-round-back" id="polaroidDetailCloseBtn" aria-label="Indietro">←</button>
+        <button type="button" class="pop-round-back" id="polaroidDetailCloseBtn" aria-label="Indietro">←</button>
         <div class="pop-modal-title" style="min-width:0;">
-          <h1 id="polaroidDetailTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Polaroid
-          </h1>
+          <h1 id="polaroidDetailTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Polaroid</h1>
           <span id="polaroidDetailMeta">Piena risoluzione</span>
         </div>
       </div>
       <div style="display:flex; gap:5px; align-items:center; flex-shrink:0;">
-        <button type="button" class="pop-hdr-btn pop-hdr-soft" id="polaroidDetailStarBtn" title="Preferita">☆</button>
-        <button type="button" class="pop-hdr-btn pop-hdr-danger" id="polaroidDeleteShotBtn"
-          title="Elimina Polaroid">🗑</button>
+        <button type="button" class="pop-hdr-btn pop-hdr-soft" id="polaroidDetailStarBtn" aria-label="Preferita">☆</button>
+        <button type="button" class="pop-hdr-btn pop-hdr-danger" id="polaroidDeleteShotBtn" aria-label="Elimina Polaroid">🗑</button>
         <button type="button" class="pop-hdr-btn btn-whatsapp" id="polaroidDetailWhatsappBtn">WhatsApp</button>
         <button type="button" class="pop-hdr-btn pop-hdr-dark" id="polaroidDetailSaveBtn">Salva</button>
       </div>
     </header>
-
     <div class="pol-detail-dev-banner" id="polaroidDetailDevBanner" style="display:none;">
-      <span id="polaroidDetailDevText">🧪 Sviluppo accelerato... 0% (sventola col dito!)</span>
-      <button type="button" class="pop-btn pop-btn-accent" id="polaroidDetailCompleteDevBtn"
-        style="padding:5px 10px; font-size:10.5px;">Completa ora</button>
+      <span id="polaroidDetailDevText">🧪 Sviluppo...</span>
+      <button type="button" class="pop-btn pop-btn-accent" id="polaroidDetailCompleteDevBtn" style="padding:5px 10px; font-size:10.5px;">Completa ora</button>
     </div>
-
     <div class="print-stage pol-light-stage" id="polaroidDetailStage">
-      <button type="button" class="detail-nav-arrow left" id="polaroidPrevBtn"
-        aria-label="Polaroid precedente">‹</button>
+      <button type="button" class="detail-nav-arrow left" id="polaroidPrevBtn" aria-label="Polaroid precedente">‹</button>
       <canvas id="polaroidDetailCanvas"></canvas>
-      <button type="button" class="detail-nav-arrow right" id="polaroidNextBtn"
-        aria-label="Polaroid successiva">›</button>
+      <button type="button" class="detail-nav-arrow right" id="polaroidNextBtn" aria-label="Polaroid successiva">›</button>
     </div>
-
     <div class="pol-sticker-bar" id="polaroidSelectedStickerBar" style="display:none;">
       <span class="pol-sticker-bar-lbl">Sticker:</span>
-      <button type="button" class="pop-mini-btn" id="polStickerBorderToggleBtn">Bordo Bianco: ON</button>
-      <button type="button" class="pop-mini-btn" id="polStickerSmallerBtn">−</button>
-      <button type="button" class="pop-mini-btn" id="polStickerBiggerBtn">+</button>
-      <button type="button" class="pop-mini-btn" id="polStickerRotLeftBtn">↺</button>
-      <button type="button" class="pop-mini-btn" id="polStickerRotRightBtn">↻</button>
-      <button type="button" class="pop-mini-btn danger" id="polStickerDeleteBtn" title="Rimuovi sticker">✕</button>
+      <button type="button" class="pop-mini-btn" id="polStickerBorderToggleBtn">Bordo: ON</button>
+      <button type="button" class="pop-mini-btn" id="polStickerSmallerBtn" aria-label="Rimpicciolisci">−</button>
+      <button type="button" class="pop-mini-btn" id="polStickerBiggerBtn" aria-label="Ingrandisci">+</button>
+      <button type="button" class="pop-mini-btn" id="polStickerRotLeftBtn" aria-label="Ruota sinistra">↺</button>
+      <button type="button" class="pop-mini-btn" id="polStickerRotRightBtn" aria-label="Ruota destra">↻</button>
+      <button type="button" class="pop-mini-btn danger" id="polStickerDeleteBtn" aria-label="Rimuovi sticker">✕</button>
     </div>
-
     <div class="pol-editor-panel">
       <div class="pol-editor-tabs">
-        <button type="button" class="pol-editor-tab active" data-pol-tab="polTabCaption">✍️ Dedica &amp; 10
-          Font</button>
+        <button type="button" class="pol-editor-tab active" data-pol-tab="polTabCaption">✍️ Dedica &amp; 10 Font</button>
         <button type="button" class="pol-editor-tab" data-pol-tab="polTabStickers">🏷️ Sticker &amp; Washi</button>
       </div>
-
       <div class="pol-editor-body active" id="polTabCaption">
         <div class="pol-caption-input-row">
-          <input type="text" id="polaroidCaptionInput" maxlength="46"
-            placeholder="Scrivi una dedica a mano sul bordo inferiore..." />
-          <button type="button" class="pop-btn pop-btn-dark" id="polaroidApplyCaptionBtn"
-            style="padding:8px 12px; font-size:11px;">✓ OK</button>
+          <input type="text" id="polaroidCaptionInput" maxlength="46" placeholder="Scrivi una dedica..." />
+          <button type="button" class="pop-btn pop-btn-dark" id="polaroidApplyCaptionBtn" style="padding:8px 12px; font-size:11px;">✓ OK</button>
         </div>
         <div class="pol-font-strip" id="polaroidFontStrip"></div>
         <div class="pol-ink-row">
@@ -719,973 +886,370 @@
           <div class="pol-ink-swatches" id="polaroidInkSwatches"></div>
         </div>
       </div>
-
       <div class="pol-editor-body" id="polTabStickers">
         <div class="pol-sticker-controls-top">
           <div class="pol-sticker-cats" id="polaroidStickerCatStrip"></div>
           <button type="button" class="pop-mini-btn" id="polaroidDefaultBorderToggle">Bordo Bianco: ON</button>
         </div>
-
         <div class="pol-custom-emoji-row">
-          <input type="text" id="polaroidCustomEmojiInput" maxlength="8"
-            placeholder="Incolla qualsiasi emoji (es. 🪩, 🍕, 🎸)..." />
-          <button type="button" class="pop-btn pop-btn-accent" id="polaroidAddCustomEmojiBtn"
-            style="padding:7px 11px; font-size:11px;">+ Attacca</button>
+          <input type="text" id="polaroidCustomEmojiInput" maxlength="8" placeholder="Incolla emoji..." />
+          <button type="button" class="pop-btn pop-btn-accent" id="polaroidAddCustomEmojiBtn" style="padding:7px 11px; font-size:11px;">+ Attacca</button>
         </div>
-
         <div class="pol-sticker-grid" id="polaroidStickerGrid"></div>
         <div style="font-size:10px; color:#6b655c; text-align:center; font-weight:600;">
-          Tocca uno sticker per attaccarlo • Trascinalo sulla foto o sul bordo • Toccalo per modificarlo
+          Trascina con 1 dito • Ridimensiona e ruota con 2 dita (pinch)
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Modal Scelta Condivisione WhatsApp -->
   <div id="polaroidShareModal" class="vf-modal-overlay" style="z-index:65; position:fixed;">
     <div class="pol-share-sheet pop-share-light">
       <div class="pol-share-header">
         <strong>Condividi Polaroid via WhatsApp</strong>
-        <button type="button" class="pop-round-close" id="polaroidShareCloseBtn">✕</button>
+        <button type="button" class="pop-round-close" id="polaroidShareCloseBtn" aria-label="Chiudi">✕</button>
       </div>
-      <p class="pol-share-sub">Scegli come inviare la Polaroid (con dedica e sticker inclusi):</p>
-
+      <p class="pol-share-sub">Scegli come inviare la Polaroid:</p>
       <button type="button" class="pol-share-option whatsapp-primary" id="polaroidShareAsPhotoBtn">
         <span class="pol-share-ico">🖼️</span>
-        <div>
-          <strong>Invia come Foto (JPEG HD)</strong>
-          <small>Mostra subito l'immagine in chat (WhatsApp applica la sua compressione foto)</small>
-        </div>
+        <div><strong>Invia come Foto (JPEG HD)</strong><small>Subito visibile in chat</small></div>
       </button>
-
       <button type="button" class="pol-share-option" id="polaroidShareAsDocBtn">
         <span class="pol-share-ico">📄</span>
-        <div>
-          <strong>Invia come Documento (PDF • Qualità Originale 100%)</strong>
-          <small>Invia lo stream JPEG nativo senza compressione WhatsApp, pronto per la stampa</small>
-        </div>
+        <div><strong>Invia come Documento (PDF • Qualità 100%)</strong><small>Nessuna compressione WhatsApp</small></div>
       </button>
-
       <button type="button" class="pol-share-option" id="polaroidShareSaveJpgBtn">
         <span class="pol-share-ico">💾</span>
-        <div>
-          <strong>Salva JPG originale sul dispositivo</strong>
-          <small>Scarica il file .jpg per allegarlo manualmente da 📎 → Documento su WhatsApp</small>
-        </div>
+        <div><strong>Salva JPG originale</strong><small>Scarica sul dispositivo</small></div>
       </button>
     </div>
   </div>
 
-  <!-- =========================================================
-       VIEW 2D: SETUP & ARCHIVIO — USA & GETTA ('40–'90)
-       ========================================================= -->
-  <div id="view-disposable-load" class="view pop-light-view">
-    <header class="pop-modal-header">
-      <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-        <button class="pop-round-back" id="backHomeFromDisposableBtn" aria-label="Home">←</button>
-        <div class="pop-modal-title" style="min-width:0;">
-          <h1>Usa &amp; Getta</h1>
-          <span>Ogni epoca ha la sua macchinetta e resa ottica</span>
-        </div>
-      </div>
-      <span id="selectedVintageEraBadge" class="vintage-era-pill" style="flex-shrink:0;">ANNI '90</span>
-    </header>
-
-    <div class="scroll-body pop-modal-body">
-      <div class="pop-card">
-        <div class="pop-card-title">
-          <span>1. Scegli la Decade Iconica</span>
-        </div>
-        <p class="pop-card-desc">
-          Carica la macchinetta dell'epoca che preferisci: cambiano ottica (1m–∞), emulsione, rotella e datario. Potrai
-          sempre regolare o togliere ogni effetto dopo lo sviluppo!
-        </p>
-
-        <div class="vintage-decade-grid" id="vintageDecadeGrid"></div>
-
-        <div class="pop-card-title" style="margin-top:4px;">
-          <span>2. Pose del Rullino</span>
-        </div>
-        <div class="exposures-row cols-3" id="vintageExpCountRow">
-          <div class="exp-pill selected" data-count="12">12 Pose<span>Test veloce</span></div>
-          <div class="exp-pill" data-count="24">24 Pose<span>Standard</span></div>
-          <div class="exp-pill" data-count="36">36 Pose<span>Viaggio</span></div>
-        </div>
-
-        <button class="pop-btn pop-btn-accent" id="startVintageCamBtn" style="padding:13px; font-size:13px;">
-          ⚡ Carica Macchinetta Usa &amp; Getta
-        </button>
-      </div>
-
-      <div class="pop-card" id="vintageArchiveCard">
-        <div class="pop-card-title">
-          <span>🎞️ Rullini Usa &amp; Getta Sviluppati</span>
-          <span id="vintageArchiveCount" style="color:#6b655c;">0 rullini</span>
-        </div>
-        <div id="vintageArchiveEmptyMsg" style="font-size:11.5px; color:#6b655c; text-align:center; padding:6px 0;">
-          Nessun rullino Usa &amp; Getta sviluppato in questo browser.
-        </div>
-        <div class="archive-list" id="vintageArchiveList"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       VIEW 2B: FOTOCAMERA USA & GETTA (STILE ADATTIVO PER DECADE)
-       ========================================================= -->
-  <div id="view-vintage-camera" class="view" data-era="1990s">
-    <div class="vintage-top-bar">
-      <div style="display:flex; align-items:center; gap:7px;">
-        <button type="button" class="disp-round-ctrl" id="vintageExitBtn" aria-label="Home">←</button>
-        <div class="vintage-era-pill" id="vintageTopEraBadge">ANNI '90</div>
-      </div>
-      <div class="disp-counter-window">
-        <div class="wa-counter-dot" id="vintageCockDot"></div>
-        <div class="frame-counter" id="vintageCounter">00 / 12</div>
-      </div>
-      <button type="button" class="disp-rewind-pill" id="vintageRewindBtn">Sviluppa</button>
-    </div>
-
-    <div class="viewfinder-stage disp-era-stage">
-      <div class="viewfinder-frame vintage-vf-frame" id="vintageVfFrame">
-        <video id="vintageVideo" autoplay playsinline muted></video>
-        <div class="vf-thirds-grid" id="vintageThirdsGrid">
-          <div class="thirds-v v1"></div>
-          <div class="thirds-v v2"></div>
-          <div class="thirds-h h1"></div>
-          <div class="thirds-h h2"></div>
-        </div>
-        <button type="button" class="vf-thirds-btn" id="vintageThirdsToggleBtn">⊞ 3×3</button>
-
-        <div class="vf-cock-badge" id="vintageCockBadge">GIRA ROTELLA PER CARICARE</div>
-        <button type="button" class="vintage-focus-badge" id="vintageFocusBadge"
-          title="Messa a fuoco fissa 1m–∞: tocca per simulare soggetto sotto 1 metro">📏 1m–∞</button>
-        <div class="vintage-vf-badge" id="vintageVfEraLabel">ANNI '90 • 30mm f/10</div>
-        <div class="vintage-date-preview" id="vintageDatePreview">'96 12 05</div>
-        <div id="vintageCurtain"></div>
-
-        <div id="vintageFinishedOverlay" class="vf-modal-overlay">
-          <div class="vf-modal-box">
-            <strong>Rullino Usa &amp; Getta Completo!</strong>
-            <span id="vintageFinishedSub">Tutte le pose sono pronte. Riavvolgi e sviluppa.</span>
-            <button type="button" class="btn btn-gold" id="vintageFinishRewindBtn">↺ Riavvolgi e Sviluppa</button>
-          </div>
-        </div>
-
-        <div id="vintageDevAnimOverlay" class="vf-modal-overlay">
-          <div class="vf-modal-box">
-            <div class="rewind-reel-icon">↺</div>
-            <strong>Sviluppo Rullino in corso...</strong>
-            <span id="vintageDevAnimSub">Riavvolgimento e trattamento chimico automatico</span>
-            <div class="progress-track" style="width:100%;">
-              <div class="progress-fill" id="vintageDevProgressFill" style="background:var(--gold);"></div>
-            </div>
-          </div>
-        </div>
-
-        <div id="vintageFallbackMsg"
-          style="display:none; position:absolute; inset:20px; text-align:center; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:#d6cfc2; font-size:11px;">
-          <strong style="color:#fff;">Mirino Live non attivo</strong>
-          <span>Gira la rotella e usa <b>📷 Carica</b> qui sotto per caricare foto sul rullino Usa &amp; Getta!</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="vintage-deck">
-      <div class="vintage-toggles-row">
-        <button type="button" class="vintage-chip" id="vintageRandomBtn">✨ Difetti: OFF</button>
-        <button type="button" class="vintage-chip active" id="vintageDateBtn">📅 Data: Era</button>
-        <button type="button" class="disp-flash-charge-btn" id="vintageFlashChargeBtn">
-          <span class="neon-ready-led" id="vintageFlashNeonLed"></span>
-          <span id="vintageFlashLabel">⚡ CARICA FLASH</span>
-        </button>
-      </div>
-
-      <div class="vintage-decade-strip" id="vintageQuickDecadeStrip"></div>
-
-      <div class="vintage-shoot-dock">
-        <div class="disp-left-stack">
-          <label class="disp-action-pill" style="cursor:pointer;">
-            📷 Carica
-            <input type="file" id="vintageGalleryInput" accept="image/*" multiple />
-          </label>
-          <button type="button" class="disp-action-pill secondary" id="vintageSwitchCamBtn">
-            ↻ Gira Cam
-          </button>
-        </div>
-
-        <div class="shutter-assembly">
-          <button type="button" class="vintage-shutter-btn locked" id="vintageShutterBtn"
-            aria-label="Scatta Usa e Getta"></button>
-          <span class="mech-label" id="vintageShutterLabel">BLOCCATO</span>
-        </div>
-
-        <div class="disp-wheel-assembly">
-          <div class="disp-wheel-housing" id="vintageWheelControl"
-            title="Trascina con il dito per caricare la pellicola">
-            <div class="disp-wheel-disc" id="vintageWheelDisc">
-              <div class="disp-wheel-knurls"></div>
-              <div class="disp-wheel-marker"></div>
-            </div>
-            <div class="disp-wheel-progress">
-              <div class="disp-wheel-progress-fill" id="vintageWheelProgressFill"></div>
-            </div>
-          </div>
-          <span class="mech-label" id="vintageWheelHint">TRASCINA ROTELLA</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       VIEW 2C: GALLERIA RULLINO USA & GETTA SVILUPPATO
-       ========================================================= -->
-  <div id="view-vintage-lab" class="view pop-light-view">
-    <header class="pop-modal-header">
-      <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-        <button class="pop-round-back" id="vintageLabBackBtn" aria-label="Archivio">←</button>
-        <div class="pop-modal-title" style="min-width:0;">
-          <h1 id="vintageLabTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Rullino Usa
-            &amp; Getta</h1>
-          <span id="vintageLabSubtitle">Tieni premuto per selezionare • Tocca per modificare</span>
-        </div>
-      </div>
-      <button class="pop-pill-btn" id="vintageLabHomeBtn" style="flex-shrink:0;">Home</button>
-    </header>
-
-    <div class="sheet-toolbar pop-light-toolbar" id="vintageToolbar">
-      <button type="button" class="btn" id="vintageSelectAllBtn">★ Tutte</button>
-      <button type="button" class="btn btn-gold-outline" id="vintageSaveSelectedBtn">Salva Selezionate (0)</button>
-      <button type="button" class="btn btn-gold" id="vintageSaveAllBtn">Salva Tutte</button>
-      <button type="button" class="btn gallery-trash-btn" id="vintageLabTrashBtn"
-        title="Seleziona foto da salvare o cancellare" aria-label="Seleziona ed elimina">🗑</button>
-    </div>
-
-    <div class="multi-select-toolbar" id="vintageMultiToolbar" style="display:none;">
-      <span class="multi-count-pill" id="vintageMultiCount">0 selezionate</span>
-      <button type="button" class="pop-mini-btn" id="vintageMultiSelectAllBtn">Tutte</button>
-      <button type="button" class="pop-btn pop-btn-dark multi-save-btn" id="vintageMultiSaveBtn">💾 Salva sul
-        dispositivo</button>
-      <button type="button" class="pop-btn pop-btn-danger multi-del-btn" id="vintageMultiDeleteBtn">🗑 Cancella</button>
-      <button type="button" class="pop-mini-btn multi-cancel-btn" id="vintageMultiCancelBtn" title="Esci">✕</button>
-    </div>
-
-    <div class="scroll-body pop-light-bacheca">
-      <div id="vintageLabEmpty" style="font-size:12px; color:#6b655c; text-align:center; padding:30px 10px;">
-        Nessuno scatto nel rullino.
-      </div>
-      <div class="contact-grid" id="vintageLabGrid"></div>
-    </div>
-  </div>
-
-  <!-- Modal dettaglio + Editor Effetti Vintage Post-Scatto -->
   <div id="vintageDetailModal" class="full-modal pop-light-modal">
     <header class="pop-modal-header">
       <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
-        <button class="pop-round-back" id="vintageDetailCloseBtn" aria-label="Indietro">←</button>
+        <button type="button" class="pop-round-back" id="vintageDetailCloseBtn" aria-label="Indietro">←</button>
         <div class="pop-modal-title" style="min-width:0;">
-          <h1 id="vintageDetailTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Scatto Usa
-            &amp; Getta</h1>
+          <h1 id="vintageDetailTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Scatto Usa &amp; Getta</h1>
           <span id="vintageDetailMeta">Anni '90</span>
         </div>
       </div>
       <div style="display:flex; gap:5px; align-items:center; flex-shrink:0;">
-        <button type="button" class="pop-hdr-btn pop-hdr-soft" id="vintageDetailStarBtn" title="Preferita">☆</button>
-        <button type="button" class="pop-hdr-btn pop-hdr-danger" id="vintageDeleteShotBtn"
-          title="Elimina foto">🗑</button>
+        <button type="button" class="pop-hdr-btn pop-hdr-soft" id="vintageDetailStarBtn" aria-label="Preferita">☆</button>
+        <button type="button" class="pop-hdr-btn pop-hdr-danger" id="vintageDeleteShotBtn" aria-label="Elimina foto">🗑</button>
         <button type="button" class="pop-hdr-btn pop-hdr-dark" id="vintageDetailSaveBtn">Salva</button>
       </div>
     </header>
-
     <div class="print-stage pol-light-stage" id="vintageDetailStage">
       <button type="button" class="detail-nav-arrow left" id="vintagePrevBtn" aria-label="Foto precedente">‹</button>
-      <canvas id="vintageDetailCanvas"
-        style="max-width:100%; max-height:100%; object-fit:contain; box-shadow:0 12px 35px rgba(24,24,27,0.28);"></canvas>
+      <canvas id="vintageDetailCanvas" style="max-width:100%; max-height:100%; object-fit:contain; box-shadow:0 12px 35px rgba(24,24,27,0.28);"></canvas>
       <button type="button" class="detail-nav-arrow right" id="vintageNextBtn" aria-label="Foto successiva">›</button>
     </div>
-
     <div class="vintage-editor-panel pop-light-editor">
       <div class="vintage-editor-top">
         <button type="button" class="pop-mini-btn active" id="vEditEffectsToggle">🎞️ Pellicola: ON</button>
         <button type="button" class="pop-mini-btn active" id="vEditDateToggle">📅 Data: ON</button>
         <button type="button" class="pop-mini-btn" id="vEditRerollBtn">🎲 Random</button>
-        <button type="button" class="pop-mini-btn" id="vEditResetBtn">🧹 Togli Difetti</button>
+        <button type="button" class="pop-mini-btn" id="vEditResetBtn">🧹 Pulisci</button>
       </div>
       <div class="geom-actions-row">
         <button type="button" class="pop-mini-btn" id="vEditRotateCCWBtn">↺ Ruota -90°</button>
         <button type="button" class="pop-mini-btn" id="vEditRotateCWBtn">↻ Ruota +90°</button>
       </div>
-
       <div class="vintage-decade-strip" id="vEditDecadeStrip"></div>
-
       <div class="vintage-editor-sliders">
-        <div class="slider-row"><label>Fuoco (&lt;1m)</label><input type="range" id="vEditFocusSlider" min="0" max="1.0"
-            step="0.05" value="0" /><span id="vEditFocusVal">0%</span></div>
-        <div class="slider-row"><label>Light Leaks</label><input type="range" id="vEditLeakSlider" min="0" max="1.0"
-            step="0.05" value="0" /><span id="vEditLeakVal">0%</span></div>
-        <div class="slider-row"><label>Bloom / Alone</label><input type="range" id="vEditBloomSlider" min="0" max="1.0"
-            step="0.05" value="0.22" /><span id="vEditBloomVal">22%</span></div>
-        <div class="slider-row"><label>Aberr. Crom.</label><input type="range" id="vEditCaSlider" min="0" max="1.0"
-            step="0.05" value="0.30" /><span id="vEditCaVal">30%</span></div>
-        <div class="slider-row"><label>Vignetta Lente</label><input type="range" id="vEditVigSlider" min="0" max="1.0"
-            step="0.05" value="0.34" /><span id="vEditVigVal">34%</span></div>
-        <div class="slider-row"><label>Macchie Chim.</label><input type="range" id="vEditChemSlider" min="0" max="1.0"
-            step="0.05" value="0" /><span id="vEditChemVal">0%</span></div>
-        <div class="slider-row"><label>Patina Arch.</label><input type="range" id="vEditAgedSlider" min="0" max="1.0"
-            step="0.05" value="0" /><span id="vEditAgedVal">0%</span></div>
-        <div class="slider-row"><label>Polvere/Graffi</label><input type="range" id="vEditScratchSlider" min="0"
-            max="1.0" step="0.05" value="0" /><span id="vEditScratchVal">0%</span></div>
-        <div class="slider-row"><label>Esposizione</label><input type="range" id="vEditEvSlider" min="-1.5" max="1.5"
-            step="0.1" value="0" /><span id="vEditEvVal">0.0</span></div>
+        <div class="slider-row"><label>Fuoco (&lt;1m)</label><input type="range" id="vEditFocusSlider" min="0" max="1" step="0.05" value="0" /><span id="vEditFocusVal">0%</span></div>
+        <div class="slider-row"><label>Light Leaks</label><input type="range" id="vEditLeakSlider" min="0" max="1" step="0.05" value="0" /><span id="vEditLeakVal">0%</span></div>
+        <div class="slider-row"><label>Bloom</label><input type="range" id="vEditBloomSlider" min="0" max="1" step="0.05" value="0.22" /><span id="vEditBloomVal">22%</span></div>
+        <div class="slider-row"><label>Aberr. Crom.</label><input type="range" id="vEditCaSlider" min="0" max="1" step="0.05" value="0.30" /><span id="vEditCaVal">30%</span></div>
+        <div class="slider-row"><label>Vignetta</label><input type="range" id="vEditVigSlider" min="0" max="1" step="0.05" value="0.34" /><span id="vEditVigVal">34%</span></div>
+        <div class="slider-row"><label>Macchie Chim.</label><input type="range" id="vEditChemSlider" min="0" max="1" step="0.05" value="0" /><span id="vEditChemVal">0%</span></div>
+        <div class="slider-row"><label>Patina</label><input type="range" id="vEditAgedSlider" min="0" max="1" step="0.05" value="0" /><span id="vEditAgedVal">0%</span></div>
+        <div class="slider-row"><label>Polvere/Graffi</label><input type="range" id="vEditScratchSlider" min="0" max="1" step="0.05" value="0" /><span id="vEditScratchVal">0%</span></div>
+        <div class="slider-row"><label>Esposizione</label><input type="range" id="vEditEvSlider" min="-1.5" max="1.5" step="0.1" value="0" /><span id="vEditEvVal">0.0</span></div>
       </div>
-      <div class="print-footer-hint">
-        <span>Scorri per cambiare foto • Tieni premuto = originale • Salvataggio automatico</span>
-      </div>
+      <div class="print-footer-hint"><span>Scorri per cambiare foto • Tieni premuto = originale • Salvataggio automatico</span></div>
     </div>
   </div>
 
-  <!-- =========================================================
-       VIEW 3: CAMERA OSCURA (SIMULAZIONE PELLICOLE)
-       ========================================================= -->
-  <div id="view-darkroom" class="view">
-    <header>
-      <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-        <button class="btn back-nav-btn" id="darkroomHomeBtn">← Home</button>
-        <div class="brand" style="min-width:0;">
-          <h1 style="color:#ff6b5b;">Camera Oscura</h1>
-          <span>Bagno Chimico, Sviluppo &amp; Imperfezioni Casuali</span>
-        </div>
-      </div>
-    </header>
-
-    <div class="darkroom-center">
-      <div class="canister-card">
-        <span style="font-size:11px; text-transform:uppercase; color:var(--muted);">Rullino Riavvolto</span>
-        <h2 id="drFilmTitle">Kodak Portra 400</h2>
-        <p id="drFrameSummary" style="font-size:13px; color:#ccc;">12 fotogrammi latenti pronti per lo sviluppo</p>
-      </div>
-
-      <div class="card">
-        <div class="card-title">
-          <span>1. Processo di Sviluppo (Push / Pull)</span>
-        </div>
-        <div class="helper-tip">
-          <b>Pull (-1)</b> riduce il tempo in vasca per ammorbidire luci e contrasto; <b>Push (+1/+2)</b> prolunga lo
-          sviluppo per recuperare scatti bui aumentando contrasto e grana.
-        </div>
-        <div class="push-grid" id="pushGrid">
-          <div class="push-btn" data-push="-1"><strong>Pull -1 Stop</strong><small>Tempi ridotti, contrasto
-              morbido</small></div>
-          <div class="push-btn selected" data-push="0"><strong>Standard (0)</strong><small>Sviluppo nominale di
-              laboratorio</small></div>
-          <div class="push-btn" data-push="1"><strong>Push +1 Stop</strong><small>+Contrasto, grana più evidente</small>
-          </div>
-          <div class="push-btn" data-push="2"><strong>Push +2 Stop</strong><small>Contrasto spinto, ombre chiuse</small>
-          </div>
-        </div>
-
-        <div class="card-title" style="margin-top:2px;">
-          <span>2. Accidenti Alla Cieca sul Rullino (Casuali su Alcune Foto)</span>
-        </div>
-
-        <div class="helper-tip">
-          Gli effetti attivati qui vengono applicati <b>alla cieca</b> solo su alcuni fotogrammi casuali del rullino e
-          con intensità variabile. Potrai dosarli o rimuoverli foto per foto nell'Ingranditore.
-        </div>
-
-        <div class="toggle-row" id="drToggleLeaks">
-          <div class="toggle-info"><strong>Infiltrazioni di Luce (Light Leaks)</strong><small>Bruciature ambrate e rosse
-              casuali da guarnizioni usurate</small></div>
-          <div class="toggle-pill"></div>
-        </div>
-
-        <div class="toggle-row" id="drToggleChem">
-          <div class="toggle-info"><strong>Sviluppo Chimico Irregolare</strong><small>Aloni nella tank, colature e
-              macchie d'asciugatura sui negativi</small></div>
-          <div class="toggle-pill"></div>
-        </div>
-
-        <div class="toggle-row" id="drToggleAged">
-          <div class="toggle-info"><strong>Carta Invecchiata &amp; Ossidazione</strong><small>Patina d'archivio,
-              fioriture (foxing) e sbiadimento su alcuni scatti</small></div>
-          <div class="toggle-pill"></div>
-        </div>
-
-        <div id="devProgressBox">
-          <span id="devStatusText" style="font-size:12px; color:#ff9b8f;">Agitazione chimica in corso...</span>
-          <div class="progress-track">
-            <div class="progress-fill" id="devProgressFill"></div>
-          </div>
-        </div>
-
-        <button class="btn btn-gold" id="startDevelopBtn" style="padding:13px; font-size:13px;">
-          Sviluppa Rullino Ora
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       VIEW 4: PROVINO A CONTATTO SUL TAVOLO LUMINOSO (NEGATIVI / SLIDE)
-       ========================================================= -->
-  <div id="view-contact" class="view">
-    <header>
-      <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-        <button class="btn back-nav-btn" id="csBackArchiveBtn">← Archivio</button>
-        <div class="brand" style="min-width:0;">
-          <h1 id="csTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tavolo Luminoso Negativi
-          </h1>
-          <span id="csSubtitle">Tocca un negativo per ispezionarlo o stampare</span>
-        </div>
-      </div>
-      <button class="btn btn-gold" id="newRollFromCsBtn" style="flex-shrink:0;">Home</button>
-    </header>
-
-    <div class="sheet-toolbar" id="csToolbar">
-      <button type="button" class="btn" id="csSelectAllBtn">★ Tutte</button>
-      <button type="button" class="btn btn-gold-outline" id="csSaveSelectedBtn">Stampa Selezionate (0)</button>
-      <button type="button" class="btn btn-gold" id="csSaveAllBtn">Stampa Tutte (+)</button>
-    </div>
-
-    <div class="scroll-body">
-      <div class="helper-tip" id="csLightTableHint">
-        <b>Tavolo Luminoso:</b> stai osservando il rullino sviluppato in <b>negativo</b> (con maschera arancione per
-        C-41 o scala di grigi invertita per B&amp;N; positivo per Diapositive). Tocca un fotogramma per aprirlo a tutto
-        schermo, zoomare o passare all'Ingranditore; i pulsanti <b>Stampa</b> in alto salvano invece le stampe già
-        invertite in positivo!
-      </div>
-      <div class="contact-sheet-paper light-table">
-        <div class="sheet-header">
-          <span id="csFilmEdge">KODAK PORTRA 400</span>
-          <span id="csDevEdge">DEV: STD</span>
-        </div>
-        <div class="contact-grid" id="contactGrid"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       MODAL VISORE NEGATIVI FULLSCREEN
-       ========================================================= -->
   <div id="negativeModal" class="full-modal">
     <header>
       <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
-        <button class="btn back-nav-btn" id="negModalCloseBtn">← Negativi</button>
+        <button type="button" class="btn back-nav-btn" id="negModalCloseBtn">← Negativi</button>
         <div class="brand" style="min-width:0;">
           <h1 id="negModalTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Negativo #01</h1>
-          <span id="negModalMeta">Tavolo Luminoso • Scorri per cambiare posa</span>
+          <span id="negModalMeta">Tavolo Luminoso</span>
         </div>
       </div>
-      <div style="display:flex; gap:5px; align-items:center; flex-shrink:0;">
-        <button class="btn" id="negModalStarBtn" style="padding:7px 9px;">☆</button>
-        <button class="btn" id="negModalResetZoomBtn" style="padding:7px 8px; display:none;">1:1</button>
+      <div style="display:flex; gap:5px; flex-shrink:0;">
+        <button type="button" class="btn" id="negModalStarBtn" aria-label="Preferita" style="padding:7px 9px;">☆</button>
+        <button type="button" class="btn" id="negModalResetZoomBtn" style="padding:7px 8px; display:none;">1:1</button>
       </div>
     </header>
-
     <div class="neg-carousel-stage" id="negModalStage">
-      <button type="button" class="neg-nav-arrow left" id="negPrevBtn" aria-label="Negativo precedente">‹</button>
+      <button type="button" class="neg-nav-arrow left" id="negPrevBtn" aria-label="Precedente">‹</button>
       <div class="neg-viewport" id="negViewport">
         <img id="negModalImg" alt="Negativo sviluppato" draggable="false" />
       </div>
-      <button type="button" class="neg-nav-arrow right" id="negNextBtn" aria-label="Negativo successivo">›</button>
+      <button type="button" class="neg-nav-arrow right" id="negNextBtn" aria-label="Successivo">›</button>
       <div class="neg-zoom-badge" id="negZoomBadge">1.0×</div>
     </div>
-
     <div class="neg-modal-footer">
-      <div class="neg-didactic-note" id="negDidacticNote">
-        Maschera arancione C-41: le zone scure e ciano del negativo rappresentano le luci calde della scena originale.
-      </div>
+      <div class="neg-didactic-note" id="negDidacticNote"></div>
       <div class="neg-footer-actions">
-        <span class="neg-swipe-hint">← Scorri per cambiare negativo • Pinch / doppio tap per zoom →</span>
-        <button type="button" class="btn btn-gold" id="negPrintBtn"
-          style="padding:10px 14px; font-size:12.5px; width:100%;">
+        <span class="neg-swipe-hint">← Scorri per cambiare • Pinch / doppio tap per zoom →</span>
+        <button type="button" class="btn btn-gold" id="negPrintBtn" style="padding:10px 14px; font-size:12.5px; width:100%;">
           🔬 Passa alla Stampa (Ingranditore) →
         </button>
       </div>
     </div>
   </div>
 
-  <!-- =========================================================
-       MODAL INGRANDITORE / STAMPA
-       ========================================================= -->
   <div id="printModal">
     <header>
       <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
-        <button class="btn back-nav-btn" id="closePrintBtn">← Indietro</button>
+        <button type="button" class="btn back-nav-btn" id="closePrintBtn">← Indietro</button>
         <div class="brand" style="min-width:0;">
           <h1 id="printFrameTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Stampa #01</h1>
           <span id="printExifMeta">f/4 • 1/125s</span>
         </div>
       </div>
       <div style="display:flex; gap:5px; align-items:center; flex-shrink:0;">
-        <button class="btn btn-gold-outline" id="headerRotate90Btn" title="Ruota 90°" style="padding:7px 8px;">↻
-          90°</button>
-        <button class="btn btn-gold" id="downloadPrintBtn" style="padding:7px 10px;">Salva Stampa</button>
+        <button type="button" class="btn btn-gold-outline" id="headerRotate90Btn" aria-label="Ruota 90 gradi" style="padding:7px 8px;">↻ 90°</button>
+        <button type="button" class="btn btn-gold" id="downloadPrintBtn" style="padding:7px 10px;">Salva Stampa</button>
       </div>
     </header>
-
     <div class="print-stage" id="printStage">
       <div class="print-frame-wrapper" id="printWrapper">
         <canvas id="printCanvas"></canvas>
+        <div id="splitCompareOverlay" class="split-compare-overlay">
+          <canvas id="splitOrigCanvas" class="split-orig-canvas"></canvas>
+        </div>
+        <div id="splitLine" class="split-line"><div class="split-handle">↔</div></div>
         <div id="testStripOverlay" class="test-strip-overlay"></div>
       </div>
     </div>
-
+    <div class="split-slider-row" id="splitSliderRow">
+      <span>ORIGINALE</span>
+      <input type="range" id="splitRangeInput" min="0" max="1" step="0.01" value="0.5" aria-label="Confronto prima e dopo" />
+      <span>STAMPA</span>
+    </div>
     <div class="print-panel">
       <div class="print-tabs" id="printTabs">
-        <div class="print-tab active" data-tab="tab-paper">1. Carta &amp; Preset</div>
+        <div class="print-tab active" data-tab="tab-paper">1. Carta</div>
         <div class="print-tab" data-tab="tab-enlarger">2. Ingranditore</div>
-        <div class="print-tab" data-tab="tab-defects">3. Difetti Vintage</div>
-        <div class="print-tab" data-tab="tab-finish">4. Margini &amp; Fibra</div>
+        <div class="print-tab" data-tab="tab-defects">3. Difetti</div>
+        <div class="print-tab" data-tab="tab-finish">4. Margini</div>
       </div>
-
       <div class="print-tab-body active" id="tab-paper">
-        <div class="card-title"><span>Preset Rapidi di Laboratorio</span></div>
+        <div class="card-title"><span>Preset Rapidi</span></div>
         <div class="preset-strip" id="printPresetStrip"></div>
-
         <div class="helper-tip" id="paperCompatibilityHint">
-          Scegli una carta fotografica reale: le carte <b>B&amp;N</b> stampano sempre in monocromia con le curve
-          <b>Grado 00–5</b>. Le carte <b>RA-4 / Positivo Diretto</b> usano la <b>Testa Dicromatica C/M/Y</b>.
+          Le carte <b>B&amp;N</b> usano <b>Grado 00–5</b> e <b>filtri ottici</b>. Le carte <b>RA-4 / Positivo Diretto</b> usano la testa dicromatica C/M/Y.
         </div>
-
-        <div class="card-title" style="margin-top:2px;"><span>Carte Bianco &amp; Nero (Gelatina d'Argento)</span></div>
+        <div class="card-title"><span>Carte Bianco &amp; Nero</span></div>
         <div class="paper-grid" id="paperGroupBW"></div>
-
-        <div class="card-title" style="margin-top:4px;"><span>Carte Colore RA-4 &amp; Positivo Diretto</span></div>
+        <div class="card-title"><span>Carte Colore RA-4 &amp; Positivo Diretto</span></div>
         <div class="paper-grid" id="paperGroupColor"></div>
       </div>
-
       <div class="print-tab-body" id="tab-enlarger">
-        <div class="card-title"><span>Provino a Scalare &amp; Inquadratura</span></div>
         <div class="test-strip-bar">
-          <button type="button" class="btn btn-gold-outline" id="prTestStripBtn" style="flex:1;">📏 Provino a Scalare (5
-            Tempi): OFF</button>
+          <button type="button" class="btn btn-gold-outline" id="prTestStripBtn" style="flex:1;">📏 Provino (5 Tempi): OFF</button>
+          <button type="button" class="btn btn-gold-outline" id="prSplitCompareBtn">◧ Prima/Dopo</button>
         </div>
-        <div class="helper-tip" id="prTestStripInfo">
-          <b>Come funziona l'ingranditore:</b> attiva il <b>Provino a Scalare</b> per dividere la stampa in 5 strisce
-          (-1, -0.5, 0, +0.5, +1 EV) e scegliere il tempo lampada ideale.
+        <div class="test-strip-bar">
+          <button type="button" class="btn btn-gold-outline" id="prDarkroomPhysicsBtn" style="flex:1;">🧪 Fisica Reale: OFF</button>
+          <button type="button" class="btn btn-gold-outline" id="prAutoCropBtn">📐 Auto-Crop: ON</button>
         </div>
-
         <div class="geom-actions-row">
           <button class="btn btn-gold-outline" id="prRotate90Btn" type="button">↻ Ruota 90°</button>
           <button class="btn" id="prResetGeomBtn" type="button">Reset Inquadratura</button>
         </div>
+        <div class="slider-row"><label>Zoom Testa</label><input type="range" id="prZoomSlider" min="1.0" max="3.0" step="0.05" value="1.0" /><span id="prZoomVal">1.00x</span><button type="button" class="slider-reset-btn" data-reset-print="zoom" aria-label="Reset zoom">↺</button></div>
+        <div class="slider-row"><label>Rotazione 360°</label><input type="range" id="prRotSlider" min="0" max="360" step="1" value="0" /><span id="prRotVal">0°</span><button type="button" class="slider-reset-btn" data-reset-print="rotation" aria-label="Reset rotazione">↺</button></div>
+        <div class="slider-row"><label>Timer Lampada</label><input type="range" id="prTimeSlider" min="2" max="45" step="0.5" value="12" /><span id="prTimeVal">12.0s</span><button type="button" class="slider-reset-btn" data-reset-print="time" aria-label="Reset timer">↺</button></div>
+        <div class="slider-row"><label>Diaframma Ob.</label><input type="range" id="prLensApSlider" min="0" max="5" step="1" value="3" /><span id="prLensApVal">f/8.0</span><button type="button" class="slider-reset-btn" data-reset-print="enlargerApIdx" aria-label="Reset apertura">↺</button></div>
 
-        <div class="slider-row">
-          <label>Zoom Testa</label>
-          <input type="range" id="prZoomSlider" min="1.0" max="3.0" step="0.05" value="1.0" />
-          <span id="prZoomVal">1.00x</span>
-          <button type="button" class="slider-reset-btn" data-reset-print="zoom" title="Reset Zoom">↺</button>
+        <div id="bwOpticalFilterBlock" class="enlarger-subblock">
+          <div class="card-title"><span>Filtro Ottico B&amp;N</span></div>
+          <div class="bw-filter-strip" id="bwFilterStrip"></div>
         </div>
-        <div class="param-explain">Alzare la testa dell'ingranditore croppa la foto e ingrandisce fisicamente anche la
-          grana del negativo.</div>
-
-        <div class="slider-row">
-          <label>Rotazione 360°</label>
-          <input type="range" id="prRotSlider" min="0" max="360" step="1" value="0" />
-          <span id="prRotVal">0°</span>
-          <button type="button" class="slider-reset-btn" data-reset-print="rotation" title="Reset Rotazione">↺</button>
-        </div>
-
-        <div class="card-title" style="margin-top:4px;"><span>Lampada, Obiettivo &amp; Esposizione</span></div>
-        <div class="slider-row">
-          <label>Timer Lampada</label>
-          <input type="range" id="prTimeSlider" min="2" max="45" step="0.5" value="12" />
-          <span id="prTimeVal">12.0s</span>
-          <button type="button" class="slider-reset-btn" data-reset-print="time" title="Reset Timer">↺</button>
-        </div>
-        <div class="param-explain">Controllo relativo: raddoppiare i secondi = +1 stop di esposizione sulla carta.</div>
-
-        <div class="slider-row">
-          <label>Diaframma Ob.</label>
-          <input type="range" id="prLensApSlider" min="0" max="5" step="1" value="3" />
-          <span id="prLensApVal">f/8.0</span>
-          <button type="button" class="slider-reset-btn" data-reset-print="enlargerApIdx" title="Reset f/8.0">↺</button>
-        </div>
-        <div class="param-explain">Ogni stop reale dell'obiettivo (f/2.8–f/16) varia l'esposizione di ±1 EV; massima
-          nitidezza a f/8–f/11.</div>
-
         <div id="bwGradeBlock" class="enlarger-subblock">
-          <div class="card-title"><span>Filtro Multigrade (Curve Carta B&amp;N)</span></div>
-          <div class="slider-row">
-            <label>Filtro Grado</label>
-            <input type="range" id="prGradeSlider" min="0" max="5" step="0.5" value="2.5" />
-            <span id="prGradeVal">Gr. 2.5</span>
-            <button type="button" class="slider-reset-btn" data-reset-print="grade" title="Reset Grado">↺</button>
-          </div>
-          <div class="param-explain">Grado 00–1.5 ammorbidisce luci/ombre; Grado 2.5 è neutro; Grado 4–5 spinge pendenza
-            centrale e neri profondi.</div>
+          <div class="card-title"><span>Filtro Multigrade (00–5)</span></div>
+          <div class="slider-row"><label>Filtro Grado</label><input type="range" id="prGradeSlider" min="0" max="5" step="0.5" value="2.5" /><span id="prGradeVal">Gr. 2.5</span><button type="button" class="slider-reset-btn" data-reset-print="grade" aria-label="Reset grado">↺</button></div>
         </div>
-
         <div id="ra4HeadBlock" class="enlarger-subblock">
-          <div class="card-title"><span>Testa Dicromatica Colore (Filtrazione C/M/Y)</span></div>
-          <button type="button" class="btn btn-gold-outline" id="prLightingShiftBtn"
-            style="display:none; width:100%; font-size:11px;">💡 Luce: Tungsteno (Filtro 85B OFF)</button>
-          <div class="param-explain" id="ra4PhysicsExplain">
-            Nella stampa da <b>negativo colore</b> i filtri agiscono in modo sottrattivo: aggiungere <b>+Giallo (Y)</b>
-            blocca la luce blu rendendo la stampa più <b>Blu</b>; <b>+Magenta (M)</b> la rende più <b>Verde</b>;
-            <b>+Ciano (C)</b> la rende più <b>Rossa</b>.
-          </div>
-          <div class="slider-row">
-            <label>Filtro Ciano (C)</label>
-            <input type="range" id="prCyanSlider" min="-40" max="40" step="1" value="0" />
-            <span id="prCyanVal">0 C</span>
-            <button type="button" class="slider-reset-btn" data-reset-print="cyan" title="Reset Ciano">↺</button>
-          </div>
-          <div class="slider-row">
-            <label>Filtro Magenta</label>
-            <input type="range" id="prMagSlider" min="-40" max="40" step="1" value="0" />
-            <span id="prMagVal">0 M</span>
-            <button type="button" class="slider-reset-btn" data-reset-print="mag" title="Reset Magenta">↺</button>
-          </div>
-          <div class="slider-row">
-            <label>Filtro Giallo (Y)</label>
-            <input type="range" id="prYelSlider" min="-40" max="40" step="1" value="0" />
-            <span id="prYelVal">0 Y</span>
-            <button type="button" class="slider-reset-btn" data-reset-print="yel" title="Reset Giallo">↺</button>
-          </div>
+          <div class="card-title"><span>Testa Dicromatica C/M/Y</span></div>
+          <button type="button" class="btn btn-gold-outline" id="prLightingShiftBtn" style="display:none; width:100%; font-size:11px;">💡 Luce: Tungsteno (85B OFF)</button>
+          <div class="param-explain" id="ra4PhysicsExplain"></div>
+          <div class="slider-row"><label>Ciano (C)</label><input type="range" id="prCyanSlider" min="-40" max="40" step="1" value="0" /><span id="prCyanVal">0 C</span><button type="button" class="slider-reset-btn" data-reset-print="cyan" aria-label="Reset ciano">↺</button></div>
+          <div class="slider-row"><label>Magenta (M)</label><input type="range" id="prMagSlider" min="-40" max="40" step="1" value="0" /><span id="prMagVal">0 M</span><button type="button" class="slider-reset-btn" data-reset-print="mag" aria-label="Reset magenta">↺</button></div>
+          <div class="slider-row"><label>Giallo (Y)</label><input type="range" id="prYelSlider" min="-40" max="40" step="1" value="0" /><span id="prYelVal">0 Y</span><button type="button" class="slider-reset-btn" data-reset-print="yel" aria-label="Reset giallo">↺</button></div>
         </div>
-
         <div id="bwTonerBlock" class="enlarger-subblock">
-          <div class="card-title"><span>Viraggio Chimico Post-Stampa (Toner)</span></div>
-          <div class="toner-row">
-            <select id="prTonerSelect"
-              style="background:var(--bg); color:#fff; border:1px solid rgba(255,255,255,0.2); border-radius:6px; padding:6px 8px; font-size:11.5px; flex:1;">
-              <option value="0">Nessun viraggio (Argento neutro)</option>
-              <option value="1">Selenio (Ombre freddo-prugna &amp; +Dmax)</option>
-              <option value="2">Seppia al Solfuro (Toni caldi d'archivio)</option>
-              <option value="3">Cianotipia (Blu di Prussia)</option>
-            </select>
-          </div>
-          <div class="slider-row" id="tonerIntRow" style="display:none;">
-            <label>Bagno Viraggio</label>
-            <input type="range" id="prTonerIntSlider" min="0" max="1" step="0.05" value="0.6" />
-            <span id="prTonerIntVal">60%</span>
-            <button type="button" class="slider-reset-btn" data-reset-print="tonerAmount" title="Reset">↺</button>
-          </div>
+          <div class="card-title"><span>Viraggio (Toner)</span></div>
+          <select id="prTonerSelect" style="background:var(--bg); color:#fff; border:1px solid rgba(255,255,255,0.2); border-radius:6px; padding:7px; font-size:16px;">
+            <option value="0">Nessun viraggio</option>
+            <option value="1">Selenio (+Dmax)</option>
+            <option value="2">Seppia al Solfuro</option>
+            <option value="3">Cianotipia</option>
+          </select>
+          <div class="slider-row" id="tonerIntRow" style="display:none;"><label>Intensità</label><input type="range" id="prTonerIntSlider" min="0" max="1" step="0.05" value="0.6" /><span id="prTonerIntVal">60%</span><button type="button" class="slider-reset-btn" data-reset-print="tonerAmount" aria-label="Reset viraggio">↺</button></div>
         </div>
-
-        <div class="slider-row" style="margin-top:2px;">
-          <label>Bruciatura Bordi</label>
-          <input type="range" id="prBurnSlider" min="0" max="1" step="0.05" value="0.08" />
-          <span id="prBurnVal">8%</span>
-          <button type="button" class="slider-reset-btn" data-reset-print="burn" title="Reset Bruciatura">↺</button>
-        </div>
-        <div class="param-explain">Simula la mascheratura manuale con cartoncino per esporre di più gli angoli (burning)
-          e guidare l'occhio al centro.</div>
+        <div class="slider-row"><label>Bruciatura</label><input type="range" id="prBurnSlider" min="0" max="1" step="0.05" value="0.08" /><span id="prBurnVal">8%</span><button type="button" class="slider-reset-btn" data-reset-print="burn" aria-label="Reset bruciatura">↺</button></div>
       </div>
-
       <div class="print-tab-body" id="tab-defects">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <span style="font-size:10.5px; color:var(--gold); font-weight:700; text-transform:uppercase;">Errori Luce
-            &amp; Carta</span>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:10.5px; color:var(--gold); font-weight:700; text-transform:uppercase;">Errori Luce &amp; Carta</span>
           <div style="display:flex; gap:5px;">
-            <button class="btn" id="clearFrameDefectsBtn" style="padding:5px 8px; font-size:10.5px;">Rimuovi
-              Tutti</button>
-            <button class="btn btn-gold-outline" id="rerollDefectsBtn"
-              style="padding:5px 8px; font-size:10.5px;">Rimescola</button>
+            <button type="button" class="btn" id="clearFrameDefectsBtn" style="padding:5px 8px; font-size:10.5px;">Rimuovi</button>
+            <button type="button" class="btn btn-gold-outline" id="rerollDefectsBtn" style="padding:5px 8px; font-size:10.5px;">Rimescola</button>
           </div>
         </div>
-
         <div class="defect-box" id="boxPrLeaks">
-          <div class="toggle-row" id="prToggleLeaks">
-            <div class="toggle-info"><strong>Infiltrazioni di Luce (Light Leaks)</strong><small>Bruciatura rosso-ambrata
-                intensa da infiltrazione nel dorso</small></div>
-            <div class="toggle-pill"></div>
-          </div>
-          <div class="defect-intensity-row">
-            <label>Impatto</label>
-            <input type="range" id="prLeakInt" min="0" max="1.00" step="0.05" value="0" />
-            <span id="prLeakIntVal">0%</span>
-            <button type="button" class="slider-reset-btn" data-reset-defect="lightLeak" title="Reset 0%">↺</button>
-          </div>
+          <div class="toggle-row" id="prToggleLeaks"><div class="toggle-info"><strong>Light Leaks</strong><small>Infiltrazione nel dorso</small></div><div class="toggle-pill"></div></div>
+          <div class="defect-intensity-row"><label>Impatto</label><input type="range" id="prLeakInt" min="0" max="1" step="0.05" value="0" /><span id="prLeakIntVal">0%</span><button type="button" class="slider-reset-btn" data-reset-defect="lightLeak" aria-label="Reset light leaks">↺</button></div>
         </div>
-
         <div class="defect-box" id="boxPrChem">
-          <div class="toggle-row" id="prToggleChem">
-            <div class="toggle-info"><strong>Macchie Chimiche &amp; Errori di Sviluppo</strong><small>Aloni della tank,
-                colature chimiche, viraggi e anelli d'asciugatura</small></div>
-            <div class="toggle-pill"></div>
-          </div>
-          <div class="defect-intensity-row">
-            <label>Impatto</label>
-            <input type="range" id="prChemInt" min="0" max="1.00" step="0.05" value="0" />
-            <span id="prChemIntVal">0%</span>
-            <button type="button" class="slider-reset-btn" data-reset-defect="chemStain" title="Reset 0%">↺</button>
-          </div>
+          <div class="toggle-row" id="prToggleChem"><div class="toggle-info"><strong>Macchie Chimiche</strong><small>Aloni e colature</small></div><div class="toggle-pill"></div></div>
+          <div class="defect-intensity-row"><label>Impatto</label><input type="range" id="prChemInt" min="0" max="1" step="0.05" value="0" /><span id="prChemIntVal">0%</span><button type="button" class="slider-reset-btn" data-reset-defect="chemStain" aria-label="Reset macchie">↺</button></div>
         </div>
-
         <div class="defect-box" id="boxPrAged">
-          <div class="toggle-row" id="prToggleAgedPaper">
-            <div class="toggle-info"><strong>Carta Invecchiata d'Archivio</strong><small>Patina ossidata irregolare,
-                fioriture foxing e neri sbiaditi</small></div>
-            <div class="toggle-pill"></div>
-          </div>
-          <div class="defect-intensity-row">
-            <label>Impatto</label>
-            <input type="range" id="prAgedInt" min="0" max="1.00" step="0.05" value="0" />
-            <span id="prAgedIntVal">0%</span>
-            <button type="button" class="slider-reset-btn" data-reset-defect="agedPaper" title="Reset 0%">↺</button>
-          </div>
+          <div class="toggle-row" id="prToggleAgedPaper"><div class="toggle-info"><strong>Carta Invecchiata</strong><small>Patina ossidata e foxing</small></div><div class="toggle-pill"></div></div>
+          <div class="defect-intensity-row"><label>Impatto</label><input type="range" id="prAgedInt" min="0" max="1" step="0.05" value="0" /><span id="prAgedIntVal">0%</span><button type="button" class="slider-reset-btn" data-reset-defect="agedPaper" aria-label="Reset patina">↺</button></div>
         </div>
-
         <div class="defect-box" id="boxPrScratches">
-          <div class="toggle-row" id="prToggleScratches">
-            <div class="toggle-info"><strong>Polvere, Pieghe &amp; Usura Carta</strong><small>Pulviscolo leggero, pieghe
-                agli angoli, peli e lieve usura</small></div>
-            <div class="toggle-pill"></div>
-          </div>
-          <div class="defect-intensity-row">
-            <label>Impatto</label>
-            <input type="range" id="prScratchInt" min="0" max="1.00" step="0.05" value="0" />
-            <span id="prScratchIntVal">0%</span>
-            <button type="button" class="slider-reset-btn" data-reset-defect="scratches" title="Reset 0%">↺</button>
-          </div>
+          <div class="toggle-row" id="prToggleScratches"><div class="toggle-info"><strong>Polvere &amp; Pieghe</strong><small>Usura carta e pulviscolo</small></div><div class="toggle-pill"></div></div>
+          <div class="defect-intensity-row"><label>Impatto</label><input type="range" id="prScratchInt" min="0" max="1" step="0.05" value="0" /><span id="prScratchIntVal">0%</span><button type="button" class="slider-reset-btn" data-reset-defect="scratches" aria-label="Reset polvere">↺</button></div>
         </div>
       </div>
-
       <div class="print-tab-body" id="tab-finish">
-        <div class="card-title"><span>Marginatore (Easel) &amp; Bordi</span></div>
-        <div class="param-explain">Le lame del marginatore tengono ferma la carta sotto l'ingranditore creando un bordo
-          bianco non esposto alla luce.</div>
+        <div class="card-title"><span>Marginatore &amp; Bordi</span></div>
         <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px;" id="borderSelector">
-          <button class="btn btn-gold-outline" data-border="none">Senza Bordo (Taglio vivo)</button>
-          <button class="btn" data-border="white">Margini Carta (Marginatore)</button>
+          <button type="button" class="btn btn-gold-outline" data-border="none">Senza Bordo</button>
+          <button type="button" class="btn" data-border="white">Bordo Bianco</button>
         </div>
-
-        <div class="slider-row" id="borderThicknessRow" style="display:none; margin-top:4px;">
-          <label>Spessore Bordo</label>
-          <input type="range" id="prBorderThickSlider" min="0.02" max="0.18" step="0.01" value="0.06" />
-          <span id="prBorderThickVal">6%</span>
-          <button type="button" class="slider-reset-btn" data-reset-print="borderThickness"
-            title="Reset Spessore">↺</button>
-        </div>
-
-        <div class="card-title" style="margin-top:4px;"><span>Grana Pellicola vs Fibra Carta</span></div>
-        <div class="slider-row">
-          <label>Grana Pellicola</label>
-          <input type="range" id="prGrainSlider" min="0.5" max="1.6" step="0.05" value="1.0" />
-          <span id="prGrainVal">100%</span>
-          <button type="button" class="slider-reset-btn" data-reset-print="grainScale" title="Reset Grana">↺</button>
-        </div>
-        <div class="param-explain">La grana deriva dall'emulsione del negativo (aumenta anche con lo zoom
-          dell'ingranditore).</div>
-
-        <div class="slider-row">
-          <label>Fibra Carta</label>
-          <input type="range" id="prPaperTexSlider" min="0" max="2.0" step="0.1" value="1.0" />
-          <span id="prPaperTexVal">100%</span>
-          <button type="button" class="slider-reset-btn" data-reset-print="paperTexScale" title="Reset Fibra">↺</button>
-        </div>
-        <div class="param-explain">La trama micro-fibrosa della superficie cartacea. L'esportazione avviene sempre alla
-          massima risoluzione nativa.</div>
+        <div class="slider-row" id="borderThicknessRow" style="display:none;"><label>Spessore</label><input type="range" id="prBorderThickSlider" min="0.02" max="0.18" step="0.01" value="0.06" /><span id="prBorderThickVal">6%</span><button type="button" class="slider-reset-btn" data-reset-print="borderThickness" aria-label="Reset spessore">↺</button></div>
+        <div class="card-title"><span>Grana Pellicola &amp; Fibra Carta</span></div>
+        <div class="slider-row"><label>Grana Film</label><input type="range" id="prGrainSlider" min="0.5" max="1.6" step="0.05" value="1.0" /><span id="prGrainVal">100%</span><button type="button" class="slider-reset-btn" data-reset-print="grainScale" aria-label="Reset grana">↺</button></div>
+        <div class="slider-row"><label>Fibra Carta</label><input type="range" id="prPaperTexSlider" min="0" max="2.0" step="0.1" value="1.0" /><span id="prPaperTexVal">100%</span><button type="button" class="slider-reset-btn" data-reset-print="paperTexScale" aria-label="Reset fibra">↺</button></div>
       </div>
-
-      <div class="print-footer-hint">
-        <span>Tieni premuto sulla foto = scatto grezzo • Trascina (con zoom) = sposta inquadratura</span>
-      </div>
+      <div class="print-footer-hint"><span>Tieni premuto = originale • Ogni stampa viene salvata automaticamente sul fotogramma</span></div>
     </div>
   </div>
 
-  <!-- =========================================================
-       MODAL LAB PELLICOLE
-       ========================================================= -->
   <div id="labModal" class="full-modal">
     <header>
       <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-        <button class="btn back-nav-btn" id="cancelLabModalBtn">← Indietro</button>
-        <div class="brand" style="min-width:0;">
-          <h1>Lab Emulsioni</h1>
-          <span>Anteprima pura emulsione (senza carta)</span>
-        </div>
+        <button type="button" class="btn back-nav-btn" id="cancelLabModalBtn">← Indietro</button>
+        <div class="brand" style="min-width:0;"><h1>Lab Emulsioni</h1><span>Clona e personalizza senza toccare gli originali</span></div>
       </div>
       <div style="display:flex; gap:5px; flex-shrink:0;">
-        <button class="btn" id="labNewBtn" style="padding:7px 9px;">+ Nuova</button>
-        <button class="btn btn-gold" id="closeLabModalBtn" style="padding:7px 11px;">Salva</button>
+        <button type="button" class="btn" id="labNewBtn" style="padding:7px 9px;">+ Nuova</button>
+        <button type="button" class="btn btn-gold" id="closeLabModalBtn" style="padding:7px 11px;">Salva</button>
       </div>
     </header>
-
     <div class="scroll-body">
       <div class="lab-section">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <h3 style="border:none; padding:0;">Anteprima Live Emulsione</h3>
-          <span style="font-size:10px; color:var(--muted);">Tieni premuto = originale</span>
-        </div>
-        <div class="lab-preview-wrap" id="labPreviewWrap">
-          <canvas id="labPreviewCanvas"></canvas>
-        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center;"><h3 style="border:none; padding:0;">Anteprima Emulsione</h3><span style="font-size:10px; color:var(--muted);">Tieni premuto = originale</span></div>
+        <div class="lab-preview-wrap" id="labPreviewWrap"><canvas id="labPreviewCanvas"></canvas></div>
         <div style="display:flex; gap:6px;">
-          <label class="btn btn-gold-outline" style="flex:1; cursor:pointer;">
-            + Carica Foto Test dallo Smartphone
-            <input type="file" id="labSampleUpload" accept="image/*" />
-          </label>
+          <label class="btn btn-gold-outline" style="flex:1; cursor:pointer;">+ Foto Test<input type="file" id="labSampleUpload" accept="image/*" /></label>
           <button class="btn" id="labResetSampleBtn" type="button">Chart Default</button>
         </div>
       </div>
-
       <div class="lab-section">
-        <h3>Pellicola, ISO &amp; Colore Caricatore</h3>
-        <select id="labFilmSelect"
-          style="background:var(--bg); color:#fff; border:1px solid var(--border); padding:8px; border-radius:6px; font-size:13px;"></select>
+        <h3>Pellicola, ISO &amp; Caricatore</h3>
+        <select id="labFilmSelect" style="background:var(--bg); color:#fff; border:1px solid var(--border); padding:8px; border-radius:6px; font-size:16px;"></select>
         <div class="input-group">
-          <input type="text" id="edName" placeholder="Nome (es. Agfa Vista 200)" />
+          <input type="text" id="edName" placeholder="Nome pellicola" />
           <input type="number" id="edIso" placeholder="ISO" min="12" max="12800" />
           <select id="edMode">
-            <option value="color">Colore Neg.</option>
-            <option value="slide">Diapositiva</option>
-            <option value="bw">Bianco &amp; Nero</option>
+            <option value="color">Colore</option>
+            <option value="slide">Diapo</option>
+            <option value="bw">B&amp;N</option>
           </select>
         </div>
-
         <div class="iso-presets-row" id="labIsoPresets">
-          <button type="button" class="iso-chip" data-iso="50">50</button>
-          <button type="button" class="iso-chip" data-iso="100">100</button>
-          <button type="button" class="iso-chip" data-iso="200">200</button>
-          <button type="button" class="iso-chip" data-iso="400">400</button>
-          <button type="button" class="iso-chip" data-iso="800">800</button>
-          <button type="button" class="iso-chip" data-iso="1600">1600</button>
+          <button type="button" class="iso-chip" data-iso="50">50</button><button type="button" class="iso-chip" data-iso="100">100</button>
+          <button type="button" class="iso-chip" data-iso="200">200</button><button type="button" class="iso-chip" data-iso="400">400</button>
+          <button type="button" class="iso-chip" data-iso="800">800</button><button type="button" class="iso-chip" data-iso="1600">1600</button>
           <button type="button" class="iso-chip" data-iso="3200">3200</button>
         </div>
-        <span style="font-size:10px; color:var(--muted);" id="labIsoHint">
-          Cambiare ISO scala grana e risposta rispetto alla base nominale dell'emulsione senza deriva cumulativa.
-        </span>
-
         <div class="lab-brand-color-row">
           <div class="lab-color-preview" id="labBrandColorChip"></div>
-          <div style="flex:1; min-width:0;">
-            <strong style="font-size:11px; display:block;" id="labBrandDetectedLabel">Marca rilevata: Kodak</strong>
-            <small style="font-size:9.5px; color:var(--muted);">Riconosce automaticamente 25+ marche reali dal nome o
-              usa un colore custom</small>
-          </div>
-          <input type="color" id="edCustomColor" title="Scegli colore custom per il rullino" />
+          <div style="flex:1; min-width:0;"><strong style="font-size:11px; display:block;" id="labBrandDetectedLabel">Marca rilevata</strong><small style="font-size:9.5px; color:var(--muted);">Riconosce 25+ marche dal nome</small></div>
+          <input type="color" id="edCustomColor" aria-label="Colore custom caricatore" />
           <button type="button" class="btn" id="labResetColorBtn" style="padding:5px 8px; font-size:10px;">Auto</button>
         </div>
       </div>
-
       <div class="lab-section">
         <h3>Sensitometria &amp; Colore</h3>
-        <div class="slider-row"><label>Toe (Neri)</label><input type="range" id="edToe" min="0.0" max="0.06"
-            step="0.002" /><span id="vToe"></span><button type="button" class="slider-reset-btn" data-reset-lab="toe"
-            title="Reset Preset">↺</button></div>
-        <div class="slider-row"><label>Roll-off Luci</label><input type="range" id="edShoulder" min="0.05" max="0.90"
-            step="0.02" /><span id="vShoulder"></span><button type="button" class="slider-reset-btn"
-            data-reset-lab="shoulder" title="Reset Preset">↺</button></div>
-        <div class="slider-row"><label>Contrasto</label><input type="range" id="edContrast" min="0.05" max="0.85"
-            step="0.02" /><span id="vContrast"></span><button type="button" class="slider-reset-btn"
-            data-reset-lab="contrast" title="Reset Preset">↺</button></div>
-        <div class="slider-row"><label>Temp. (B↔Y)</label><input type="range" id="edTemp" min="-0.35" max="0.35"
-            step="0.01" /><span id="vTemp"></span><button type="button" class="slider-reset-btn" data-reset-lab="temp"
-            title="Reset Preset">↺</button></div>
-        <div class="slider-row"><label>Tinta (G↔M)</label><input type="range" id="edTint" min="-0.25" max="0.25"
-            step="0.01" /><span id="vTint"></span><button type="button" class="slider-reset-btn" data-reset-lab="tint"
-            title="Reset Preset">↺</button></div>
-        <div class="slider-row"><label>Saturazione</label><input type="range" id="edSat" min="0.50" max="1.45"
-            step="0.02" /><span id="vSat"></span><button type="button" class="slider-reset-btn"
-            data-reset-lab="saturation" title="Reset Preset">↺</button></div>
+        <div class="slider-row"><label>Toe (Neri)</label><input type="range" id="edToe" min="0" max="0.06" step="0.002" /><span id="vToe"></span><button type="button" class="slider-reset-btn" data-reset-lab="toe" aria-label="Reset toe">↺</button></div>
+        <div class="slider-row"><label>Roll-off Luci</label><input type="range" id="edShoulder" min="0.05" max="0.90" step="0.02" /><span id="vShoulder"></span><button type="button" class="slider-reset-btn" data-reset-lab="shoulder" aria-label="Reset roll-off">↺</button></div>
+        <div class="slider-row"><label>Contrasto</label><input type="range" id="edContrast" min="0.05" max="0.85" step="0.02" /><span id="vContrast"></span><button type="button" class="slider-reset-btn" data-reset-lab="contrast" aria-label="Reset contrasto">↺</button></div>
+        <div class="slider-row"><label>Temp. (B↔Y)</label><input type="range" id="edTemp" min="-0.35" max="0.35" step="0.01" /><span id="vTemp"></span><button type="button" class="slider-reset-btn" data-reset-lab="temp" aria-label="Reset temperatura">↺</button></div>
+        <div class="slider-row"><label>Tinta (G↔M)</label><input type="range" id="edTint" min="-0.25" max="0.25" step="0.01" /><span id="vTint"></span><button type="button" class="slider-reset-btn" data-reset-lab="tint" aria-label="Reset tinta">↺</button></div>
+        <div class="slider-row"><label>Saturazione</label><input type="range" id="edSat" min="0.50" max="1.45" step="0.02" /><span id="vSat"></span><button type="button" class="slider-reset-btn" data-reset-lab="saturation" aria-label="Reset saturazione">↺</button></div>
       </div>
-
       <div class="lab-section">
         <h3>Ottica, Halation &amp; Grana</h3>
-        <div class="slider-row"><label>Halation</label><input type="range" id="edHalation" min="0.0" max="2.0"
-            step="0.05" /><span id="vHalation"></span><button type="button" class="slider-reset-btn"
-            data-reset-lab="halation" title="Reset Preset">↺</button></div>
-        <div class="slider-row"><label>Bloom Ottico</label><input type="range" id="edBloom" min="0.0" max="0.80"
-            step="0.02" /><span id="vBloom"></span><button type="button" class="slider-reset-btn" data-reset-lab="bloom"
-            title="Reset Preset">↺</button></div>
-        <div class="slider-row"><label>Grana</label><input type="range" id="edGrain" min="0.0" max="0.10"
-            step="0.002" /><span id="vGrain"></span><button type="button" class="slider-reset-btn"
-            data-reset-lab="grain" title="Reset Preset">↺</button></div>
-        <div class="slider-row"><label>Dim. Grana</label><input type="range" id="edGrainSize" min="0.8" max="2.4"
-            step="0.05" /><span id="vGrainSize"></span><button type="button" class="slider-reset-btn"
-            data-reset-lab="grainSize" title="Reset Preset">↺</button></div>
+        <div class="slider-row"><label>Halation</label><input type="range" id="edHalation" min="0" max="2.0" step="0.05" /><span id="vHalation"></span><button type="button" class="slider-reset-btn" data-reset-lab="halation" aria-label="Reset halation">↺</button></div>
+        <div class="slider-row"><label>Bloom Ottico</label><input type="range" id="edBloom" min="0" max="0.80" step="0.02" /><span id="vBloom"></span><button type="button" class="slider-reset-btn" data-reset-lab="bloom" aria-label="Reset bloom">↺</button></div>
+        <div class="slider-row"><label>Grana</label><input type="range" id="edGrain" min="0" max="0.10" step="0.002" /><span id="vGrain"></span><button type="button" class="slider-reset-btn" data-reset-lab="grain" aria-label="Reset grana">↺</button></div>
+        <div class="slider-row"><label>Dim. Grana</label><input type="range" id="edGrainSize" min="0.8" max="2.4" step="0.05" /><span id="vGrainSize"></span><button type="button" class="slider-reset-btn" data-reset-lab="grainSize" aria-label="Reset dim grana">↺</button></div>
       </div>
-
       <div class="lab-section">
         <h3>Ricetta JSON (Import / Export)</h3>
         <textarea id="jsonArea"></textarea>
         <div style="display:flex; gap:8px;">
-          <button class="btn" id="copyJsonTemplateBtn">Copia JSON</button>
-          <button class="btn" id="importJsonBtn" style="flex:1;">Importa JSON</button>
-          <button class="btn btn-red" id="deleteFilmBtn">Elimina</button>
+          <button type="button" class="btn" id="copyJsonTemplateBtn">Copia JSON</button>
+          <button type="button" class="btn" id="importJsonBtn" style="flex:1;">Importa JSON</button>
+          <button type="button" class="btn btn-red" id="deleteFilmBtn">Elimina</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- =========================================================
-       MODAL INFO, GUIDA & TEST FOTOCAMERA (STILE FLAT POP)
-       ========================================================= -->
   <div id="diagModal" class="full-modal pop-light-modal">
     <header class="pop-modal-header">
-      <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-        <button class="pop-round-back" id="closeDiagBtn" aria-label="Indietro">←</button>
-        <div class="pop-modal-title">
-          <h1>Info &amp; Test Fotocamera</h1>
-          <span>Guida all'app, sensore, memoria e GPU</span>
-        </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button type="button" class="pop-round-back" id="closeDiagBtn" aria-label="Indietro">←</button>
+        <div class="pop-modal-title"><h1>Info &amp; Test Fotocamera</h1><span>Guida, motore GPU e sensore</span></div>
       </div>
     </header>
-
     <div class="scroll-body pop-modal-body">
       <div class="pop-card">
-        <div class="pop-card-title">
-          <span>📸 Cos'è Analog Lab — Le 3 Fotocamere</span>
-        </div>
-        <p class="pop-card-desc">
-          <b>Analog Lab</b> trasforma il tuo smartphone in tre fotocamere analogiche con motore WebGL FBO multi-pass ad
-          alta velocità:
-        </p>
+        <div class="pop-card-title"><span>📸 Analog Lab v5.0 — Le 3 Fotocamere</span></div>
         <div class="diag-modes-list">
-          <div><b>📷 Polaroid:</b> scatto istantaneo con 6 emulsioni autonome, sviluppo chimico accelerato (~2 min, o
-            ~1 min sventolando col dito!), dedica scritta a mano con 10 font, sticker e invio istantaneo su WhatsApp.
-          </div>
-          <div><b>⚡ Usa &amp; Getta:</b> fotocamera compatta con rotella da girare, condensatore flash e messa a fuoco
-            fissa 1m–∞; 6 rullini per epoca (dagli anni '40 agli anni '90) con corpo macchina e datario distintivi.
-          </div>
-          <div><b>🎞️ Pellicole 35mm:</b> simulazione meccanica completa (leva caricamento, modalità M/Av/Tv/Auto,
-            riavvolgimento, Camera Oscura, tavolo luminoso e Ingranditore con 9 carte fotografiche reali).</div>
+          <div><b>📷 Polaroid:</b> sviluppo 3D accelerabile sventolando o scuotendo il telefono, sticker pinch/ruota a 2 dita, dedica con 10 font e PDF WhatsApp non compresso.</div>
+          <div><b>⚡ Usa &amp; Getta:</b> 6 decadi ('40–'90) con corpo macchina e datario storici, rotella progressiva e salvataggio non distruttivo.</div>
+          <div><b>🎞️ Pellicole 35mm:</b> esposimetro lineare, leva trascinabile, Camera Oscura, Tavolo Luminoso con Foglio Provini esportabile e Ingranditore con filtri ottici B&amp;N e confronto Prima/Dopo.</div>
         </div>
       </div>
-
       <div class="pop-card">
-        <div class="pop-card-title"><span>📱 Stato Dispositivo &amp; Browser</span></div>
+        <div class="pop-card-title"><span>📱 Stato Dispositivo</span></div>
         <div class="diag-grid">
-          <div class="diag-stat"><small>Contesto Sicuro (HTTPS)</small><strong id="diagHttps">—</strong></div>
-          <div class="diag-stat"><small>Fotocamere Rilevate</small><strong id="diagCams">—</strong></div>
-          <div class="diag-stat"><small>Max Texture WebGL</small><strong id="diagWebgl">—</strong></div>
-          <div class="diag-stat"><small>Memoria Storage Usata</small><strong id="diagMem">—</strong></div>
-          <div class="diag-stat" style="grid-column: span 2;"><small>Lente Principale Selezionata</small><strong
-              id="diagBestLens">In attesa di rilevamento...</strong></div>
+          <div class="diag-stat"><small>HTTPS Sicuro</small><strong id="diagHttps">—</strong></div>
+          <div class="diag-stat"><small>Fotocamere</small><strong id="diagCams">—</strong></div>
+          <div class="diag-stat"><small>Motore GPU</small><strong id="diagWebgl">—</strong></div>
+          <div class="diag-stat"><small>Memoria Browser</small><strong id="diagMem">—</strong></div>
+          <div class="diag-stat" style="grid-column: span 2;"><small>Lente Principale</small><strong id="diagBestLens">In attesa...</strong></div>
         </div>
       </div>
-
       <div class="pop-card">
         <div class="pop-card-title"><span>⚡ Test Sensore &amp; Benchmark GPU</span></div>
-        <p class="pop-card-desc">
-          Verifica la risoluzione reale concessa dal sensore, il supporto Flash/Torcia e la velocità GPU WebGL.
-        </p>
         <div class="diag-grid">
-          <div class="diag-stat"><small>Risoluzione Sensore Live</small><strong id="diagSensorRes">Non testato</strong>
-          </div>
-          <div class="diag-stat"><small>Tempo Sviluppo GPU</small><strong id="diagGpuTime">Non testato</strong></div>
+          <div class="diag-stat"><small>Risoluzione Sensore</small><strong id="diagSensorRes">Non testato</strong></div>
+          <div class="diag-stat"><small>Tempo Render 3200px</small><strong id="diagGpuTime">Non testato</strong></div>
         </div>
-        <button class="pop-btn pop-btn-accent" id="runDiagTestBtn">Avvia Test Fotocamera &amp; GPU</button>
-        <div id="diagLog" class="pop-diag-log">
-          Pronto per il test diagnostico.
-        </div>
+        <button type="button" class="pop-btn pop-btn-accent" id="runDiagTestBtn">Avvia Test Fotocamera &amp; GPU</button>
+        <div id="diagLog" class="pop-diag-log">Pronto per il test diagnostico.</div>
       </div>
     </div>
   </div>
 
-  <!-- MODULI JS v4.0 IN ORDINE DI DIPENDENZA -->
-  <script src="catalog.js?v=4.1"></script>
-  <script src="camera-core.js?v=4.1"></script>
-  <script src="webgl-engine.js?v=4.1"></script>
-  <script src="app.js?v=4.1"></script>
-  <script src="polaroid.js?v=4.1"></script>
-  <script src="disposable.js?v=4.1"></script>
-  <script src="film35mm.js?v=4.1"></script>
-
+  <script type="module" src="/src/main.ts"></script>
 </body>
 
 </html>
