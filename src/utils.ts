@@ -254,7 +254,7 @@ export async function buildZipBlob(
 ): Promise<Blob> {
   const encoder = new TextEncoder();
   const localParts: BlobPart[] = [];
-  const centralParts: Uint8Array[] = [];
+  const centralParts: ArrayBuffer[] = [];
   const usedNames = new Set<string>();
   let offset = 0;
 
@@ -280,7 +280,7 @@ export async function buildZipBlob(
     lv.setUint16(26, nameBytes.length, true);
     new Uint8Array(lh, 30).set(nameBytes);
 
-    localParts.push(new Uint8Array(lh), item.blob);
+    localParts.push(lh, item.blob);
 
     const ch = new ArrayBuffer(46 + nameBytes.length);
     const cv = new DataView(ch);
@@ -295,11 +295,11 @@ export async function buildZipBlob(
     cv.setUint32(42, offset, true);
     new Uint8Array(ch, 46).set(nameBytes);
 
-    centralParts.push(new Uint8Array(ch));
+    centralParts.push(ch);
     offset += 30 + nameBytes.length + dataLen;
   }
 
-  const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+  const centralSize = centralParts.reduce((s, p) => s + p.byteLength, 0);
   const eocd = new ArrayBuffer(22);
   const ev = new DataView(eocd);
   ev.setUint32(0, 0x06054b50, true);
@@ -308,7 +308,7 @@ export async function buildZipBlob(
   ev.setUint32(12, centralSize, true);
   ev.setUint32(16, offset, true);
 
-  return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: "application/zip" });
+  return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
 }
 
 export async function downloadImagesBatch(
