@@ -2,15 +2,16 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
-  base: "/analog-photolab/",
+  base: "/",
   build: {
     outDir: "dist",
     sourcemap: false,
     target: "es2022"
   },
   server: {
-    host: true,
-    port: 5173
+    host: "0.0.0.0",
+    port: 3000,
+    allowedHosts: true
   },
   plugins: [
     VitePWA({
@@ -24,8 +25,8 @@ export default defineConfig({
         background_color: "#0b0b0d",
         display: "standalone",
         orientation: "portrait",
-        scope: "/analog-photolab/",
-        start_url: "/analog-photolab/",
+        scope: "/",
+        start_url: "/",
         lang: "it",
         icons: [
           {
