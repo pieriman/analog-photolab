@@ -86,6 +86,7 @@ import {
   waitPaint,
   withTimeout
 } from "./utils";
+import { iconSvg, setButtonIcon, setStarButtonState } from "./icons";
 
 export interface Film35mmHost {
   switchView: (viewId: ViewId) => void;
@@ -347,7 +348,7 @@ function recalculateExposureTriangle() {
   if (hudSt) {
     const fCap = getActiveFlashCapability();
     if (flashActive && fCap.available) {
-      hudSt.textContent = `${fCap.label} PRONTO ⚡`;
+      hudSt.innerHTML = `${fCap.label} PRONTO ${iconSvg("flash", "al-icon-xs")}`;
       hudSt.className = "meter-status meter-warn";
     } else if (exposureErrorEV < -0.7) {
       hudSt.textContent = `SOTTO ${exposureErrorEV.toFixed(1)} EV`;
@@ -780,7 +781,10 @@ function updateContactSelectionUI(): void {
   const selBtn = document.getElementById("csSaveSelectedBtn");
   const allBtn = document.getElementById("csSelectAllBtn");
   if (selBtn) selBtn.textContent = `Stampa Selezionate (${starCount})`;
-  if (allBtn) allBtn.textContent = currentRoll.frames.length > 0 && starCount === currentRoll.frames.length ? "☆ Deseleziona" : "★ Tutte";
+  if (allBtn) {
+    const allStarred = currentRoll.frames.length > 0 && starCount === currentRoll.frames.length;
+    setButtonIcon(allBtn, allStarred ? "star" : "starFilled", allStarred ? "Deseleziona" : "Tutte");
+  }
 }
 
 async function openContactSheet(): Promise<void> {
@@ -818,7 +822,7 @@ async function openContactSheet(): Promise<void> {
     const starBtn = document.createElement("button");
     starBtn.type = "button";
     starBtn.className = "frame-star-btn" + (frame.starred ? " active" : "");
-    starBtn.textContent = frame.starred ? "★" : "☆";
+    setStarButtonState(starBtn, frame.starred);
     starBtn.setAttribute("aria-label", frame.starred ? "Rimuovi stella" : "Metti stella");
     starBtn.addEventListener("click", async (e) => {
       e.stopPropagation();
@@ -827,7 +831,7 @@ async function openContactSheet(): Promise<void> {
       // Aggiornamento in-place senza ricostruire tutta la griglia (BUG-12c)
       cell.classList.toggle("starred", frame.starred);
       starBtn.classList.toggle("active", frame.starred);
-      starBtn.textContent = frame.starred ? "★" : "☆";
+      setStarButtonState(starBtn, frame.starred);
       updateContactSelectionUI();
     });
 
@@ -843,7 +847,7 @@ async function openContactSheet(): Promise<void> {
     metaRow.className = "frame-meta-row";
     const numSpan = document.createElement("span");
     numSpan.className = "frame-num";
-    numSpan.textContent = `${String(frame.number).padStart(2, "0")}A${frame.flash ? " ⚡" : ""}`;
+    numSpan.innerHTML = `${String(frame.number).padStart(2, "0")}A${frame.flash ? ` ${iconSvg("flash", "al-icon-xs")}` : ""}`;
     metaRow.appendChild(numSpan);
     if (hasAnyFrameDefect(frame)) {
       const dot = document.createElement("em");
@@ -1001,11 +1005,11 @@ async function renderNegativeSlideAtIdx(idx: number): Promise<void> {
   const titleEl = document.getElementById("negModalTitle");
   const metaEl = document.getElementById("negModalMeta");
   if (titleEl) titleEl.textContent = `${negMode === 0 ? "Diapositiva" : "Negativo"} #${String(frame.number).padStart(2, "0")} (${idx + 1}/${currentRoll.frames.length})`;
-  if (metaEl) metaEl.textContent = `${currentRoll.film.name} • f/${frame.aperture || 4} • ${frame.shutterLabel || "1/125"}s${frame.flash ? " • ⚡" : ""}`;
+  if (metaEl) metaEl.textContent = `${currentRoll.film.name} • f/${frame.aperture || 4} • ${frame.shutterLabel || "1/125"}s${frame.flash ? " • FLASH" : ""}`;
 
   const starBtn = document.getElementById("negModalStarBtn");
   if (starBtn) {
-    starBtn.textContent = frame.starred ? "★" : "☆";
+    setStarButtonState(starBtn, frame.starred);
     starBtn.classList.toggle("btn-gold", !!frame.starred);
   }
   const prevB = document.getElementById("negPrevBtn") as HTMLButtonElement | null;
@@ -1437,7 +1441,7 @@ async function openPrintEnlarger(idx: number): Promise<void> {
   const titleEl = document.getElementById("printFrameTitle");
   const exifEl = document.getElementById("printExifMeta");
   if (titleEl) titleEl.textContent = `Stampa #${String(frame.number).padStart(2, "0")}`;
-  if (exifEl) exifEl.textContent = `${frame.mode || "AUTO"} • f/${frame.aperture || 4} • ${frame.shutterLabel || "1/125"}s${frame.flash ? " • ⚡" : ""}`;
+  if (exifEl) exifEl.textContent = `${frame.mode || "AUTO"} • f/${frame.aperture || 4} • ${frame.shutterLabel || "1/125"}s${frame.flash ? " • FLASH" : ""}`;
 
   const frameDef = ensureFrameDefects(frame);
   const defPreset = currentRoll.film.mode === "bw" ? PRINT_PRESETS[1] : currentRoll.film.mode === "slide" ? PRINT_PRESETS[3] : PRINT_PRESETS[0];
@@ -1773,8 +1777,11 @@ export function initFilm35mmModule(callbacks: Film35mmHost): void {
     setShutterArmedState(true);
     vibrateLight(16);
     if (leverBtn) {
-      leverBtn.classList.add("cocking");
-      setTimeout(() => leverBtn.classList.remove("cocking"), 200);
+      leverBtn.classList.remove("detent-pulse");
+      void leverBtn.offsetWidth;
+      leverBtn.classList.add("cocking", "detent-pulse");
+      setTimeout(() => leverBtn.classList.remove("cocking"), 220);
+      setTimeout(() => leverBtn.classList.remove("detent-pulse"), 360);
     }
     playAdvanceLeverSound();
   };
@@ -1827,8 +1834,14 @@ export function initFilm35mmModule(callbacks: Film35mmHost): void {
 
   document.querySelectorAll<HTMLElement>("#camModeSelector .mode-pill").forEach((pill) => {
     makeAccessibleButton(pill, () => {
-      document.querySelectorAll("#camModeSelector .mode-pill").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll("#camModeSelector .mode-pill").forEach((p) => {
+        p.classList.remove("active", "mode-detent");
+      });
       pill.classList.add("active");
+      void pill.offsetWidth;
+      pill.classList.add("mode-detent");
+      setTimeout(() => pill.classList.remove("mode-detent"), 260);
+      vibrateLight(8);
       camMode = (pill.dataset.mode as CameraMode35mm) || "AUTO";
       document.getElementById("waDialsGrid")?.classList.toggle("dual", camMode === "M");
       const apB = document.getElementById("apertureDialBox");
@@ -2079,7 +2092,7 @@ export function initFilm35mmModule(callbacks: Film35mmHost): void {
     await saveRollFrame(fr);
     const starBtn = document.getElementById("negModalStarBtn");
     if (starBtn) {
-      starBtn.textContent = fr.starred ? "★" : "☆";
+      setStarButtonState(starBtn, fr.starred);
       starBtn.classList.toggle("btn-gold", fr.starred);
     }
     await openContactSheet();

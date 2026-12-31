@@ -45,9 +45,9 @@
           </div>
         </div>
         <div class="home-header-actions">
-          <button type="button" class="pop-icon-btn" id="globalMuteBtn" data-mute-btn aria-label="Silenzia suoni fotocamera">🔊</button>
+          <button type="button" class="pop-icon-btn" id="globalMuteBtn" data-mute-btn aria-label="Silenzia suoni fotocamera"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></svg></button>
           <button type="button" class="pop-pill-btn" id="openDiagBtn">Info &amp; Test</button>
-          <button type="button" class="pop-icon-btn" id="openSettingsBtn" title="Memoria, Backup &amp; Lab Pellicole" aria-label="Impostazioni">⚙️</button>
+          <button type="button" class="pop-icon-btn" id="openSettingsBtn" title="Memoria, Backup &amp; Lab Pellicole" aria-label="Impostazioni"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg></button>
         </div>
       </header>
 
@@ -97,7 +97,7 @@
             <div class="shelf-card-main">
               <div class="shelf-cam-svg-box" aria-hidden="true">
                 <svg viewBox="0 0 96 66" class="shelf-cam-svg">
-                  <rect x="65" y="4" width="19" height="6" rx="2" fill="#ff6a2b" />
+                  <rect id="homeDispShutterBtn" x="65" y="4" width="19" height="6" rx="2" fill="#ff6a2b" />
                   <rect x="5" y="9" width="86" height="48" rx="10" fill="#144d31" stroke="rgba(255,255,255,0.22)" stroke-width="1.8" />
                   <rect x="68" y="9" width="23" height="48" rx="8" fill="#0e3723" />
                   <line x1="74" y1="16" x2="74" y2="50" stroke="rgba(255,255,255,0.16)" stroke-width="2" stroke-linecap="round" />
@@ -105,11 +105,11 @@
                   <rect x="13" y="16" width="21" height="12" rx="3" fill="#ffd166" stroke="#ff9f43" stroke-width="1.5" />
                   <rect x="40" y="15" width="13" height="10" rx="2.5" fill="#0a1610" stroke="rgba(255,255,255,0.25)" stroke-width="1.2" />
                   <rect x="55" y="5" width="9" height="5" rx="2" fill="#ffd166" />
-                  <circle cx="46" cy="39" r="13" fill="#0a1610" stroke="#ff6a2b" stroke-width="3" />
+                  <circle id="homeDispLensRing" cx="46" cy="39" r="13" fill="#0a1610" stroke="#ff6a2b" stroke-width="3" />
                   <circle cx="46" cy="39" r="6" fill="#1b3a2b" />
                   <circle cx="44" cy="37" r="2" fill="#ffffff" opacity="0.55" />
-                  <rect x="13" y="34" width="14" height="15" rx="3" fill="#ff6a2b" />
-                  <text x="20" y="44.5" text-anchor="middle" font-family="monospace" font-weight="900" font-size="8" fill="#ffffff">800</text>
+                  <rect id="homeDispIsoTag" x="13" y="34" width="16" height="15" rx="3" fill="#ff6a2b" />
+                  <text id="homeDispIsoText" x="21" y="44.2" text-anchor="middle" font-family="monospace" font-weight="900" font-size="6.8" fill="#ffffff">800</text>
                 </svg>
               </div>
               <div class="shelf-info">
@@ -134,18 +134,18 @@
                 <svg viewBox="0 0 98 68" class="shelf-cam-svg">
                   <rect x="10" y="9" width="11" height="5" rx="2" fill="#d8d3c8" />
                   <path d="M31 14 L37 5 L55 5 L61 14 Z" fill="#d8d3c8" />
-                  <rect x="67" y="9" width="12" height="5" rx="1.5" fill="#e0a13c" />
+                  <rect id="homeSlrAccentKnob" x="67" y="9" width="12" height="5" rx="1.5" fill="#e0a13c" />
                   <rect x="6" y="13" width="80" height="12" rx="4" fill="#d8d3c8" />
                   <rect x="6" y="23" width="80" height="36" rx="6" fill="#2c2c34" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" />
-                  <circle cx="20" cy="30" r="3" fill="#e0a13c" />
+                  <circle id="homeSlrAccentDot" cx="20" cy="30" r="3" fill="#e0a13c" />
                   <circle cx="46" cy="39" r="16.5" fill="#121216" stroke="#d8d3c8" stroke-width="3.2" />
                   <circle cx="46" cy="39" r="11" fill="#1b1b22" stroke="#5c5c68" stroke-width="1.4" />
                   <circle cx="46" cy="39" r="5.5" fill="#e0a13c" opacity="0.28" />
                   <circle cx="43.5" cy="36.5" r="2.2" fill="#ffffff" opacity="0.6" />
-                  <rect x="74" y="28" width="18" height="27" rx="3" fill="#f4b400" stroke="#14120e" stroke-width="1.5" />
+                  <rect id="homeSlrCanisterBody" x="74" y="28" width="18" height="27" rx="3" fill="#f4b400" stroke="#14120e" stroke-width="1.5" />
                   <rect x="74" y="28" width="18" height="6" rx="1.5" fill="#18181b" />
                   <rect x="79" y="24" width="8" height="4" rx="1" fill="#18181b" />
-                  <text x="83" y="46" text-anchor="middle" font-family="monospace" font-weight="900" font-size="6.8" fill="#14120e">35mm</text>
+                  <text id="homeSlrCanisterText" x="83" y="46" text-anchor="middle" font-family="monospace" font-weight="900" font-size="6.8" fill="#14120e">35mm</text>
                 </svg>
               </div>
               <div class="shelf-info">
@@ -164,8 +164,8 @@
         </div>
 
         <button type="button" class="home-storage-strip" id="homeStorageQuickBtn">
-          <span>💾 Memoria &amp; Backup</span>
-          <strong id="homeStorageQuickVal">0.0 MB • Gestisci ⚙️</strong>
+          <span class="al-inline-ico"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg><span>Memoria &amp; Backup</span></span>
+          <span class="al-inline-ico"><strong id="homeStorageQuickVal">0.0 MB • Gestisci</strong><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg></span>
         </button>
       </div>
     </div>
@@ -176,7 +176,7 @@
     <div id="view-load" class="view pop-light-view">
       <header class="pop-modal-header">
         <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-          <button type="button" class="pop-round-back" id="backHomeFromLoadBtn" aria-label="Torna alla Home">←</button>
+          <button type="button" class="pop-round-back" id="backHomeFromLoadBtn" aria-label="Torna alla Home"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg></button>
           <div class="pop-modal-title" style="min-width:0;">
             <h1>Pellicole 35mm</h1>
             <span>Scegli emulsione, pose o archivio</span>
@@ -229,7 +229,7 @@
     <div id="view-camera" class="view">
       <div class="wa-top-plate">
         <div class="wa-left-cluster">
-          <button type="button" class="wa-home-btn back-nav-btn" id="camHomeBtn" title="Torna alla Home">← Home</button>
+          <button type="button" class="wa-home-btn back-nav-btn" id="camHomeBtn" title="Torna alla Home"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg><span>Home</span></button>
           <div class="wa-film-slot">
             <div class="wa-film-slot-glass">
               <div class="wa-film-canister" id="camFilmCanister">
@@ -261,7 +261,7 @@
             <div class="vf-corner bl"></div><div class="vf-corner br"></div>
           </div>
           <div class="vf-reticle"></div>
-          <button type="button" class="vf-thirds-btn" id="vfThirdsToggleBtn" aria-label="Griglia terzi">⊞ 3×3</button>
+          <button type="button" class="vf-thirds-btn" id="vfThirdsToggleBtn" aria-label="Griglia terzi"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="9" y1="3" x2="9" y2="21" /><line x1="15" y1="3" x2="15" y2="21" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="3" y1="15" x2="21" y2="15" /></svg><span>3×3</span></button>
           <div class="vf-cock-badge" id="vfCockBadge">TIRA LEVA PER CARICARE</div>
 
           <div class="vf-needle-meter" id="vfNeedleMeter">
@@ -301,12 +301,12 @@
             <div class="vf-modal-box">
               <strong>Rullino Completo!</strong>
               <span id="rollFinishedSub">Riavvolgi la pellicola prima di aprire il dorso.</span>
-              <button type="button" class="btn btn-gold" id="finishRewindBtn">↺ Riavvolgi Rullino</button>
+              <button type="button" class="btn btn-gold" id="finishRewindBtn"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg><span>Riavvolgi Rullino</span></button>
             </div>
           </div>
           <div id="rewindAnimOverlay" class="vf-modal-overlay">
             <div class="vf-modal-box">
-              <div class="rewind-reel-icon">↺</div>
+              <div class="rewind-reel-icon"><svg class="al-icon al-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></div>
               <strong>Riavvolgimento in corso...</strong>
               <span id="rewindAnimSub">Recupero pellicola nel caricatore</span>
               <div class="progress-track" style="width:100%;">
@@ -335,7 +335,7 @@
               <span>Diaframma</span>
               <div style="display:flex; align-items:center; gap:5px;">
                 <strong id="apDialValue">f/4.0</strong>
-                <button type="button" class="dial-reset-btn" id="resetApertureBtn" aria-label="Reset diaframma">↺</button>
+                <button type="button" class="dial-reset-btn" id="resetApertureBtn" aria-label="Reset diaframma"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button>
               </div>
             </div>
             <div class="stepped-slider-wrap">
@@ -349,7 +349,7 @@
               <span>Otturatore</span>
               <div style="display:flex; align-items:center; gap:5px;">
                 <strong id="shDialValue">1/125s</strong>
-                <button type="button" class="dial-reset-btn" id="resetShutterBtn" aria-label="Reset otturatore">↺</button>
+                <button type="button" class="dial-reset-btn" id="resetShutterBtn" aria-label="Reset otturatore"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button>
               </div>
             </div>
             <div class="stepped-slider-wrap">
@@ -364,13 +364,13 @@
             <span>EV</span>
             <input type="range" id="camExpSlider" min="-2.0" max="2.0" step="0.5" value="0.0" />
             <span id="camExpVal">0.0</span>
-            <button type="button" class="dial-reset-btn" id="resetCamEvBtn" aria-label="Reset EV">↺</button>
+            <button type="button" class="dial-reset-btn" id="resetCamEvBtn" aria-label="Reset EV"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button>
           </div>
           <button type="button" class="wa-flash-btn" id="flashToggleBtn">
             <span class="flash-led"></span>
             <span id="flashBtnLabel">FLASH: OFF</span>
           </button>
-          <button type="button" class="dial-reset-btn" data-mute-btn aria-label="Silenzia suoni" style="width:32px; height:32px;">🔊</button>
+          <button type="button" class="dial-reset-btn" data-mute-btn aria-label="Silenzia suoni" style="width:32px; height:32px;"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></svg></button>
         </div>
 
         <div class="wa-mechanics-dock">
@@ -405,7 +405,7 @@
     <div id="view-polaroid" class="view">
       <div class="pol-onestep-head">
         <div class="pol-head-left">
-          <button type="button" class="pol-round-ctrl" id="polaroidExitBtn" aria-label="Torna alla Home">←</button>
+          <button type="button" class="pol-round-ctrl" id="polaroidExitBtn" aria-label="Torna alla Home"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg></button>
           <div class="pol-stock-pill-mini" id="polaroidVfStockTag">600 CLASSIC</div>
         </div>
         <div class="pol-head-rainbow" aria-hidden="true">
@@ -415,8 +415,8 @@
         </div>
         <div class="pol-head-right">
           <div class="pol-counter-mech" id="polaroidCounterDigit">00</div>
-          <button type="button" class="pol-pill-ctrl" id="polaroidFlashBtn">⚡ OFF</button>
-          <button type="button" class="pol-round-ctrl" id="polaroidSwitchCamBtn" aria-label="Gira camera">↻</button>
+          <button type="button" class="pol-pill-ctrl" id="polaroidFlashBtn"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" /></svg><span>OFF</span></button>
+          <button type="button" class="pol-round-ctrl" id="polaroidSwitchCamBtn" aria-label="Gira camera"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-13.66-5.66L3 8" /><path d="M3 3v5h5" /><path d="M4 13a8 8 0 0 0 13.66 5.66L21 16" /><path d="M21 21v-5h-5" /></svg></button>
         </div>
       </div>
 
@@ -430,7 +430,7 @@
                 <div class="thirds-h h1"></div><div class="thirds-h h2"></div>
               </div>
               <div class="pol-round-mask" id="polaroidRoundMask"></div>
-              <button type="button" class="vf-thirds-btn" id="polaroidThirdsToggleBtn" aria-label="Griglia terzi">⊞ 3×3</button>
+              <button type="button" class="vf-thirds-btn" id="polaroidThirdsToggleBtn" aria-label="Griglia terzi"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="9" y1="3" x2="9" y2="21" /><line x1="15" y1="3" x2="15" y2="21" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="3" y1="15" x2="21" y2="15" /></svg><span>3×3</span></button>
               <div class="pol-vf-ld-pill" title="Scuro (D) / Chiaro (L)">
                 <span>D</span>
                 <button type="button" id="polaroidLdMinus" aria-label="Più scura">−</button>
@@ -460,7 +460,7 @@
                 <button type="button" class="pop-btn pop-btn-soft pol-dev-mini-btn" id="polaroidSkipDevBtn">Completa</button>
                 <button type="button" class="pop-btn pop-btn-dark pol-dev-mini-btn" id="polaroidOpenEjectedBtn">Dedica / Sticker</button>
                 <button type="button" class="pop-btn btn-whatsapp pol-dev-mini-btn" id="polaroidEjectWhatsappBtn" style="display:none;">WhatsApp</button>
-                <button type="button" class="pop-btn pop-btn-soft pol-dev-mini-btn" id="polaroidCloseTrayBtn">Salva in Galleria ✕</button>
+                <button type="button" class="pop-btn pop-btn-soft pol-dev-mini-btn" id="polaroidCloseTrayBtn"><span>Salva in Galleria</span><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg></button>
               </div>
             </div>
           </div>
@@ -481,7 +481,7 @@
         <button type="button" class="pol-pocket-btn" id="polaroidOpenGalleryBtn" aria-label="Apri galleria Polaroid">
           <div class="pol-pocket-frame">
             <img id="polaroidPocketThumb" alt="" style="display:none;" />
-            <span class="pol-pocket-empty-ico" id="polaroidPocketEmptyIco">🖼️</span>
+            <span class="pol-pocket-empty-ico" id="polaroidPocketEmptyIco"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></svg></span>
           </div>
           <span class="pol-pocket-badge" id="polaroidPocketBadge">0</span>
         </button>
@@ -494,7 +494,7 @@
     <div id="view-polaroid-gallery" class="view">
       <header>
         <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-          <button type="button" class="btn back-nav-btn" id="polaroidGalleryBackCamBtn">← Camera</button>
+          <button type="button" class="btn back-nav-btn" id="polaroidGalleryBackCamBtn"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg><span>Camera</span></button>
           <div class="brand" style="min-width:0;">
             <h1>Istantanee Polaroid</h1>
             <span id="polaroidGallerySub">Tieni premuto per selezionare • Tocca per aprire</span>
@@ -503,17 +503,17 @@
         <button type="button" class="btn btn-gold" id="polaroidGalleryHomeBtn" style="flex-shrink:0;">Home</button>
       </header>
       <div class="sheet-toolbar" id="polaroidGalleryToolbar">
-        <button type="button" class="btn" id="polaroidSelectAllBtn">★ Tutte</button>
+        <button type="button" class="btn" id="polaroidSelectAllBtn"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2.5 14.95 8.48 21.55 9.44 16.78 14.09 17.9 20.66 12 17.56 6.1 20.66 7.22 14.09 2.45 9.44 9.05 8.48 12 2.5" fill="currentColor" /></svg><span>Tutte</span></button>
         <button type="button" class="btn btn-gold-outline" id="polaroidSaveSelectedBtn">Salva Selezionate (0)</button>
         <button type="button" class="btn btn-gold" id="polaroidSaveAllBtn">Salva Tutte (HD)</button>
-        <button type="button" class="btn gallery-trash-btn" id="polaroidGalleryTrashBtn" aria-label="Seleziona ed elimina">🗑</button>
+        <button type="button" class="btn gallery-trash-btn" id="polaroidGalleryTrashBtn" aria-label="Seleziona ed elimina"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6" /><path d="M14 11v6" /></svg></button>
       </div>
       <div class="multi-select-toolbar" id="polaroidMultiToolbar" style="display:none;">
         <span class="multi-count-pill" id="polaroidMultiCount">0 selezionate</span>
         <button type="button" class="pop-mini-btn" id="polaroidMultiSelectAllBtn">Tutte</button>
-        <button type="button" class="pop-btn pop-btn-dark multi-save-btn" id="polaroidMultiSaveBtn">💾 Salva</button>
-        <button type="button" class="pop-btn pop-btn-danger multi-del-btn" id="polaroidMultiDeleteBtn">🗑 Cancella</button>
-        <button type="button" class="pop-mini-btn multi-cancel-btn" id="polaroidMultiCancelBtn" aria-label="Esci da selezione">✕</button>
+        <button type="button" class="pop-btn pop-btn-dark multi-save-btn" id="polaroidMultiSaveBtn"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg><span>Salva</span></button>
+        <button type="button" class="pop-btn pop-btn-danger multi-del-btn" id="polaroidMultiDeleteBtn"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6" /><path d="M14 11v6" /></svg><span>Cancella</span></button>
+        <button type="button" class="pop-mini-btn multi-cancel-btn" id="polaroidMultiCancelBtn" aria-label="Esci da selezione"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg></button>
       </div>
       <div class="scroll-body">
         <div id="polaroidGalleryEmpty" style="font-size:12px; color:#6b655c; text-align:center; padding:30px 10px;">
@@ -529,7 +529,7 @@
     <div id="view-disposable-load" class="view pop-light-view">
       <header class="pop-modal-header">
         <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-          <button type="button" class="pop-round-back" id="backHomeFromDisposableBtn" aria-label="Home">←</button>
+          <button type="button" class="pop-round-back" id="backHomeFromDisposableBtn" aria-label="Home"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg></button>
           <div class="pop-modal-title" style="min-width:0;">
             <h1>Usa &amp; Getta</h1>
             <span>Ogni epoca ha corpo macchina e resa ottica</span>
@@ -549,12 +549,12 @@
             <div class="exp-pill" data-count="36">36 Pose<span>Viaggio</span></div>
           </div>
           <button type="button" class="pop-btn pop-btn-accent" id="startVintageCamBtn" style="padding:13px; font-size:13px;">
-            ⚡ Carica Macchinetta Usa &amp; Getta
+            <svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" /></svg><span>Carica Macchinetta Usa &amp; Getta</span>
           </button>
         </div>
         <div class="pop-card" id="vintageArchiveCard">
           <div class="pop-card-title">
-            <span>🎞️ Rullini Usa &amp; Getta Sviluppati</span>
+            <span class="al-inline-ico"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2" /><line x1="7" y1="4" x2="7" y2="20" /><line x1="17" y1="4" x2="17" y2="20" /><line x1="2" y1="12" x2="22" y2="12" /><line x1="2" y1="8" x2="7" y2="8" /><line x1="2" y1="16" x2="7" y2="16" /><line x1="17" y1="8" x2="22" y2="8" /><line x1="17" y1="16" x2="22" y2="16" /></svg><span>Rullini Usa &amp; Getta Sviluppati</span></span>
             <span id="vintageArchiveCount" style="color:#6b655c;">0 rullini</span>
           </div>
           <div id="vintageArchiveEmptyMsg" style="font-size:11.5px; color:#6b655c; text-align:center; padding:6px 0;">
@@ -571,7 +571,7 @@
     <div id="view-vintage-camera" class="view" data-era="1990s">
       <div class="vintage-top-bar">
         <div style="display:flex; align-items:center; gap:7px;">
-          <button type="button" class="disp-round-ctrl" id="vintageExitBtn" aria-label="Home">←</button>
+          <button type="button" class="disp-round-ctrl" id="vintageExitBtn" aria-label="Home"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg></button>
           <div class="vintage-era-pill" id="vintageTopEraBadge">ANNI '90</div>
         </div>
         <div class="disp-counter-window">
@@ -587,7 +587,7 @@
             <div class="thirds-v v1"></div><div class="thirds-v v2"></div>
             <div class="thirds-h h1"></div><div class="thirds-h h2"></div>
           </div>
-          <button type="button" class="vf-thirds-btn" id="vintageThirdsToggleBtn" aria-label="Griglia terzi">⊞ 3×3</button>
+          <button type="button" class="vf-thirds-btn" id="vintageThirdsToggleBtn" aria-label="Griglia terzi"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="9" y1="3" x2="9" y2="21" /><line x1="15" y1="3" x2="15" y2="21" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="3" y1="15" x2="21" y2="15" /></svg><span>3×3</span></button>
           <div class="vf-cock-badge" id="vintageCockBadge">GIRA ROTELLA PER CARICARE</div>
           <button type="button" class="vintage-focus-badge" id="vintageFocusBadge">📏 1m–∞</button>
           <div class="vintage-vf-badge" id="vintageVfEraLabel">ANNI '90 • 30mm f/10</div>
@@ -597,12 +597,12 @@
             <div class="vf-modal-box">
               <strong>Rullino Usa &amp; Getta Completo!</strong>
               <span id="vintageFinishedSub">Tutte le pose sono pronte. Riavvolgi e sviluppa.</span>
-              <button type="button" class="btn btn-gold" id="vintageFinishRewindBtn">↺ Riavvolgi e Sviluppa</button>
+              <button type="button" class="btn btn-gold" id="vintageFinishRewindBtn"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg><span>Riavvolgi e Sviluppa</span></button>
             </div>
           </div>
           <div id="vintageDevAnimOverlay" class="vf-modal-overlay">
             <div class="vf-modal-box">
-              <div class="rewind-reel-icon">↺</div>
+              <div class="rewind-reel-icon"><svg class="al-icon al-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></div>
               <strong>Sviluppo Rullino in corso...</strong>
               <span id="vintageDevAnimSub">Preparazione provini...</span>
               <div class="progress-track" style="width:100%;">
@@ -612,7 +612,7 @@
           </div>
           <div id="vintageFallbackMsg" style="display:none; position:absolute; inset:20px; text-align:center; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:#d6cfc2; font-size:11px;">
             <strong style="color:#fff;">Mirino Live non attivo</strong>
-            <span>Gira la rotella e usa <b>📷 Carica</b> qui sotto!</span>
+            <span>Gira la rotella e usa <b>Carica</b> qui sotto!</span>
           </div>
         </div>
       </div>
@@ -622,17 +622,17 @@
           <button type="button" class="vintage-chip active" id="vintageDateBtn">📅 Data: Era</button>
           <button type="button" class="disp-flash-charge-btn" id="vintageFlashChargeBtn">
             <span class="neon-ready-led" id="vintageFlashNeonLed"></span>
-            <span id="vintageFlashLabel">⚡ CARICA FLASH</span>
+            <span id="vintageFlashLabel" class="al-inline-ico"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" /></svg><span>CARICA FLASH</span></span>
           </button>
         </div>
         <div class="vintage-decade-strip" id="vintageQuickDecadeStrip"></div>
         <div class="vintage-shoot-dock">
           <div class="disp-left-stack">
             <label class="disp-action-pill" style="cursor:pointer;">
-              📷 Carica
+              <svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" /><circle cx="12" cy="13" r="4" /></svg><span>Carica</span>
               <input type="file" id="vintageGalleryInput" accept="image/*" multiple />
             </label>
-            <button type="button" class="disp-action-pill" id="vintageSwitchCamBtn">↻ Gira Cam</button>
+            <button type="button" class="disp-action-pill" id="vintageSwitchCamBtn"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-13.66-5.66L3 8" /><path d="M3 3v5h5" /><path d="M4 13a8 8 0 0 0 13.66 5.66L21 16" /><path d="M21 21v-5h-5" /></svg><span>Gira Cam</span></button>
           </div>
           <div class="shutter-assembly">
             <button type="button" class="vintage-shutter-btn locked" id="vintageShutterBtn" aria-label="Scatta Usa e Getta"></button>
@@ -660,7 +660,7 @@
     <div id="view-vintage-lab" class="view pop-light-view">
       <header class="pop-modal-header">
         <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-          <button type="button" class="pop-round-back" id="vintageLabBackBtn" aria-label="Archivio">←</button>
+          <button type="button" class="pop-round-back" id="vintageLabBackBtn" aria-label="Archivio"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg></button>
           <div class="pop-modal-title" style="min-width:0;">
             <h1 id="vintageLabTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Rullino Usa &amp; Getta</h1>
             <span id="vintageLabSubtitle">Tieni premuto per selezionare • Tocca per modificare</span>
@@ -669,17 +669,17 @@
         <button type="button" class="pop-pill-btn" id="vintageLabHomeBtn" style="flex-shrink:0;">Home</button>
       </header>
       <div class="sheet-toolbar pop-light-toolbar" id="vintageToolbar">
-        <button type="button" class="btn" id="vintageSelectAllBtn">★ Tutte</button>
+        <button type="button" class="btn" id="vintageSelectAllBtn"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2.5 14.95 8.48 21.55 9.44 16.78 14.09 17.9 20.66 12 17.56 6.1 20.66 7.22 14.09 2.45 9.44 9.05 8.48 12 2.5" fill="currentColor" /></svg><span>Tutte</span></button>
         <button type="button" class="btn btn-gold-outline" id="vintageSaveSelectedBtn">Salva Selezionate (0)</button>
         <button type="button" class="btn btn-gold" id="vintageSaveAllBtn">Salva Tutte</button>
-        <button type="button" class="btn gallery-trash-btn" id="vintageLabTrashBtn" aria-label="Seleziona ed elimina">🗑</button>
+        <button type="button" class="btn gallery-trash-btn" id="vintageLabTrashBtn" aria-label="Seleziona ed elimina"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6" /><path d="M14 11v6" /></svg></button>
       </div>
       <div class="multi-select-toolbar" id="vintageMultiToolbar" style="display:none;">
         <span class="multi-count-pill" id="vintageMultiCount">0 selezionate</span>
         <button type="button" class="pop-mini-btn" id="vintageMultiSelectAllBtn">Tutte</button>
-        <button type="button" class="pop-btn pop-btn-dark multi-save-btn" id="vintageMultiSaveBtn">💾 Salva</button>
-        <button type="button" class="pop-btn pop-btn-danger multi-del-btn" id="vintageMultiDeleteBtn">🗑 Cancella</button>
-        <button type="button" class="pop-mini-btn multi-cancel-btn" id="vintageMultiCancelBtn" aria-label="Esci da selezione">✕</button>
+        <button type="button" class="pop-btn pop-btn-dark multi-save-btn" id="vintageMultiSaveBtn"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg><span>Salva</span></button>
+        <button type="button" class="pop-btn pop-btn-danger multi-del-btn" id="vintageMultiDeleteBtn"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6" /><path d="M14 11v6" /></svg><span>Cancella</span></button>
+        <button type="button" class="pop-mini-btn multi-cancel-btn" id="vintageMultiCancelBtn" aria-label="Esci da selezione"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg></button>
       </div>
       <div class="scroll-body pop-light-bacheca">
         <div id="vintageLabEmpty" style="font-size:12px; color:#6b655c; text-align:center; padding:30px 10px;">
@@ -695,7 +695,7 @@
     <div id="view-darkroom" class="view">
       <header>
         <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-          <button type="button" class="btn back-nav-btn" id="darkroomHomeBtn">← Home</button>
+          <button type="button" class="btn back-nav-btn" id="darkroomHomeBtn"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg><span>Home</span></button>
           <div class="brand" style="min-width:0;">
             <h1 style="color:#ff6b5b;">Camera Oscura</h1>
             <span>Bagno Chimico, Sviluppo &amp; Imperfezioni Casuali</span>
@@ -746,7 +746,7 @@
     <div id="view-contact" class="view">
       <header>
         <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-          <button type="button" class="btn back-nav-btn" id="csBackArchiveBtn">← Archivio</button>
+          <button type="button" class="btn back-nav-btn" id="csBackArchiveBtn"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg><span>Archivio</span></button>
           <div class="brand" style="min-width:0;">
             <h1 id="csTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tavolo Luminoso</h1>
             <span id="csSubtitle">Tocca un negativo per ispezionarlo</span>
@@ -755,8 +755,8 @@
         <button type="button" class="btn btn-gold" id="newRollFromCsBtn" style="flex-shrink:0;">Home</button>
       </header>
       <div class="sheet-toolbar" id="csToolbar">
-        <button type="button" class="btn" id="csSelectAllBtn">★ Tutte</button>
-        <button type="button" class="btn" id="csExportSheetBtn" title="Esporta Foglio Provini con matita rossa sui preferiti">🎞 Foglio Provini</button>
+        <button type="button" class="btn" id="csSelectAllBtn"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2.5 14.95 8.48 21.55 9.44 16.78 14.09 17.9 20.66 12 17.56 6.1 20.66 7.22 14.09 2.45 9.44 9.05 8.48 12 2.5" fill="currentColor" /></svg><span>Tutte</span></button>
+        <button type="button" class="btn" id="csExportSheetBtn" title="Esporta Foglio Provini con matita rossa sui preferiti"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2" /><line x1="7" y1="4" x2="7" y2="20" /><line x1="17" y1="4" x2="17" y2="20" /><line x1="2" y1="12" x2="22" y2="12" /><line x1="2" y1="8" x2="7" y2="8" /><line x1="2" y1="16" x2="7" y2="16" /><line x1="17" y1="8" x2="22" y2="8" /><line x1="17" y1="16" x2="22" y2="16" /></svg><span>Foglio Provini</span></button>
         <button type="button" class="btn btn-gold-outline" id="csSaveSelectedBtn">Stampa (0)</button>
         <button type="button" class="btn btn-gold" id="csSaveAllBtn">Stampa Tutte</button>
       </div>
@@ -781,7 +781,7 @@
   <div id="settingsModal" class="full-modal pop-light-modal">
     <header class="pop-modal-header">
       <div style="display:flex; align-items:center; gap:10px;">
-        <button type="button" class="pop-round-back" id="closeSettingsModalBtn" aria-label="Indietro">←</button>
+        <button type="button" class="pop-round-back" id="closeSettingsModalBtn" aria-label="Indietro"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg></button>
         <div class="pop-modal-title">
           <h1>Impostazioni &amp; Memoria</h1>
           <span>Backup, pulizia spazio e Lab Emulsioni</span>
@@ -790,13 +790,13 @@
     </header>
     <div class="scroll-body pop-modal-body">
       <div class="pop-card">
-        <div class="pop-card-title"><span>🎞️ Laboratorio Pellicole 35mm</span></div>
+        <div class="pop-card-title"><span class="al-inline-ico"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2" /><line x1="7" y1="4" x2="7" y2="20" /><line x1="17" y1="4" x2="17" y2="20" /><line x1="2" y1="12" x2="22" y2="12" /><line x1="2" y1="8" x2="7" y2="8" /><line x1="2" y1="16" x2="7" y2="16" /><line x1="17" y1="8" x2="22" y2="8" /><line x1="17" y1="16" x2="22" y2="16" /></svg><span>Laboratorio Pellicole 35mm</span></span></div>
         <p class="pop-card-desc">Crea o personalizza emulsioni senza mai sovrascrivere gli originali.</p>
         <button type="button" class="pop-btn pop-btn-dark" id="openLabFromLoadBtn">Apri Lab Pellicole</button>
       </div>
       <div class="pop-card" id="storageCard">
         <div class="pop-card-title">
-          <span>💾 Gestione Memoria &amp; Backup</span>
+          <span class="al-inline-ico"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg><span>Gestione Memoria &amp; Backup</span></span>
           <span class="pop-usage-badge" id="storageUsageBadge">0.0 MB</span>
         </div>
         <div id="storageBreakdown" class="pop-card-desc">Calcolo spazio occupato...</div>
@@ -823,14 +823,14 @@
           <strong>Scegli Modello &amp; Cornice</strong>
           <small id="polaroidSpecBadge">88.5×107.5mm • Bianca</small>
         </div>
-        <button type="button" class="pop-round-close" id="polaroidPackCloseBtn" aria-label="Chiudi">✕</button>
+        <button type="button" class="pop-round-close" id="polaroidPackCloseBtn" aria-label="Chiudi"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg></button>
       </div>
       <span class="pol-pack-label">PELLICOLA POLAROID</span>
       <div class="pol-stock-grid" id="polaroidStockStrip"></div>
       <span class="pol-pack-label">CORNICE</span>
       <div class="pol-frame-grid" id="polaroidFrameStrip"></div>
       <label class="pol-upload-full-btn">
-        📷 Carica una foto dalla Galleria
+        <svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" /><circle cx="12" cy="13" r="4" /></svg><span>Carica una foto dalla Galleria</span>
         <input type="file" id="polaroidGalleryInput" accept="image/*" />
       </label>
     </div>
@@ -839,15 +839,15 @@
   <div id="polaroidDetailModal" class="full-modal pop-light-modal">
     <header class="pop-modal-header">
       <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
-        <button type="button" class="pop-round-back" id="polaroidDetailCloseBtn" aria-label="Indietro">←</button>
+        <button type="button" class="pop-round-back" id="polaroidDetailCloseBtn" aria-label="Indietro"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg></button>
         <div class="pop-modal-title" style="min-width:0;">
           <h1 id="polaroidDetailTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Polaroid</h1>
           <span id="polaroidDetailMeta">Piena risoluzione</span>
         </div>
       </div>
       <div style="display:flex; gap:5px; align-items:center; flex-shrink:0;">
-        <button type="button" class="pop-hdr-btn pop-hdr-soft" id="polaroidDetailStarBtn" aria-label="Preferita">☆</button>
-        <button type="button" class="pop-hdr-btn pop-hdr-danger" id="polaroidDeleteShotBtn" aria-label="Elimina Polaroid">🗑</button>
+        <button type="button" class="pop-hdr-btn pop-hdr-soft" id="polaroidDetailStarBtn" aria-label="Preferita"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2.5 14.95 8.48 21.55 9.44 16.78 14.09 17.9 20.66 12 17.56 6.1 20.66 7.22 14.09 2.45 9.44 9.05 8.48 12 2.5" /></svg></button>
+        <button type="button" class="pop-hdr-btn pop-hdr-danger" id="polaroidDeleteShotBtn" aria-label="Elimina Polaroid"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6" /><path d="M14 11v6" /></svg></button>
         <button type="button" class="pop-hdr-btn btn-whatsapp" id="polaroidDetailWhatsappBtn">WhatsApp</button>
         <button type="button" class="pop-hdr-btn pop-hdr-dark" id="polaroidDetailSaveBtn">Salva</button>
       </div>
@@ -857,18 +857,18 @@
       <button type="button" class="pop-btn pop-btn-accent" id="polaroidDetailCompleteDevBtn" style="padding:5px 10px; font-size:10.5px;">Completa ora</button>
     </div>
     <div class="print-stage pol-light-stage" id="polaroidDetailStage">
-      <button type="button" class="detail-nav-arrow left" id="polaroidPrevBtn" aria-label="Polaroid precedente">‹</button>
+      <button type="button" class="detail-nav-arrow left" id="polaroidPrevBtn" aria-label="Polaroid precedente"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg></button>
       <canvas id="polaroidDetailCanvas"></canvas>
-      <button type="button" class="detail-nav-arrow right" id="polaroidNextBtn" aria-label="Polaroid successiva">›</button>
+      <button type="button" class="detail-nav-arrow right" id="polaroidNextBtn" aria-label="Polaroid successiva"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg></button>
     </div>
     <div class="pol-sticker-bar" id="polaroidSelectedStickerBar" style="display:none;">
       <span class="pol-sticker-bar-lbl">Sticker:</span>
       <button type="button" class="pop-mini-btn" id="polStickerBorderToggleBtn">Bordo: ON</button>
       <button type="button" class="pop-mini-btn" id="polStickerSmallerBtn" aria-label="Rimpicciolisci">−</button>
       <button type="button" class="pop-mini-btn" id="polStickerBiggerBtn" aria-label="Ingrandisci">+</button>
-      <button type="button" class="pop-mini-btn" id="polStickerRotLeftBtn" aria-label="Ruota sinistra">↺</button>
-      <button type="button" class="pop-mini-btn" id="polStickerRotRightBtn" aria-label="Ruota destra">↻</button>
-      <button type="button" class="pop-mini-btn danger" id="polStickerDeleteBtn" aria-label="Rimuovi sticker">✕</button>
+      <button type="button" class="pop-mini-btn" id="polStickerRotLeftBtn" aria-label="Ruota sinistra"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button>
+      <button type="button" class="pop-mini-btn" id="polStickerRotRightBtn" aria-label="Ruota destra"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" /></svg></button>
+      <button type="button" class="pop-mini-btn danger" id="polStickerDeleteBtn" aria-label="Rimuovi sticker"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg></button>
     </div>
     <div class="pol-editor-panel">
       <div class="pol-editor-tabs">
@@ -907,19 +907,19 @@
     <div class="pol-share-sheet pop-share-light">
       <div class="pol-share-header">
         <strong>Condividi Polaroid via WhatsApp</strong>
-        <button type="button" class="pop-round-close" id="polaroidShareCloseBtn" aria-label="Chiudi">✕</button>
+        <button type="button" class="pop-round-close" id="polaroidShareCloseBtn" aria-label="Chiudi"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg></button>
       </div>
       <p class="pol-share-sub">Scegli come inviare la Polaroid:</p>
       <button type="button" class="pol-share-option whatsapp-primary" id="polaroidShareAsPhotoBtn">
-        <span class="pol-share-ico">🖼️</span>
+        <span class="pol-share-ico"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></svg></span>
         <div><strong>Invia come Foto (JPEG HD)</strong><small>Subito visibile in chat</small></div>
       </button>
       <button type="button" class="pol-share-option" id="polaroidShareAsDocBtn">
-        <span class="pol-share-ico">📄</span>
+        <span class="pol-share-ico"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /></svg></span>
         <div><strong>Invia come Documento (PDF • Qualità 100%)</strong><small>Nessuna compressione WhatsApp</small></div>
       </button>
       <button type="button" class="pol-share-option" id="polaroidShareSaveJpgBtn">
-        <span class="pol-share-ico">💾</span>
+        <span class="pol-share-ico"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg></span>
         <div><strong>Salva JPG originale</strong><small>Scarica sul dispositivo</small></div>
       </button>
     </div>
@@ -928,33 +928,33 @@
   <div id="vintageDetailModal" class="full-modal pop-light-modal">
     <header class="pop-modal-header">
       <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
-        <button type="button" class="pop-round-back" id="vintageDetailCloseBtn" aria-label="Indietro">←</button>
+        <button type="button" class="pop-round-back" id="vintageDetailCloseBtn" aria-label="Indietro"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg></button>
         <div class="pop-modal-title" style="min-width:0;">
           <h1 id="vintageDetailTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Scatto Usa &amp; Getta</h1>
           <span id="vintageDetailMeta">Anni '90</span>
         </div>
       </div>
       <div style="display:flex; gap:5px; align-items:center; flex-shrink:0;">
-        <button type="button" class="pop-hdr-btn pop-hdr-soft" id="vintageDetailStarBtn" aria-label="Preferita">☆</button>
-        <button type="button" class="pop-hdr-btn pop-hdr-danger" id="vintageDeleteShotBtn" aria-label="Elimina foto">🗑</button>
+        <button type="button" class="pop-hdr-btn pop-hdr-soft" id="vintageDetailStarBtn" aria-label="Preferita"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2.5 14.95 8.48 21.55 9.44 16.78 14.09 17.9 20.66 12 17.56 6.1 20.66 7.22 14.09 2.45 9.44 9.05 8.48 12 2.5" /></svg></button>
+        <button type="button" class="pop-hdr-btn pop-hdr-danger" id="vintageDeleteShotBtn" aria-label="Elimina foto"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6" /><path d="M14 11v6" /></svg></button>
         <button type="button" class="pop-hdr-btn pop-hdr-dark" id="vintageDetailSaveBtn">Salva</button>
       </div>
     </header>
     <div class="print-stage pol-light-stage" id="vintageDetailStage">
-      <button type="button" class="detail-nav-arrow left" id="vintagePrevBtn" aria-label="Foto precedente">‹</button>
+      <button type="button" class="detail-nav-arrow left" id="vintagePrevBtn" aria-label="Foto precedente"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg></button>
       <canvas id="vintageDetailCanvas" style="max-width:100%; max-height:100%; object-fit:contain; box-shadow:0 12px 35px rgba(24,24,27,0.28);"></canvas>
-      <button type="button" class="detail-nav-arrow right" id="vintageNextBtn" aria-label="Foto successiva">›</button>
+      <button type="button" class="detail-nav-arrow right" id="vintageNextBtn" aria-label="Foto successiva"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg></button>
     </div>
     <div class="vintage-editor-panel pop-light-editor">
       <div class="vintage-editor-top">
-        <button type="button" class="pop-mini-btn active" id="vEditEffectsToggle">🎞️ Pellicola: ON</button>
+        <button type="button" class="pop-mini-btn active" id="vEditEffectsToggle"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2" /><line x1="7" y1="4" x2="7" y2="20" /><line x1="17" y1="4" x2="17" y2="20" /><line x1="2" y1="12" x2="22" y2="12" /><line x1="2" y1="8" x2="7" y2="8" /><line x1="2" y1="16" x2="7" y2="16" /><line x1="17" y1="8" x2="22" y2="8" /><line x1="17" y1="16" x2="22" y2="16" /></svg><span>Pellicola: ON</span></button>
         <button type="button" class="pop-mini-btn active" id="vEditDateToggle">📅 Data: ON</button>
         <button type="button" class="pop-mini-btn" id="vEditRerollBtn">🎲 Random</button>
         <button type="button" class="pop-mini-btn" id="vEditResetBtn">🧹 Pulisci</button>
       </div>
       <div class="geom-actions-row">
-        <button type="button" class="pop-mini-btn" id="vEditRotateCCWBtn">↺ Ruota -90°</button>
-        <button type="button" class="pop-mini-btn" id="vEditRotateCWBtn">↻ Ruota +90°</button>
+        <button type="button" class="pop-mini-btn" id="vEditRotateCCWBtn"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg><span>Ruota -90°</span></button>
+        <button type="button" class="pop-mini-btn" id="vEditRotateCWBtn"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" /></svg><span>Ruota +90°</span></button>
       </div>
       <div class="vintage-decade-strip" id="vEditDecadeStrip"></div>
       <div class="vintage-editor-sliders">
@@ -975,23 +975,23 @@
   <div id="negativeModal" class="full-modal">
     <header>
       <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
-        <button type="button" class="btn back-nav-btn" id="negModalCloseBtn">← Negativi</button>
+        <button type="button" class="btn back-nav-btn" id="negModalCloseBtn"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg><span>Negativi</span></button>
         <div class="brand" style="min-width:0;">
           <h1 id="negModalTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Negativo #01</h1>
           <span id="negModalMeta">Tavolo Luminoso</span>
         </div>
       </div>
       <div style="display:flex; gap:5px; flex-shrink:0;">
-        <button type="button" class="btn" id="negModalStarBtn" aria-label="Preferita" style="padding:7px 9px;">☆</button>
+        <button type="button" class="btn" id="negModalStarBtn" aria-label="Preferita" style="padding:7px 9px;"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2.5 14.95 8.48 21.55 9.44 16.78 14.09 17.9 20.66 12 17.56 6.1 20.66 7.22 14.09 2.45 9.44 9.05 8.48 12 2.5" /></svg></button>
         <button type="button" class="btn" id="negModalResetZoomBtn" style="padding:7px 8px; display:none;">1:1</button>
       </div>
     </header>
     <div class="neg-carousel-stage" id="negModalStage">
-      <button type="button" class="neg-nav-arrow left" id="negPrevBtn" aria-label="Precedente">‹</button>
+      <button type="button" class="neg-nav-arrow left" id="negPrevBtn" aria-label="Precedente"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg></button>
       <div class="neg-viewport" id="negViewport">
         <img id="negModalImg" alt="Negativo sviluppato" draggable="false" />
       </div>
-      <button type="button" class="neg-nav-arrow right" id="negNextBtn" aria-label="Successivo">›</button>
+      <button type="button" class="neg-nav-arrow right" id="negNextBtn" aria-label="Successivo"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg></button>
       <div class="neg-zoom-badge" id="negZoomBadge">1.0×</div>
     </div>
     <div class="neg-modal-footer">
@@ -1008,14 +1008,14 @@
   <div id="printModal">
     <header>
       <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
-        <button type="button" class="btn back-nav-btn" id="closePrintBtn">← Indietro</button>
+        <button type="button" class="btn back-nav-btn" id="closePrintBtn"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg><span>Indietro</span></button>
         <div class="brand" style="min-width:0;">
           <h1 id="printFrameTitle" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Stampa #01</h1>
           <span id="printExifMeta">f/4 • 1/125s</span>
         </div>
       </div>
       <div style="display:flex; gap:5px; align-items:center; flex-shrink:0;">
-        <button type="button" class="btn btn-gold-outline" id="headerRotate90Btn" aria-label="Ruota 90 gradi" style="padding:7px 8px;">↻ 90°</button>
+        <button type="button" class="btn btn-gold-outline" id="headerRotate90Btn" aria-label="Ruota 90 gradi" style="padding:7px 8px;"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" /></svg><span>90°</span></button>
         <button type="button" class="btn btn-gold" id="downloadPrintBtn" style="padding:7px 10px;">Salva Stampa</button>
       </div>
     </header>
@@ -1062,13 +1062,13 @@
           <button type="button" class="btn btn-gold-outline" id="prAutoCropBtn">📐 Auto-Crop: ON</button>
         </div>
         <div class="geom-actions-row">
-          <button class="btn btn-gold-outline" id="prRotate90Btn" type="button">↻ Ruota 90°</button>
+          <button class="btn btn-gold-outline" id="prRotate90Btn" type="button"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" /></svg><span>Ruota 90°</span></button>
           <button class="btn" id="prResetGeomBtn" type="button">Reset Inquadratura</button>
         </div>
-        <div class="slider-row"><label>Zoom Testa</label><input type="range" id="prZoomSlider" min="1.0" max="3.0" step="0.05" value="1.0" /><span id="prZoomVal">1.00x</span><button type="button" class="slider-reset-btn" data-reset-print="zoom" aria-label="Reset zoom">↺</button></div>
-        <div class="slider-row"><label>Rotazione 360°</label><input type="range" id="prRotSlider" min="0" max="360" step="1" value="0" /><span id="prRotVal">0°</span><button type="button" class="slider-reset-btn" data-reset-print="rotation" aria-label="Reset rotazione">↺</button></div>
-        <div class="slider-row"><label>Timer Lampada</label><input type="range" id="prTimeSlider" min="2" max="45" step="0.5" value="12" /><span id="prTimeVal">12.0s</span><button type="button" class="slider-reset-btn" data-reset-print="time" aria-label="Reset timer">↺</button></div>
-        <div class="slider-row"><label>Diaframma Ob.</label><input type="range" id="prLensApSlider" min="0" max="5" step="1" value="3" /><span id="prLensApVal">f/8.0</span><button type="button" class="slider-reset-btn" data-reset-print="enlargerApIdx" aria-label="Reset apertura">↺</button></div>
+        <div class="slider-row"><label>Zoom Testa</label><input type="range" id="prZoomSlider" min="1.0" max="3.0" step="0.05" value="1.0" /><span id="prZoomVal">1.00x</span><button type="button" class="slider-reset-btn" data-reset-print="zoom" aria-label="Reset zoom"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
+        <div class="slider-row"><label>Rotazione 360°</label><input type="range" id="prRotSlider" min="0" max="360" step="1" value="0" /><span id="prRotVal">0°</span><button type="button" class="slider-reset-btn" data-reset-print="rotation" aria-label="Reset rotazione"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
+        <div class="slider-row"><label>Timer Lampada</label><input type="range" id="prTimeSlider" min="2" max="45" step="0.5" value="12" /><span id="prTimeVal">12.0s</span><button type="button" class="slider-reset-btn" data-reset-print="time" aria-label="Reset timer"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
+        <div class="slider-row"><label>Diaframma Ob.</label><input type="range" id="prLensApSlider" min="0" max="5" step="1" value="3" /><span id="prLensApVal">f/8.0</span><button type="button" class="slider-reset-btn" data-reset-print="enlargerApIdx" aria-label="Reset apertura"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
 
         <div id="bwOpticalFilterBlock" class="enlarger-subblock">
           <div class="card-title"><span>Filtro Ottico B&amp;N</span></div>
@@ -1076,15 +1076,15 @@
         </div>
         <div id="bwGradeBlock" class="enlarger-subblock">
           <div class="card-title"><span>Filtro Multigrade (00–5)</span></div>
-          <div class="slider-row"><label>Filtro Grado</label><input type="range" id="prGradeSlider" min="0" max="5" step="0.5" value="2.5" /><span id="prGradeVal">Gr. 2.5</span><button type="button" class="slider-reset-btn" data-reset-print="grade" aria-label="Reset grado">↺</button></div>
+          <div class="slider-row"><label>Filtro Grado</label><input type="range" id="prGradeSlider" min="0" max="5" step="0.5" value="2.5" /><span id="prGradeVal">Gr. 2.5</span><button type="button" class="slider-reset-btn" data-reset-print="grade" aria-label="Reset grado"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
         </div>
         <div id="ra4HeadBlock" class="enlarger-subblock">
           <div class="card-title"><span>Testa Dicromatica C/M/Y</span></div>
           <button type="button" class="btn btn-gold-outline" id="prLightingShiftBtn" style="display:none; width:100%; font-size:11px;">💡 Luce: Tungsteno (85B OFF)</button>
           <div class="param-explain" id="ra4PhysicsExplain"></div>
-          <div class="slider-row"><label>Ciano (C)</label><input type="range" id="prCyanSlider" min="-40" max="40" step="1" value="0" /><span id="prCyanVal">0 C</span><button type="button" class="slider-reset-btn" data-reset-print="cyan" aria-label="Reset ciano">↺</button></div>
-          <div class="slider-row"><label>Magenta (M)</label><input type="range" id="prMagSlider" min="-40" max="40" step="1" value="0" /><span id="prMagVal">0 M</span><button type="button" class="slider-reset-btn" data-reset-print="mag" aria-label="Reset magenta">↺</button></div>
-          <div class="slider-row"><label>Giallo (Y)</label><input type="range" id="prYelSlider" min="-40" max="40" step="1" value="0" /><span id="prYelVal">0 Y</span><button type="button" class="slider-reset-btn" data-reset-print="yel" aria-label="Reset giallo">↺</button></div>
+          <div class="slider-row"><label>Ciano (C)</label><input type="range" id="prCyanSlider" min="-40" max="40" step="1" value="0" /><span id="prCyanVal">0 C</span><button type="button" class="slider-reset-btn" data-reset-print="cyan" aria-label="Reset ciano"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
+          <div class="slider-row"><label>Magenta (M)</label><input type="range" id="prMagSlider" min="-40" max="40" step="1" value="0" /><span id="prMagVal">0 M</span><button type="button" class="slider-reset-btn" data-reset-print="mag" aria-label="Reset magenta"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
+          <div class="slider-row"><label>Giallo (Y)</label><input type="range" id="prYelSlider" min="-40" max="40" step="1" value="0" /><span id="prYelVal">0 Y</span><button type="button" class="slider-reset-btn" data-reset-print="yel" aria-label="Reset giallo"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
         </div>
         <div id="bwTonerBlock" class="enlarger-subblock">
           <div class="card-title"><span>Viraggio (Toner)</span></div>
@@ -1094,9 +1094,9 @@
             <option value="2">Seppia al Solfuro</option>
             <option value="3">Cianotipia</option>
           </select>
-          <div class="slider-row" id="tonerIntRow" style="display:none;"><label>Intensità</label><input type="range" id="prTonerIntSlider" min="0" max="1" step="0.05" value="0.6" /><span id="prTonerIntVal">60%</span><button type="button" class="slider-reset-btn" data-reset-print="tonerAmount" aria-label="Reset viraggio">↺</button></div>
+          <div class="slider-row" id="tonerIntRow" style="display:none;"><label>Intensità</label><input type="range" id="prTonerIntSlider" min="0" max="1" step="0.05" value="0.6" /><span id="prTonerIntVal">60%</span><button type="button" class="slider-reset-btn" data-reset-print="tonerAmount" aria-label="Reset viraggio"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
         </div>
-        <div class="slider-row"><label>Bruciatura</label><input type="range" id="prBurnSlider" min="0" max="1" step="0.05" value="0.08" /><span id="prBurnVal">8%</span><button type="button" class="slider-reset-btn" data-reset-print="burn" aria-label="Reset bruciatura">↺</button></div>
+        <div class="slider-row"><label>Bruciatura</label><input type="range" id="prBurnSlider" min="0" max="1" step="0.05" value="0.08" /><span id="prBurnVal">8%</span><button type="button" class="slider-reset-btn" data-reset-print="burn" aria-label="Reset bruciatura"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
       </div>
       <div class="print-tab-body" id="tab-defects">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1108,19 +1108,19 @@
         </div>
         <div class="defect-box" id="boxPrLeaks">
           <div class="toggle-row" id="prToggleLeaks"><div class="toggle-info"><strong>Light Leaks</strong><small>Infiltrazione nel dorso</small></div><div class="toggle-pill"></div></div>
-          <div class="defect-intensity-row"><label>Impatto</label><input type="range" id="prLeakInt" min="0" max="1" step="0.05" value="0" /><span id="prLeakIntVal">0%</span><button type="button" class="slider-reset-btn" data-reset-defect="lightLeak" aria-label="Reset light leaks">↺</button></div>
+          <div class="defect-intensity-row"><label>Impatto</label><input type="range" id="prLeakInt" min="0" max="1" step="0.05" value="0" /><span id="prLeakIntVal">0%</span><button type="button" class="slider-reset-btn" data-reset-defect="lightLeak" aria-label="Reset light leaks"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
         </div>
         <div class="defect-box" id="boxPrChem">
           <div class="toggle-row" id="prToggleChem"><div class="toggle-info"><strong>Macchie Chimiche</strong><small>Aloni e colature</small></div><div class="toggle-pill"></div></div>
-          <div class="defect-intensity-row"><label>Impatto</label><input type="range" id="prChemInt" min="0" max="1" step="0.05" value="0" /><span id="prChemIntVal">0%</span><button type="button" class="slider-reset-btn" data-reset-defect="chemStain" aria-label="Reset macchie">↺</button></div>
+          <div class="defect-intensity-row"><label>Impatto</label><input type="range" id="prChemInt" min="0" max="1" step="0.05" value="0" /><span id="prChemIntVal">0%</span><button type="button" class="slider-reset-btn" data-reset-defect="chemStain" aria-label="Reset macchie"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
         </div>
         <div class="defect-box" id="boxPrAged">
           <div class="toggle-row" id="prToggleAgedPaper"><div class="toggle-info"><strong>Carta Invecchiata</strong><small>Patina ossidata e foxing</small></div><div class="toggle-pill"></div></div>
-          <div class="defect-intensity-row"><label>Impatto</label><input type="range" id="prAgedInt" min="0" max="1" step="0.05" value="0" /><span id="prAgedIntVal">0%</span><button type="button" class="slider-reset-btn" data-reset-defect="agedPaper" aria-label="Reset patina">↺</button></div>
+          <div class="defect-intensity-row"><label>Impatto</label><input type="range" id="prAgedInt" min="0" max="1" step="0.05" value="0" /><span id="prAgedIntVal">0%</span><button type="button" class="slider-reset-btn" data-reset-defect="agedPaper" aria-label="Reset patina"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
         </div>
         <div class="defect-box" id="boxPrScratches">
           <div class="toggle-row" id="prToggleScratches"><div class="toggle-info"><strong>Polvere &amp; Pieghe</strong><small>Usura carta e pulviscolo</small></div><div class="toggle-pill"></div></div>
-          <div class="defect-intensity-row"><label>Impatto</label><input type="range" id="prScratchInt" min="0" max="1" step="0.05" value="0" /><span id="prScratchIntVal">0%</span><button type="button" class="slider-reset-btn" data-reset-defect="scratches" aria-label="Reset polvere">↺</button></div>
+          <div class="defect-intensity-row"><label>Impatto</label><input type="range" id="prScratchInt" min="0" max="1" step="0.05" value="0" /><span id="prScratchIntVal">0%</span><button type="button" class="slider-reset-btn" data-reset-defect="scratches" aria-label="Reset polvere"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
         </div>
       </div>
       <div class="print-tab-body" id="tab-finish">
@@ -1129,10 +1129,10 @@
           <button type="button" class="btn btn-gold-outline" data-border="none">Senza Bordo</button>
           <button type="button" class="btn" data-border="white">Bordo Bianco</button>
         </div>
-        <div class="slider-row" id="borderThicknessRow" style="display:none;"><label>Spessore</label><input type="range" id="prBorderThickSlider" min="0.02" max="0.18" step="0.01" value="0.06" /><span id="prBorderThickVal">6%</span><button type="button" class="slider-reset-btn" data-reset-print="borderThickness" aria-label="Reset spessore">↺</button></div>
+        <div class="slider-row" id="borderThicknessRow" style="display:none;"><label>Spessore</label><input type="range" id="prBorderThickSlider" min="0.02" max="0.18" step="0.01" value="0.06" /><span id="prBorderThickVal">6%</span><button type="button" class="slider-reset-btn" data-reset-print="borderThickness" aria-label="Reset spessore"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
         <div class="card-title"><span>Grana Pellicola &amp; Fibra Carta</span></div>
-        <div class="slider-row"><label>Grana Film</label><input type="range" id="prGrainSlider" min="0.5" max="1.6" step="0.05" value="1.0" /><span id="prGrainVal">100%</span><button type="button" class="slider-reset-btn" data-reset-print="grainScale" aria-label="Reset grana">↺</button></div>
-        <div class="slider-row"><label>Fibra Carta</label><input type="range" id="prPaperTexSlider" min="0" max="2.0" step="0.1" value="1.0" /><span id="prPaperTexVal">100%</span><button type="button" class="slider-reset-btn" data-reset-print="paperTexScale" aria-label="Reset fibra">↺</button></div>
+        <div class="slider-row"><label>Grana Film</label><input type="range" id="prGrainSlider" min="0.5" max="1.6" step="0.05" value="1.0" /><span id="prGrainVal">100%</span><button type="button" class="slider-reset-btn" data-reset-print="grainScale" aria-label="Reset grana"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
+        <div class="slider-row"><label>Fibra Carta</label><input type="range" id="prPaperTexSlider" min="0" max="2.0" step="0.1" value="1.0" /><span id="prPaperTexVal">100%</span><button type="button" class="slider-reset-btn" data-reset-print="paperTexScale" aria-label="Reset fibra"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
       </div>
       <div class="print-footer-hint"><span>Tieni premuto = originale • Ogni stampa viene salvata automaticamente sul fotogramma</span></div>
     </div>
@@ -1141,7 +1141,7 @@
   <div id="labModal" class="full-modal">
     <header>
       <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-        <button type="button" class="btn back-nav-btn" id="cancelLabModalBtn">← Indietro</button>
+        <button type="button" class="btn back-nav-btn" id="cancelLabModalBtn"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg><span>Indietro</span></button>
         <div class="brand" style="min-width:0;"><h1>Lab Emulsioni</h1><span>Clona e personalizza senza toccare gli originali</span></div>
       </div>
       <div style="display:flex; gap:5px; flex-shrink:0;">
@@ -1185,19 +1185,19 @@
       </div>
       <div class="lab-section">
         <h3>Sensitometria &amp; Colore</h3>
-        <div class="slider-row"><label>Toe (Neri)</label><input type="range" id="edToe" min="0" max="0.06" step="0.002" /><span id="vToe"></span><button type="button" class="slider-reset-btn" data-reset-lab="toe" aria-label="Reset toe">↺</button></div>
-        <div class="slider-row"><label>Roll-off Luci</label><input type="range" id="edShoulder" min="0.05" max="0.90" step="0.02" /><span id="vShoulder"></span><button type="button" class="slider-reset-btn" data-reset-lab="shoulder" aria-label="Reset roll-off">↺</button></div>
-        <div class="slider-row"><label>Contrasto</label><input type="range" id="edContrast" min="0.05" max="0.85" step="0.02" /><span id="vContrast"></span><button type="button" class="slider-reset-btn" data-reset-lab="contrast" aria-label="Reset contrasto">↺</button></div>
-        <div class="slider-row"><label>Temp. (B↔Y)</label><input type="range" id="edTemp" min="-0.35" max="0.35" step="0.01" /><span id="vTemp"></span><button type="button" class="slider-reset-btn" data-reset-lab="temp" aria-label="Reset temperatura">↺</button></div>
-        <div class="slider-row"><label>Tinta (G↔M)</label><input type="range" id="edTint" min="-0.25" max="0.25" step="0.01" /><span id="vTint"></span><button type="button" class="slider-reset-btn" data-reset-lab="tint" aria-label="Reset tinta">↺</button></div>
-        <div class="slider-row"><label>Saturazione</label><input type="range" id="edSat" min="0.50" max="1.45" step="0.02" /><span id="vSat"></span><button type="button" class="slider-reset-btn" data-reset-lab="saturation" aria-label="Reset saturazione">↺</button></div>
+        <div class="slider-row"><label>Toe (Neri)</label><input type="range" id="edToe" min="0" max="0.06" step="0.002" /><span id="vToe"></span><button type="button" class="slider-reset-btn" data-reset-lab="toe" aria-label="Reset toe"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
+        <div class="slider-row"><label>Roll-off Luci</label><input type="range" id="edShoulder" min="0.05" max="0.90" step="0.02" /><span id="vShoulder"></span><button type="button" class="slider-reset-btn" data-reset-lab="shoulder" aria-label="Reset roll-off"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
+        <div class="slider-row"><label>Contrasto</label><input type="range" id="edContrast" min="0.05" max="0.85" step="0.02" /><span id="vContrast"></span><button type="button" class="slider-reset-btn" data-reset-lab="contrast" aria-label="Reset contrasto"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
+        <div class="slider-row"><label>Temp. (B↔Y)</label><input type="range" id="edTemp" min="-0.35" max="0.35" step="0.01" /><span id="vTemp"></span><button type="button" class="slider-reset-btn" data-reset-lab="temp" aria-label="Reset temperatura"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
+        <div class="slider-row"><label>Tinta (G↔M)</label><input type="range" id="edTint" min="-0.25" max="0.25" step="0.01" /><span id="vTint"></span><button type="button" class="slider-reset-btn" data-reset-lab="tint" aria-label="Reset tinta"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
+        <div class="slider-row"><label>Saturazione</label><input type="range" id="edSat" min="0.50" max="1.45" step="0.02" /><span id="vSat"></span><button type="button" class="slider-reset-btn" data-reset-lab="saturation" aria-label="Reset saturazione"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
       </div>
       <div class="lab-section">
         <h3>Ottica, Halation &amp; Grana</h3>
-        <div class="slider-row"><label>Halation</label><input type="range" id="edHalation" min="0" max="2.0" step="0.05" /><span id="vHalation"></span><button type="button" class="slider-reset-btn" data-reset-lab="halation" aria-label="Reset halation">↺</button></div>
-        <div class="slider-row"><label>Bloom Ottico</label><input type="range" id="edBloom" min="0" max="0.80" step="0.02" /><span id="vBloom"></span><button type="button" class="slider-reset-btn" data-reset-lab="bloom" aria-label="Reset bloom">↺</button></div>
-        <div class="slider-row"><label>Grana</label><input type="range" id="edGrain" min="0" max="0.10" step="0.002" /><span id="vGrain"></span><button type="button" class="slider-reset-btn" data-reset-lab="grain" aria-label="Reset grana">↺</button></div>
-        <div class="slider-row"><label>Dim. Grana</label><input type="range" id="edGrainSize" min="0.8" max="2.4" step="0.05" /><span id="vGrainSize"></span><button type="button" class="slider-reset-btn" data-reset-lab="grainSize" aria-label="Reset dim grana">↺</button></div>
+        <div class="slider-row"><label>Halation</label><input type="range" id="edHalation" min="0" max="2.0" step="0.05" /><span id="vHalation"></span><button type="button" class="slider-reset-btn" data-reset-lab="halation" aria-label="Reset halation"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
+        <div class="slider-row"><label>Bloom Ottico</label><input type="range" id="edBloom" min="0" max="0.80" step="0.02" /><span id="vBloom"></span><button type="button" class="slider-reset-btn" data-reset-lab="bloom" aria-label="Reset bloom"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
+        <div class="slider-row"><label>Grana</label><input type="range" id="edGrain" min="0" max="0.10" step="0.002" /><span id="vGrain"></span><button type="button" class="slider-reset-btn" data-reset-lab="grain" aria-label="Reset grana"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
+        <div class="slider-row"><label>Dim. Grana</label><input type="range" id="edGrainSize" min="0.8" max="2.4" step="0.05" /><span id="vGrainSize"></span><button type="button" class="slider-reset-btn" data-reset-lab="grainSize" aria-label="Reset dim grana"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button></div>
       </div>
       <div class="lab-section">
         <h3>Ricetta JSON (Import / Export)</h3>
@@ -1214,21 +1214,21 @@
   <div id="diagModal" class="full-modal pop-light-modal">
     <header class="pop-modal-header">
       <div style="display:flex; align-items:center; gap:10px;">
-        <button type="button" class="pop-round-back" id="closeDiagBtn" aria-label="Indietro">←</button>
+        <button type="button" class="pop-round-back" id="closeDiagBtn" aria-label="Indietro"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg></button>
         <div class="pop-modal-title"><h1>Info &amp; Test Fotocamera</h1><span>Guida, motore GPU e sensore</span></div>
       </div>
     </header>
     <div class="scroll-body pop-modal-body">
       <div class="pop-card">
-        <div class="pop-card-title"><span>📸 Analog Lab v5.0 — Le 3 Fotocamere</span></div>
+        <div class="pop-card-title"><span class="al-inline-ico"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" /><circle cx="12" cy="13" r="4" /></svg><span>Analog Lab v5.0 — Le 3 Fotocamere</span></span></div>
         <div class="diag-modes-list">
-          <div><b>📷 Polaroid:</b> sviluppo 3D accelerabile sventolando o scuotendo il telefono, sticker pinch/ruota a 2 dita, dedica con 10 font e PDF WhatsApp non compresso.</div>
-          <div><b>⚡ Usa &amp; Getta:</b> 6 decadi ('40–'90) con corpo macchina e datario storici, rotella progressiva e salvataggio non distruttivo.</div>
-          <div><b>🎞️ Pellicole 35mm:</b> esposimetro lineare, leva trascinabile, Camera Oscura, Tavolo Luminoso con Foglio Provini esportabile e Ingranditore con filtri ottici B&amp;N e confronto Prima/Dopo.</div>
+          <div><b>Polaroid:</b> sviluppo 3D accelerabile sventolando o scuotendo il telefono, sticker pinch/ruota a 2 dita, dedica con 10 font e PDF WhatsApp non compresso.</div>
+          <div><b>Usa &amp; Getta:</b> 6 decadi ('40–'90) con corpo macchina e datario storici, rotella progressiva e salvataggio non distruttivo.</div>
+          <div><b>Pellicole 35mm:</b> esposimetro lineare, leva trascinabile, Camera Oscura, Tavolo Luminoso con Foglio Provini esportabile e Ingranditore con filtri ottici B&amp;N e confronto Prima/Dopo.</div>
         </div>
       </div>
       <div class="pop-card">
-        <div class="pop-card-title"><span>📱 Stato Dispositivo</span></div>
+        <div class="pop-card-title"><span>Stato Dispositivo</span></div>
         <div class="diag-grid">
           <div class="diag-stat"><small>HTTPS Sicuro</small><strong id="diagHttps">—</strong></div>
           <div class="diag-stat"><small>Fotocamere</small><strong id="diagCams">—</strong></div>
@@ -1238,7 +1238,7 @@
         </div>
       </div>
       <div class="pop-card">
-        <div class="pop-card-title"><span>⚡ Test Sensore &amp; Benchmark GPU</span></div>
+        <div class="pop-card-title"><span class="al-inline-ico"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" /></svg><span>Test Sensore &amp; Benchmark GPU</span></span></div>
         <div class="diag-grid">
           <div class="diag-stat"><small>Risoluzione Sensore</small><strong id="diagSensorRes">Non testato</strong></div>
           <div class="diag-stat"><small>Tempo Render 3200px</small><strong id="diagGpuTime">Non testato</strong></div>

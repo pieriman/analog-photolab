@@ -68,6 +68,7 @@ import {
   waitPaint,
   withTimeout
 } from "./utils";
+import { iconSvg, setButtonIcon, setStarButtonState } from "./icons";
 
 export interface DisposableHost {
   switchView: (viewId: ViewId) => void;
@@ -618,7 +619,7 @@ function updateVintageFlashButtonUI(): void {
     vintageFlashState = "off";
     btn.classList.remove("charging", "ready");
     btn.disabled = true;
-    lbl.textContent = "⚡ FLASH N/D";
+    lbl.innerHTML = `${iconSvg("flash", "al-icon-xs")}<span>FLASH N/D</span>`;
     return;
   }
   btn.disabled = false;
@@ -628,9 +629,9 @@ function updateVintageFlashButtonUI(): void {
     lbl.textContent = "CARICA FLASH...";
   } else if (vintageFlashState === "ready") {
     btn.classList.add("ready");
-    lbl.textContent = `⚡ ${fCap.label} PRONTO`;
+    lbl.innerHTML = `${iconSvg("flash", "al-icon-xs")}<span>${fCap.label} PRONTO</span>`;
   } else {
-    lbl.textContent = "⚡ CARICA FLASH";
+    lbl.innerHTML = `${iconSvg("flash", "al-icon-xs")}<span>CARICA FLASH</span>`;
   }
 }
 
@@ -1146,7 +1147,10 @@ function updateVintageSelectionUI(): void {
   const allBtn = document.getElementById("vintageSelectAllBtn");
   const trashBtn = document.getElementById("vintageLabTrashBtn") as HTMLButtonElement | null;
   if (selBtn) selBtn.textContent = `Salva Selezionate (${starCount})`;
-  if (allBtn) allBtn.textContent = currentVintageRoll.frames.length > 0 && starCount === currentVintageRoll.frames.length ? "☆ Deseleziona" : "★ Tutte";
+  if (allBtn) {
+    const allStarred = currentVintageRoll.frames.length > 0 && starCount === currentVintageRoll.frames.length;
+    setButtonIcon(allBtn, allStarred ? "star" : "starFilled", allStarred ? "Deseleziona" : "Tutte");
+  }
   if (trashBtn) trashBtn.disabled = currentVintageRoll.frames.length === 0;
 }
 
@@ -1187,7 +1191,7 @@ async function openVintageLabRoll(): Promise<void> {
       const starBtn = document.createElement("button");
       starBtn.type = "button";
       starBtn.className = "frame-star-btn" + (frame.starred ? " active" : "");
-      starBtn.textContent = frame.starred ? "★" : "☆";
+      setStarButtonState(starBtn, frame.starred);
       starBtn.setAttribute("aria-label", frame.starred ? "Rimuovi stella" : "Metti stella");
       starBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
@@ -1195,7 +1199,7 @@ async function openVintageLabRoll(): Promise<void> {
         await saveVintageFrame(frame);
         cell.classList.toggle("starred", frame.starred);
         starBtn.classList.toggle("active", frame.starred);
-        starBtn.textContent = frame.starred ? "★" : "☆";
+        setStarButtonState(starBtn, frame.starred);
         updateVintageSelectionUI();
       });
 
@@ -1216,7 +1220,7 @@ async function openVintageLabRoll(): Promise<void> {
       metaRow.className = "frame-meta-row";
       const numSpan = document.createElement("span");
       numSpan.className = "frame-num";
-      numSpan.textContent = `${String(frame.number).padStart(2, "0")}${frame.flash ? " ⚡" : ""}`;
+      numSpan.innerHTML = `${String(frame.number).padStart(2, "0")}${frame.flash ? ` ${iconSvg("flash", "al-icon-xs")}` : ""}`;
       const edit = ensureFrameVintageEdit(frame);
       const editDec = getActiveVintageDecade(edit.decadeId || frame.decadeId);
       const tagEl = document.createElement("em");
@@ -1303,14 +1307,14 @@ function syncVintageEditorUI(frame: VintageFrameRecord): void {
 
   const starBtn = document.getElementById("vintageDetailStarBtn");
   if (starBtn) {
-    starBtn.textContent = frame.starred ? "★" : "☆";
+    setStarButtonState(starBtn, frame.starred);
     starBtn.style.backgroundColor = frame.starred ? "#f4b400" : "";
     starBtn.style.color = frame.starred ? "#14120e" : "";
   }
 
   const effBtn = document.getElementById("vEditEffectsToggle");
   if (effBtn) {
-    effBtn.textContent = edit.enabled ? "🎞️ Pellicola: ON" : "🎞️ Pellicola: OFF";
+    setButtonIcon(effBtn, "film", edit.enabled ? "Pellicola: ON" : "Pellicola: OFF");
     effBtn.classList.toggle("active", edit.enabled);
   }
   const dateBtn = document.getElementById("vEditDateToggle");

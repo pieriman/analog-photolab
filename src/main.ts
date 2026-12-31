@@ -11,7 +11,7 @@ import "./styles/main.css";
 import { registerSW } from "virtual:pwa-register";
 import type { ViewId } from "./types";
 import { getAudioCtx, syncMuteButtons, toggleAudioMute } from "./audio";
-import { createDefaultFrameDefects, getFilms } from "./catalog";
+import { VINTAGE_DECADES, createDefaultFrameDefects, getFilms, resolveFilmBrandTheme } from "./catalog";
 import {
   analyzeAndPickBestCamera,
   applyHyperfocal1mConstraint,
@@ -122,9 +122,22 @@ function cleanupStaleBackGuardOnHome(): void {
   } catch { /* ignore */ }
 }
 
+function triggerViewFx(el: HTMLElement | null, className: string): void {
+  if (!el) return;
+  el.classList.remove(className);
+  void el.offsetWidth;
+  el.classList.add(className);
+}
+
 function switchView(viewId: ViewId): void {
   document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-  document.getElementById(viewId)?.classList.add("active");
+  const target = document.getElementById(viewId);
+  target?.classList.add("active");
+  if (viewId === "view-darkroom") {
+    triggerViewFx(target, "safelight-enter");
+  } else if (viewId === "view-contact") {
+    triggerViewFx(target, "lamp-warmup");
+  }
   if (viewId !== "view-camera" && viewId !== "view-vintage-camera" && viewId !== "view-polaroid") {
     stopCamera().catch(() => {});
     stop35mmMeter();
@@ -140,7 +153,7 @@ async function refreshStorageSummary(): Promise<void> {
   const breakdown = document.getElementById("storageBreakdown");
   const quickVal = document.getElementById("homeStorageQuickVal");
   if (badge) badge.textContent = `${mb} MB`;
-  if (quickVal) quickVal.textContent = `${mb} MB • Gestisci ⚙️`;
+  if (quickVal) quickVal.textContent = `${mb} MB • Gestisci`;
   if (breakdown) {
     breakdown.textContent = `${sum.rollCount} rullini 35mm • ${sum.polaroidCount} Polaroid • ${sum.vintageRollCount} Usa & Getta • ${sum.totalFrames} scatti (★ ${sum.starredCount}, ✓ ${sum.savedCount})`;
   }
@@ -161,17 +174,39 @@ async function refreshHomeStatus(): Promise<void> {
   const rCta = document.getElementById("homeRollsCta");
   const rArchBtn = document.getElementById("homeRollsArchiveBtn");
 
+  const current35Roll = activeRoll || rewoundRoll;
   if (rCard && rBadge && rCta) {
-    rCard.classList.toggle("has-active-roll", !!(activeRoll || rewoundRoll));
-    if (activeRoll) {
+    rCard.classList.toggle("has-active-roll", !!current35Roll);
+    const canBody = document.getElementById("homeSlrCanisterBody");
+    const canText = document.getElementById("homeSlrCanisterText");
+    const slrDot = document.getElementById("homeSlrAccentDot");
+    const slrKnob = document.getElementById("homeSlrAccentKnob");
+
+    if (current35Roll) {
+      const theme = resolveFilmBrandTheme(current35Roll.film);
+      rCard.style.setProperty("--slr-accent", theme.color);
+      rCard.style.setProperty("--slr-accent-text", theme.text);
+      rCard.style.setProperty("--slr-accent-ring", theme.color);
+      if (canBody) canBody.setAttribute("fill", theme.color);
+      if (canText) canText.setAttribute("fill", theme.text);
+      if (slrDot) slrDot.setAttribute("fill", theme.color);
+      if (slrKnob) slrKnob.setAttribute("fill", theme.color);
       rBadge.classList.add("live");
-      rBadge.textContent = `● ${String(activeRoll.frames.length).padStart(2, "0")}/${activeRoll.capacity}`;
-      rCta.textContent = `Riprendi ${activeRoll.film.name} →`;
-    } else if (rewoundRoll) {
-      rBadge.classList.add("live");
-      rBadge.textContent = "● Camera Oscura";
-      rCta.textContent = "Sviluppa Rullino →";
+      if (activeRoll) {
+        rBadge.textContent = `● ${String(activeRoll.frames.length).padStart(2, "0")}/${activeRoll.capacity}`;
+        rCta.textContent = `Riprendi ${activeRoll.film.name} →`;
+      } else {
+        rBadge.textContent = "● Camera Oscura";
+        rCta.textContent = "Sviluppa Rullino →";
+      }
     } else {
+      rCard.style.removeProperty("--slr-accent");
+      rCard.style.removeProperty("--slr-accent-text");
+      rCard.style.removeProperty("--slr-accent-ring");
+      if (canBody) canBody.setAttribute("fill", "#f4b400");
+      if (canText) canText.setAttribute("fill", "#14120e");
+      if (slrDot) slrDot.setAttribute("fill", "#e0a13c");
+      if (slrKnob) slrKnob.setAttribute("fill", "#e0a13c");
       rBadge.classList.remove("live");
       rBadge.textContent = "Pronto";
       rCta.textContent = "Apri 35mm →";
@@ -193,11 +228,37 @@ async function refreshHomeStatus(): Promise<void> {
 
   if (dCard && dBadge && dCta) {
     dCard.classList.toggle("has-active-roll", !!activeV);
+    const dispLensRing = document.getElementById("homeDispLensRing");
+    const dispIsoTag = document.getElementById("homeDispIsoTag");
+    const dispShutter = document.getElementById("homeDispShutterBtn");
+    const dispYearText = document.getElementById("homeDispIsoText");
+
     if (activeV) {
+      const dec = VINTAGE_DECADES.find((d) => d.id === activeV.decadeId) ?? VINTAGE_DECADES[VINTAGE_DECADES.length - 1];
+      dCard.style.setProperty("--disp-accent", dec.color);
+      dCard.style.setProperty("--disp-accent-text", dec.textColor);
+      dCard.style.setProperty("--disp-accent-ring", dec.color);
+      if (dispLensRing) dispLensRing.setAttribute("stroke", dec.color);
+      if (dispIsoTag) dispIsoTag.setAttribute("fill", dec.color);
+      if (dispShutter) dispShutter.setAttribute("fill", dec.color);
+      if (dispYearText) {
+        dispYearText.setAttribute("fill", dec.textColor);
+        dispYearText.textContent = dec.yearStamp;
+      }
       dBadge.classList.add("live");
       dBadge.textContent = `● ${String(activeV.frames.length).padStart(2, "0")}/${activeV.capacity}`;
-      dCta.textContent = "Riprendi Usa & Getta →";
+      dCta.textContent = `Riprendi ${dec.name} →`;
     } else {
+      dCard.style.removeProperty("--disp-accent");
+      dCard.style.removeProperty("--disp-accent-text");
+      dCard.style.removeProperty("--disp-accent-ring");
+      if (dispLensRing) dispLensRing.setAttribute("stroke", "#ff6a2b");
+      if (dispIsoTag) dispIsoTag.setAttribute("fill", "#ff6a2b");
+      if (dispShutter) dispShutter.setAttribute("fill", "#ff6a2b");
+      if (dispYearText) {
+        dispYearText.setAttribute("fill", "#ffffff");
+        dispYearText.textContent = "800";
+      }
       dBadge.classList.remove("live");
       dBadge.textContent = "Pronto";
       dCta.textContent = "Carica Usa & Getta →";

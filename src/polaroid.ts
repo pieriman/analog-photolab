@@ -60,6 +60,7 @@ import {
   waitPaint,
   withTimeout
 } from "./utils";
+import { iconSvg, setButtonIcon, setStarButtonState } from "./icons";
 
 export interface PolaroidHost {
   switchView: (viewId: ViewId) => void;
@@ -777,9 +778,9 @@ function updatePolaroidUI(): void {
     if (!fCap.available && polaroidFlashEnabled) polaroidFlashEnabled = false;
     flashBtn.classList.toggle("active", polaroidFlashEnabled && fCap.available);
     flashBtn.disabled = !fCap.available && hasStream;
-    flashBtn.textContent = hasStream && !fCap.available
-      ? "⚡ N/D"
-      : (!polaroidFlashEnabled ? "⚡ OFF" : `⚡ ${fCap.label}`);
+    flashBtn.innerHTML = `${iconSvg("flash", "al-icon-xs")}<span>${hasStream && !fCap.available
+      ? "N/D"
+      : (!polaroidFlashEnabled ? "OFF" : fCap.label)}</span>`;
   }
 
   const stockStrip = document.getElementById("polaroidStockStrip");
@@ -945,7 +946,7 @@ function startLivePolaroidDevelopment(
   if (waBtn) waBtn.style.display = "none";
   if (closeTrayBtn) {
     closeTrayBtn.style.display = "inline-flex";
-    closeTrayBtn.textContent = "Salva in Galleria ✕";
+    closeTrayBtn.innerHTML = `<span>Salva in Galleria</span>${iconSvg("close", "al-icon-xs")}`;
   }
 
   canvas.width = 340;
@@ -986,7 +987,7 @@ function startLivePolaroidDevelopment(
           drawDevelopingPhotoRegion(canvas.getContext("2d")!, activePreview, 0, 0, canvas.width, canvas.height, 1.0, stock.film.mode === "bw");
           statusTxt.textContent = `Pronta • ${savedShot.width}×${savedShot.height}px`;
           if (waBtn) waBtn.style.display = "inline-flex";
-          if (closeTrayBtn) closeTrayBtn.textContent = "Scatta ancora ✕";
+          if (closeTrayBtn) closeTrayBtn.innerHTML = `<span>Scatta ancora</span>${iconSvg("close", "al-icon-xs")}`;
         }
       } catch { /* ignore */ }
     }
@@ -1020,7 +1021,7 @@ function startLivePolaroidDevelopment(
     drawDevelopingPhotoRegion(ctx, activePreview, 0, 0, canvas.width, canvas.height, 1.0, stock.film.mode === "bw");
     chin.textContent = stock.name;
     skipBtn.style.display = "none";
-    if (closeTrayBtn) closeTrayBtn.textContent = "Scatta ancora ✕";
+    if (closeTrayBtn) closeTrayBtn.innerHTML = `<span>Scatta ancora</span>${iconSvg("close", "al-icon-xs")}`;
 
     if (!livePolActiveShot) {
       statusTxt.textContent = "Finalizzazione HD...";
@@ -1239,7 +1240,10 @@ async function updatePolaroidSelectionUI(): Promise<void> {
   const allBtn = document.getElementById("polaroidSelectAllBtn");
   const trashBtn = document.getElementById("polaroidGalleryTrashBtn") as HTMLButtonElement | null;
   if (selBtn) selBtn.textContent = `Salva Selezionate (${starCount})`;
-  if (allBtn) allBtn.textContent = shots.length > 0 && starCount === shots.length ? "☆ Deseleziona" : "★ Tutte";
+  if (allBtn) {
+    const allStarred = shots.length > 0 && starCount === shots.length;
+    setButtonIcon(allBtn, allStarred ? "star" : "starFilled", allStarred ? "Deseleziona" : "Tutte");
+  }
   if (trashBtn) trashBtn.disabled = shots.length === 0;
 }
 
@@ -1247,7 +1251,7 @@ export async function openPolaroidGallery(origin: ViewId | null = null): Promise
   stopGalleryDevTicker();
   if (origin) polaroidGalleryOrigin = origin;
   const backBtn = document.getElementById("polaroidGalleryBackCamBtn");
-  if (backBtn) backBtn.textContent = polaroidGalleryOrigin === "view-home" ? "← Home" : "← Camera";
+  if (backBtn) setButtonIcon(backBtn, "arrowLeft", polaroidGalleryOrigin === "view-home" ? "Home" : "Camera");
 
   await waitPolaroidSaveQueue();
   const shots = await getAllPolaroidShots();
@@ -1323,7 +1327,7 @@ export async function openPolaroidGallery(origin: ViewId | null = null): Promise
       const starBtn = document.createElement("button");
       starBtn.type = "button";
       starBtn.className = "frame-star-btn" + (shot.starred ? " active" : "");
-      starBtn.textContent = shot.starred ? "★" : "☆";
+      setStarButtonState(starBtn, shot.starred);
       starBtn.setAttribute("aria-label", shot.starred ? "Rimuovi dai preferiti" : "Aggiungi ai preferiti");
       starBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
@@ -1332,7 +1336,7 @@ export async function openPolaroidGallery(origin: ViewId | null = null): Promise
         // Aggiornamento in-place senza ricostruire l'intera griglia! (BUG-12c)
         cell.classList.toggle("starred", shot.starred);
         starBtn.classList.toggle("active", shot.starred);
-        starBtn.textContent = shot.starred ? "★" : "☆";
+        setStarButtonState(starBtn, shot.starred);
         updatePolaroidSelectionUI().catch(() => {});
       });
       cell.appendChild(starBtn);
@@ -1353,7 +1357,7 @@ export async function openPolaroidGallery(origin: ViewId | null = null): Promise
       metaRow.className = "frame-meta-row";
       const numSpan = document.createElement("span");
       numSpan.className = "frame-num";
-      numSpan.textContent = `${stock.tag}${shot.flash ? " ⚡" : ""}`;
+      numSpan.innerHTML = `${stock.tag}${shot.flash ? ` ${iconSvg("flash", "al-icon-xs")}` : ""}`;
       metaRow.appendChild(numSpan);
       cell.appendChild(metaRow);
 
@@ -1641,7 +1645,7 @@ function syncPolaroidEditorControlsUI(): void {
 
   const starBtn = document.getElementById("polaroidDetailStarBtn");
   if (starBtn) {
-    starBtn.textContent = shot.starred ? "★" : "☆";
+    setStarButtonState(starBtn, shot.starred);
     starBtn.style.backgroundColor = shot.starred ? "#f4b400" : "";
     starBtn.style.color = shot.starred ? "#14120e" : "";
   }

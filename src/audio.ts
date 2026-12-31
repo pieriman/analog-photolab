@@ -4,6 +4,8 @@
    + pitch progressivo sulla rotella Usa & Getta
    ========================================================= */
 
+import { iconSvg } from "./icons";
+
 const MUTE_KEY = "analog_lab_muted_v5";
 let muted = localStorage.getItem(MUTE_KEY) === "1";
 let sharedAudioCtx: AudioContext | null = null;
@@ -26,7 +28,7 @@ export function toggleAudioMute(): boolean {
 export function syncMuteButtons(): void {
   document.querySelectorAll<HTMLElement>("[data-mute-btn]").forEach((btn) => {
     btn.classList.toggle("muted", muted);
-    btn.textContent = muted ? "🔇" : "🔊";
+    btn.innerHTML = iconSvg(muted ? "volumeOff" : "volumeOn");
     btn.setAttribute("aria-label", muted ? "Riattiva suoni fotocamera" : "Silenzia suoni fotocamera");
     btn.title = muted ? "Suoni disattivati (tocca per attivare)" : "Suoni attivi (tocca per silenziare)";
   });
