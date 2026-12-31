@@ -1791,7 +1791,7 @@ export function initDisposableModule(callbacks: DisposableHost): void {
     exitVintageMultiMode();
     await exportVintageFrames(chosen, `${currentVintageRoll.decadeId}-selezionate`);
   });
-  vOn("vintageMultiDeleteBtn", async () => {
+  vOn("vintageMultiDeleteBtn", "click", async () => {
     if (!currentVintageRoll || !vintageSelectedIndices.size) return;
     const ok = await showConfirm("Elimina foto", `Eliminare definitivamente ${vintageSelectedIndices.size} foto da questo rullino?`, {
       confirmText: "Elimina",
