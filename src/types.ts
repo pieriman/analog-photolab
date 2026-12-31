@@ -14,7 +14,7 @@ export type ViewId =
 export type CameraMode35mm = "AUTO" | "AV" | "TV" | "M";
 export type FacingMode = "environment" | "user";
 export type FlashHardwareMode = "none" | "screen" | "flash" | "torch";
-export type VintageDecadeId = "1940s" | "1950s" | "1960s" | "1970s" | "1980s" | "1990s";
+export type VintageDecadeId = "1940s" | "1950s" | "1960s" | "1970s" | "1980s" | "1990s" | "1999";
 export type VintageDateMode = "era" | "today" | "off";
 export type StampStyle =
   | "archival-stamp"
@@ -22,7 +22,8 @@ export type StampStyle =
   | "mod-geometric"
   | "retro-groovy"
   | "quartz"
-  | "compact-lcd";
+  | "compact-lcd"
+  | "y2k-quartz";
 
 export type Mat3 = [
   number, number, number,
@@ -330,6 +331,7 @@ export interface VintageDecade {
   color: string;
   textColor: string;
   stampColor: string;
+  leakMode?: 0 | 1 | 2;
   evBase: number;
   optics: {
     ca: number;
@@ -494,7 +496,7 @@ export interface RenderParams {
   testStrip?: boolean;
 
   negativeMode?: 0 | 1 | 2;
-  leakMode?: 0 | 1;
+  leakMode?: 0 | 1 | 2;
   defectSeed?: number;
   lightLeak?: number;
   chemStain?: number;

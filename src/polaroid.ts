@@ -46,12 +46,14 @@ import {
   toggleThirdsVisible
 } from "./camera";
 import { MAX_TEX, renderFilmPipeline } from "./webgl/engine";
-import { playPolaroidEjectSound, vibrateLight } from "./audio";
+import { playLockedShutterTick, playPolaroidEjectSound, vibrateLight } from "./audio";
 import { hideBusy, showBusy, showConfirm, showToast, updateBusy } from "./ui";
 import {
   attachBlobToImage,
+  blendDoubleExposure,
   canvasToBlob,
   closeBitmapIfNeeded,
+  createMxGhostObjectUrl,
   downloadImagesBatch,
   downloadSingleBlob,
   loadFastThumbnailSource,
@@ -83,8 +85,84 @@ let selectedPolaroidFrameId = localStorage.getItem("analog_photolab_pol_frame") 
 let polaroidLdEV = 0.0;
 let polaroidFlashEnabled = false;
 let polaroidCapturing = false;
+let polMxMode = false;
+let polMxFirstCanvas: HTMLCanvasElement | null = null;
+let polMxFirstFlashFired = false;
+let polMxGhostUrl: string | null = null;
 let polaroidGalleryOrigin: ViewId = "view-polaroid";
 let activePolaroidDetailId: string | null = null;
+
+function updatePolaroidMxUI(): void {
+  const btn = document.getElementById("polaroidMxBtn");
+  const pending = !!polMxFirstCanvas;
+  if (btn) {
+    btn.classList.toggle("active", polMxMode && !pending);
+    btn.classList.toggle("armed-second", pending);
+    btn.setAttribute("aria-pressed", polMxMode ? "true" : "false");
+    btn.textContent = pending ? "MX 1/2" : "MX";
+  }
+  const ghost = document.getElementById("polaroidDoubleExpGhost") as HTMLImageElement | null;
+  if (ghost) ghost.classList.toggle("visible", pending && !!polMxGhostUrl);
+}
+
+function clearPolaroidMxState(resetToggle = false): void {
+  if (polMxGhostUrl) {
+    URL.revokeObjectURL(polMxGhostUrl);
+    polMxGhostUrl = null;
+  }
+  const ghost = document.getElementById("polaroidDoubleExpGhost") as HTMLImageElement | null;
+  if (ghost) {
+    ghost.classList.remove("visible");
+    ghost.removeAttribute("src");
+  }
+  if (polMxFirstCanvas) {
+    polMxFirstCanvas.width = 0;
+    polMxFirstCanvas.height = 0;
+    polMxFirstCanvas = null;
+  }
+  polMxFirstFlashFired = false;
+  if (resetToggle) polMxMode = false;
+  updatePolaroidMxUI();
+}
+
+async function handlePolaroidMxCapture(
+  capCanvas: HTMLCanvasElement,
+  hardwareFlashFired: boolean,
+  isFromGallery = false
+): Promise<boolean> {
+  if (!polMxMode) return false;
+
+  if (!polMxFirstCanvas) {
+    polMxFirstCanvas = capCanvas;
+    polMxFirstFlashFired = hardwareFlashFired;
+    const url = await createMxGhostObjectUrl(capCanvas, 720);
+    if (polMxGhostUrl) URL.revokeObjectURL(polMxGhostUrl);
+    polMxGhostUrl = url;
+    const ghost = document.getElementById("polaroidDoubleExpGhost") as HTMLImageElement | null;
+    if (ghost && polMxGhostUrl) {
+      ghost.src = polMxGhostUrl;
+      ghost.classList.add("visible");
+    }
+    updatePolaroidMxUI();
+    showToast(
+      isFromGallery
+        ? "Polaroid MX 1/2 acquisito: carica o scatta la 2ª esposizione!"
+        : "Polaroid MX 1/2 acquisito: scatta la 2ª esposizione!",
+      { tone: "info" }
+    );
+    return true;
+  }
+
+  const blended = blendDoubleExposure(polMxFirstCanvas, capCanvas, 0.9);
+  const anyFlash = polMxFirstFlashFired || hardwareFlashFired;
+  capCanvas.width = 0;
+  capCanvas.height = 0;
+  clearPolaroidMxState(true);
+  playPolaroidEjectSound(anyFlash);
+  await waitPaint();
+  captureAndDevelopPolaroidInstant(blended, anyFlash);
+  return true;
+}
 
 let polaroidGalleryShotIds: string[] = [];
 let polaroidMultiMode = false;
@@ -2115,6 +2193,7 @@ export function initPolaroidModule(callbacks: PolaroidHost): void {
   };
 
   pOn("polaroidExitBtn", "click", async () => {
+    clearPolaroidMxState(true);
     await stopCamera();
     stopGalleryDevTicker();
     stopLivePolMotion();
@@ -2128,6 +2207,21 @@ export function initPolaroidModule(callbacks: PolaroidHost): void {
     host.refreshHomeStatus();
     await host.refreshStorageSummary();
     host.switchView("view-home");
+  });
+
+  pOn("polaroidMxBtn", "click", () => {
+    if (polaroidCapturing) return;
+    if (!polMxMode) {
+      polMxMode = true;
+      playLockedShutterTick();
+      updatePolaroidMxUI();
+      showToast("Polaroid MX attivo: la carta uscirà al 2° scatto.", { tone: "info" });
+      return;
+    }
+    const hadPending = !!polMxFirstCanvas;
+    clearPolaroidMxState(true);
+    playLockedShutterTick();
+    if (hadPending) showToast("Prima esposizione MX scartata.", { tone: "info" });
   });
 
   pOn("polaroidOpenGalleryBtn", "click", async () => {
@@ -2291,15 +2385,21 @@ export function initPolaroidModule(callbacks: PolaroidHost): void {
 
     try {
       const stock = getPolaroidStock();
+      const isMxFirstShot = polMxMode && !polMxFirstCanvas;
+      const isMxSecondShot = polMxMode && !!polMxFirstCanvas;
       const { canvas: capCanvas, hardwareFlashFired } = await captureFrameWithSyncedFlash(video, stock.imgRatio, {
         useFlash,
         maxLongSide: 2400,
         curtainEl: curtain,
         curtainMinMs: 110,
         restartStreamFn: startPolaroidCameraStream,
-        onShutterFire: () => playPolaroidEjectSound(useFlash)
+        onShutterFire: () => {
+          if (isMxFirstShot) playLockedShutterTick();
+          else if (!isMxSecondShot) playPolaroidEjectSound(useFlash);
+        }
       });
       if (!capCanvas) return;
+      if (await handlePolaroidMxCapture(capCanvas, hardwareFlashFired, false)) return;
       await waitPaint();
       captureAndDevelopPolaroidInstant(capCanvas, hardwareFlashFired);
     } finally {
@@ -2315,9 +2415,10 @@ export function initPolaroidModule(callbacks: PolaroidHost): void {
     try {
       const img = await loadImageFromSource(file);
       document.getElementById("polaroidPackModal")?.classList.remove("open");
-      playPolaroidEjectSound(false);
       const stock = getPolaroidStock();
       const c = drawCroppedToCanvas(img, img.naturalWidth, img.naturalHeight, stock.imgRatio, false, 3072);
+      if (await handlePolaroidMxCapture(c, false, true)) return;
+      playPolaroidEjectSound(false);
       captureAndDevelopPolaroidInstant(c, false);
     } catch {
       showToast("Impossibile caricare l'immagine selezionata.", { tone: "error" });

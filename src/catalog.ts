@@ -506,6 +506,25 @@ export const VINTAGE_DECADES: VintageDecade[] = [
     emulsion: { isBW: false, orthoBW: false, toe: 0.022, contrast: 0.4, shoulder: 0.38, saturation: 1.12, temp: 0.02, tint: -0.02, matrix: [1.06, -0.03, -0.03, -0.02, 1.0, 0.02, -0.03, 0.02, 1.01], halation: 0.12, halThreshold: 0.85, grain: 0.024, grainSize: 1.04 },
     labGrade: { shadowLift: [-0.008, -0.002, 0.01], midGain: [1.02, 0.98, 0.99], highGain: [1.02, 1.0, 0.95] },
     aging: { leakProb: 0.34, chemProb: 0.0, agedProb: 0.0, scratchProb: 0.0 }
+  },
+  {
+    id: "1999", name: "1999", subtitle: "Y2K Plastic 800 • 28mm f/10 • 1m–∞",
+    vfSpec: "1999 Y2K • 28mm f/10 • 1m–∞", tag: "1999", yearStamp: "'99",
+    stampStyle: "y2k-quartz", color: "#2255d4", textColor: "#ffffff", stampColor: "#ff5c1a", leakMode: 2, evBase: -0.10,
+    optics: { ca: 0.72, barrel: 0.048, softness: 0.42, vignette: 0.44, bloom: 0.36 },
+    emulsion: {
+      isBW: false, orthoBW: false,
+      toe: 0.046, contrast: 0.56, shoulder: 0.36, saturation: 1.32,
+      temp: 0.0, tint: 0.065,
+      matrix: [1.06, -0.05, -0.01, -0.04, 0.96, 0.08, -0.02, -0.02, 1.04],
+      halation: 0.24, halThreshold: 0.78, grain: 0.030, grainSize: 1.08
+    },
+    labGrade: {
+      shadowLift: [-0.006, -0.010, 0.014],
+      midGain: [0.99, 0.89, 1.05],
+      highGain: [0.97, 0.90, 1.02]
+    },
+    aging: { leakProb: 0.42, chemProb: 0.0, agedProb: 0.0, scratchProb: 0.0 }
   }
 ];
 

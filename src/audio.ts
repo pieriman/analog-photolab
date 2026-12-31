@@ -1,7 +1,8 @@
 /* =========================================================
    AUDIO.TS — ANALOG LAB v5.0
-   Sintesi meccanica Web Audio + toggle Muto persistente
-   + pitch progressivo sulla rotella Usa & Getta
+   Sintesi meccanica Web Audio procedurale (zero file esterni)
+   + bus master con compressore morbido per corpo e zero clipping
+   + toggle Muto persistente
    ========================================================= */
 
 import { iconSvg } from "./icons";
@@ -9,6 +10,11 @@ import { iconSvg } from "./icons";
 const MUTE_KEY = "analog_lab_muted_v5";
 let muted = localStorage.getItem(MUTE_KEY) === "1";
 let sharedAudioCtx: AudioContext | null = null;
+let masterBus: GainNode | null = null;
+let cachedNoiseBuffer: AudioBuffer | null = null;
+let lastDarkroomTickMs = 0;
+
+export type DarkroomTickKind = "timer" | "grade" | "aperture";
 
 export function isAudioMuted(): boolean {
   return muted;
@@ -39,12 +45,163 @@ export function getAudioCtx(): AudioContext | null {
   if (!sharedAudioCtx) {
     const W = window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext };
     const Ctx = W.AudioContext || W.webkitAudioContext;
-    if (Ctx) sharedAudioCtx = new Ctx();
+    if (Ctx) {
+      sharedAudioCtx = new Ctx();
+      masterBus = null;
+      cachedNoiseBuffer = null;
+    }
   }
   if (sharedAudioCtx && sharedAudioCtx.state === "suspended") {
     sharedAudioCtx.resume().catch(() => {});
   }
   return sharedAudioCtx;
+}
+
+function getOutputNode(ctx: AudioContext): AudioNode {
+  if (masterBus) return masterBus;
+  const gain = ctx.createGain();
+  gain.gain.value = 0.92;
+
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -14;
+  comp.knee.value = 18;
+  comp.ratio.value = 4.5;
+  comp.attack.value = 0.002;
+  comp.release.value = 0.11;
+
+  gain.connect(comp);
+  comp.connect(ctx.destination);
+  masterBus = gain;
+  return masterBus;
+}
+
+function getNoiseBuffer(ctx: AudioContext): AudioBuffer {
+  if (cachedNoiseBuffer && cachedNoiseBuffer.sampleRate === ctx.sampleRate) {
+    return cachedNoiseBuffer;
+  }
+  const len = Math.floor(ctx.sampleRate * 1.5);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  // Leggero blend white + pink per ridurre asprezza digitale e dare corpo
+  let b0 = 0;
+  let b1 = 0;
+  for (let i = 0; i < len; i++) {
+    const white = Math.random() * 2 - 1;
+    b0 = 0.99 * b0 + white * 0.095;
+    b1 = 0.94 * b1 + white * 0.16;
+    data[i] = Math.max(-1, Math.min(1, white * 0.72 + b0 + b1 * 0.55));
+  }
+  cachedNoiseBuffer = buf;
+  return buf;
+}
+
+interface ToneOpts {
+  type: OscillatorType;
+  freqStart: number;
+  freqEnd: number;
+  duration: number;
+  peak: number;
+  attack?: number;
+  filterType?: BiquadFilterType;
+  filterFreq?: number;
+  filterQ?: number;
+}
+
+function scheduleTone(ctx: AudioContext, out: AudioNode, time: number, opts: ToneOpts): void {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const attack = Math.max(0.001, opts.attack ?? 0.002);
+  const end = time + Math.max(attack + 0.005, opts.duration);
+
+  osc.type = opts.type;
+  osc.frequency.setValueAtTime(Math.max(20, opts.freqStart), time);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(20, opts.freqEnd), end);
+
+  gain.gain.setValueAtTime(0.0001, time);
+  gain.gain.linearRampToValueAtTime(opts.peak, time + attack);
+  gain.gain.exponentialRampToValueAtTime(0.0001, end);
+
+  if (opts.filterType) {
+    const filter = ctx.createBiquadFilter();
+    filter.type = opts.filterType;
+    filter.frequency.setValueAtTime(opts.filterFreq ?? 1200, time);
+    if (opts.filterQ !== undefined) filter.Q.value = opts.filterQ;
+    osc.connect(filter);
+    filter.connect(gain);
+  } else {
+    osc.connect(gain);
+  }
+
+  gain.connect(out);
+  osc.start(time);
+  osc.stop(end + 0.008);
+}
+
+interface NoiseOpts {
+  duration: number;
+  peak: number;
+  attack?: number;
+  filterType: BiquadFilterType;
+  freqStart: number;
+  freqEnd?: number;
+  Q?: number;
+  offset?: number;
+}
+
+function scheduleNoise(ctx: AudioContext, out: AudioNode, time: number, opts: NoiseOpts): void {
+  const src = ctx.createBufferSource();
+  src.buffer = getNoiseBuffer(ctx);
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = opts.filterType;
+  filter.frequency.setValueAtTime(Math.max(40, opts.freqStart), time);
+  if (opts.freqEnd !== undefined) {
+    filter.frequency.exponentialRampToValueAtTime(Math.max(40, opts.freqEnd), time + opts.duration);
+  }
+  if (opts.Q !== undefined) filter.Q.value = opts.Q;
+
+  const gain = ctx.createGain();
+  const attack = Math.max(0.001, opts.attack ?? 0.0015);
+  const end = time + Math.max(attack + 0.004, opts.duration);
+  gain.gain.setValueAtTime(0.0001, time);
+  gain.gain.linearRampToValueAtTime(opts.peak, time + attack);
+  gain.gain.exponentialRampToValueAtTime(0.0001, end);
+
+  const maxOffset = Math.max(0, src.buffer.duration - opts.duration - 0.05);
+  const offset = opts.offset !== undefined ? Math.min(maxOffset, opts.offset) : Math.random() * maxOffset;
+
+  src.connect(filter);
+  filter.connect(gain);
+  gain.connect(out);
+  src.start(time, offset, opts.duration + 0.02);
+}
+
+function scheduleFlashDischarge(ctx: AudioContext, out: AudioNode, time: number): void {
+  // Breve scarica secca del tubo allo xeno + leggero fruscio plasma + tick recupero condensatore
+  scheduleNoise(ctx, out, time, {
+    duration: 0.028,
+    peak: 0.34,
+    attack: 0.001,
+    filterType: "highpass",
+    freqStart: 2800,
+    freqEnd: 5200
+  });
+  scheduleTone(ctx, out, time, {
+    type: "sine",
+    freqStart: 3600,
+    freqEnd: 820,
+    duration: 0.036,
+    peak: 0.16,
+    attack: 0.001
+  });
+  scheduleTone(ctx, out, time + 0.06, {
+    type: "sine",
+    freqStart: 1450,
+    freqEnd: 2350,
+    duration: 0.055,
+    peak: 0.025,
+    attack: 0.008
+  });
 }
 
 export function vibrateLight(ms = 8): void {
@@ -57,111 +214,317 @@ export function vibrateLight(ms = 8): void {
   }
 }
 
+/* =========================================================
+   LEVA 35MM: cricchetto multi-dente + pellicola + molla di ritorno
+   ========================================================= */
 export function playAdvanceLeverSound(): void {
   try {
     const ctx = getAudioCtx();
     if (!ctx) return;
+    const out = getOutputNode(ctx);
     const now = ctx.currentTime;
 
-    [0.0, 0.042, 0.084, 0.128].forEach((off, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(1850 + idx * 190, now + off);
-      osc.frequency.exponentialRampToValueAtTime(490, now + off + 0.022);
-      gain.gain.setValueAtTime(0.28, now + off);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + off + 0.026);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + off);
-      osc.stop(now + off + 0.029);
+    // 1. Fruscio leggero della pellicola perforata che scorre sul pressapellicola
+    scheduleNoise(ctx, out, now + 0.008, {
+      duration: 0.19,
+      peak: 0.085,
+      attack: 0.025,
+      filterType: "bandpass",
+      freqStart: 1700,
+      freqEnd: 2450,
+      Q: 1.5
     });
 
-    const clangTime = now + 0.175;
-    const oscClang = ctx.createOscillator();
-    const gainClang = ctx.createGain();
-    oscClang.type = "sine";
-    oscClang.frequency.setValueAtTime(840, clangTime);
-    oscClang.frequency.exponentialRampToValueAtTime(280, clangTime + 0.08);
-    gainClang.gain.setValueAtTime(0.45, clangTime);
-    gainClang.gain.exponentialRampToValueAtTime(0.001, clangTime + 0.085);
-    oscClang.connect(gainClang);
-    gainClang.connect(ctx.destination);
-    oscClang.start(clangTime);
-    oscClang.stop(clangTime + 0.09);
+    // 2. Cricchetto multi-dente naturale (spaziatura e pitch organici)
+    const teeth: Array<{ t: number; f: number; amp: number }> = [
+      { t: 0.0, f: 1620, amp: 0.2 },
+      { t: 0.031, f: 1760, amp: 0.22 },
+      { t: 0.06, f: 1890, amp: 0.24 },
+      { t: 0.088, f: 2010, amp: 0.25 },
+      { t: 0.118, f: 2140, amp: 0.24 },
+      { t: 0.15, f: 2290, amp: 0.28 }
+    ];
 
-    const bufLen = Math.floor(ctx.sampleRate * 0.036);
-    const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
-    const ch = buf.getChannelData(0);
-    for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.008));
-    const noise = ctx.createBufferSource();
-    noise.buffer = buf;
-    const bp = ctx.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.frequency.value = 2300;
-    const nGain = ctx.createGain();
-    nGain.gain.value = 0.4;
-    noise.connect(bp);
-    bp.connect(nGain);
-    nGain.connect(ctx.destination);
-    noise.start(clangTime);
+    teeth.forEach((tooth) => {
+      const t = now + tooth.t;
+      // Scatto ottone/acciaio del nottolino
+      scheduleTone(ctx, out, t, {
+        type: "triangle",
+        freqStart: tooth.f,
+        freqEnd: tooth.f * 0.29,
+        duration: 0.024,
+        peak: tooth.amp,
+        attack: 0.0012
+      });
+      // Transiente metallico breve
+      scheduleNoise(ctx, out, t, {
+        duration: 0.014,
+        peak: tooth.amp * 0.72,
+        attack: 0.001,
+        filterType: "bandpass",
+        freqStart: tooth.f * 1.45,
+        Q: 3.1
+      });
+    });
+
+    // 3. Arresto meccanico a fine corsa (massa metallica + aggancio otturatore)
+    const stopTime = now + 0.188;
+    scheduleTone(ctx, out, stopTime, {
+      type: "sine",
+      freqStart: 320,
+      freqEnd: 92,
+      duration: 0.075,
+      peak: 0.44,
+      attack: 0.0015
+    });
+    scheduleTone(ctx, out, stopTime, {
+      type: "triangle",
+      freqStart: 980,
+      freqEnd: 340,
+      duration: 0.055,
+      peak: 0.28,
+      attack: 0.001
+    });
+    scheduleNoise(ctx, out, stopTime, {
+      duration: 0.032,
+      peak: 0.34,
+      attack: 0.001,
+      filterType: "bandpass",
+      freqStart: 2500,
+      freqEnd: 1700,
+      Q: 2.2
+    });
+
+    // 4. Molla metallica di ritorno della leva + leggero "tink" a riposo
+    const returnTime = stopTime + 0.048;
+    scheduleTone(ctx, out, returnTime, {
+      type: "triangle",
+      freqStart: 1280,
+      freqEnd: 2680,
+      duration: 0.088,
+      peak: 0.095,
+      attack: 0.008,
+      filterType: "bandpass",
+      filterFreq: 2150,
+      filterQ: 4.2
+    });
+    scheduleNoise(ctx, out, returnTime, {
+      duration: 0.09,
+      peak: 0.11,
+      attack: 0.012,
+      filterType: "bandpass",
+      freqStart: 2900,
+      freqEnd: 1450,
+      Q: 2.6
+    });
+    // Piccolo appoggio finale della leva
+    const restTime = returnTime + 0.095;
+    scheduleTone(ctx, out, restTime, {
+      type: "sine",
+      freqStart: 1580,
+      freqEnd: 620,
+      duration: 0.022,
+      peak: 0.13,
+      attack: 0.001
+    });
   } catch {
     /* ignore */
   }
 }
 
+/* =========================================================
+   35MM SHUTTER: differenziato tra tempi veloci (<= 1/60s)
+   e tempi lenti (>= 1/30s con ronzio ingranaggi tra tendine)
+   ========================================================= */
 export function playShutterSound(shutterSeconds = 0.008, withFlash = false): void {
   try {
     const ctx = getAudioCtx();
     if (!ctx) return;
+    const out = getOutputNode(ctx);
     const now = ctx.currentTime;
-    const delay = Math.min(1.0, Math.max(0.038, shutterSeconds));
+    const isSlow = shutterSeconds >= 1 / 32; // >= ~1/30s
 
-    [0, delay].forEach((offset, idx) => {
-      const bufferSize = Math.floor(ctx.sampleRate * 0.042);
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.008));
-      const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
+    if (!isSlow) {
+      // === TEMPI VELOCI (<= 1/60s): secco, compatto e metallico ===
+      // Colpo specchio / scatto iniziale
+      scheduleTone(ctx, out, now, {
+        type: "sine",
+        freqStart: 245,
+        freqEnd: 68,
+        duration: 0.052,
+        peak: 0.46,
+        attack: 0.001
+      });
+      scheduleTone(ctx, out, now, {
+        type: "triangle",
+        freqStart: 1380,
+        freqEnd: 380,
+        duration: 0.028,
+        peak: 0.34,
+        attack: 0.001
+      });
+      scheduleNoise(ctx, out, now, {
+        duration: 0.026,
+        peak: 0.52,
+        attack: 0.001,
+        filterType: "bandpass",
+        freqStart: 1950,
+        freqEnd: 2900,
+        Q: 2.1
+      });
 
-      const filter = ctx.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.frequency.value = idx === 0 ? 1320 : 1980;
-      filter.Q.value = 1.65;
+      // Seconda tendina quasi sovrapposta (metallica e asciutta)
+      const c2 = now + Math.max(0.021, Math.min(0.036, shutterSeconds + 0.02));
+      scheduleNoise(ctx, out, c2, {
+        duration: 0.022,
+        peak: 0.42,
+        attack: 0.001,
+        filterType: "bandpass",
+        freqStart: 3150,
+        freqEnd: 2100,
+        Q: 2.4
+      });
+      scheduleTone(ctx, out, c2, {
+        type: "triangle",
+        freqStart: 1960,
+        freqEnd: 520,
+        duration: 0.024,
+        peak: 0.28,
+        attack: 0.001
+      });
+      // Piccolo ritorno metallico dello specchio
+      scheduleTone(ctx, out, c2 + 0.016, {
+        type: "sine",
+        freqStart: 420,
+        freqEnd: 135,
+        duration: 0.04,
+        peak: 0.24,
+        attack: 0.001
+      });
+    } else {
+      // === TEMPI LENTI (>= 1/30s): 1ª tendina + ronzio meccanico + 2ª tendina ===
+      const openDur = Math.min(1.15, Math.max(0.045, shutterSeconds));
 
-      const gain = ctx.createGain();
-      gain.gain.value = idx === 0 ? 0.65 : 0.48;
-      noise.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      noise.start(now + offset);
+      // 1ª tendina + sollevamento specchio corposo
+      scheduleTone(ctx, out, now, {
+        type: "sine",
+        freqStart: 220,
+        freqEnd: 62,
+        duration: 0.068,
+        peak: 0.54,
+        attack: 0.0012
+      });
+      scheduleTone(ctx, out, now, {
+        type: "triangle",
+        freqStart: 860,
+        freqEnd: 210,
+        duration: 0.048,
+        peak: 0.36,
+        attack: 0.001
+      });
+      scheduleNoise(ctx, out, now, {
+        duration: 0.042,
+        peak: 0.54,
+        attack: 0.001,
+        filterType: "bandpass",
+        freqStart: 1180,
+        freqEnd: 1750,
+        Q: 1.65
+      });
 
-      const ping = ctx.createOscillator();
-      const pGain = ctx.createGain();
-      ping.type = "triangle";
-      ping.frequency.setValueAtTime(idx === 0 ? 600 : 960, now + offset);
-      ping.frequency.exponentialRampToValueAtTime(idx === 0 ? 175 : 330, now + offset + 0.046);
-      pGain.gain.setValueAtTime(idx === 0 ? 0.42 : 0.28, now + offset);
-      pGain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.052);
-      ping.connect(pGain);
-      pGain.connect(ctx.destination);
-      ping.start(now + offset);
-      ping.stop(now + offset + 0.056);
-    });
+      // Leggero ronzio/scappamento del ritardatore meccanico mentre la tendina è aperta
+      if (openDur >= 0.05) {
+        const buzzStart = now + 0.026;
+        const buzzDur = Math.max(0.025, openDur - 0.022);
+
+        const buzzOsc = ctx.createOscillator();
+        const buzzLfo = ctx.createOscillator();
+        const buzzLfoGain = ctx.createGain();
+        const buzzBp = ctx.createBiquadFilter();
+        const buzzGain = ctx.createGain();
+
+        buzzOsc.type = "sawtooth";
+        buzzOsc.frequency.setValueAtTime(340, buzzStart);
+        buzzOsc.frequency.linearRampToValueAtTime(295, buzzStart + buzzDur);
+
+        buzzLfo.type = "square";
+        buzzLfo.frequency.setValueAtTime(27, buzzStart);
+        buzzLfoGain.gain.setValueAtTime(55, buzzStart);
+        buzzLfo.connect(buzzLfoGain);
+        buzzLfoGain.connect(buzzOsc.frequency);
+
+        buzzBp.type = "bandpass";
+        buzzBp.frequency.value = 1150;
+        buzzBp.Q.value = 2.5;
+
+        buzzGain.gain.setValueAtTime(0.0001, buzzStart);
+        buzzGain.gain.linearRampToValueAtTime(0.058, buzzStart + 0.018);
+        buzzGain.gain.setValueAtTime(0.052, buzzStart + Math.max(0.02, buzzDur - 0.018));
+        buzzGain.gain.exponentialRampToValueAtTime(0.0001, buzzStart + buzzDur);
+
+        buzzOsc.connect(buzzBp);
+        buzzBp.connect(buzzGain);
+        buzzGain.connect(out);
+        buzzOsc.start(buzzStart);
+        buzzLfo.start(buzzStart);
+        buzzOsc.stop(buzzStart + buzzDur + 0.01);
+        buzzLfo.stop(buzzStart + buzzDur + 0.01);
+
+        // Micro-ticchettio discreto degli ingranaggi per esposizioni più lunghe
+        let cursor = 0.022;
+        while (cursor < buzzDur - 0.015) {
+          scheduleTone(ctx, out, buzzStart + cursor, {
+            type: "triangle",
+            freqStart: 2050 + (Math.random() - 0.5) * 180,
+            freqEnd: 780,
+            duration: 0.009,
+            peak: 0.032,
+            attack: 0.001
+          });
+          cursor += 0.031 + Math.random() * 0.006;
+        }
+      }
+
+      // 2ª tendina che chiude con scatto chiaro
+      const c2 = now + openDur;
+      scheduleNoise(ctx, out, c2, {
+        duration: 0.036,
+        peak: 0.48,
+        attack: 0.001,
+        filterType: "bandpass",
+        freqStart: 2250,
+        freqEnd: 1550,
+        Q: 2.0
+      });
+      scheduleTone(ctx, out, c2, {
+        type: "triangle",
+        freqStart: 1280,
+        freqEnd: 340,
+        duration: 0.04,
+        peak: 0.34,
+        attack: 0.001
+      });
+      // Specchio che torna giù con leggero ritardo
+      const mirrorDown = c2 + 0.028;
+      scheduleTone(ctx, out, mirrorDown, {
+        type: "sine",
+        freqStart: 290,
+        freqEnd: 88,
+        duration: 0.056,
+        peak: 0.38,
+        attack: 0.001
+      });
+      scheduleNoise(ctx, out, mirrorDown, {
+        duration: 0.024,
+        peak: 0.24,
+        attack: 0.001,
+        filterType: "lowpass",
+        freqStart: 1400
+      });
+    }
 
     if (withFlash) {
-      const fOsc = ctx.createOscillator();
-      const fGain = ctx.createGain();
-      fOsc.type = "sine";
-      fOsc.frequency.setValueAtTime(3200, now);
-      fOsc.frequency.exponentialRampToValueAtTime(750, now + 0.032);
-      fGain.gain.setValueAtTime(0.24, now);
-      fGain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
-      fOsc.connect(fGain);
-      fGain.connect(ctx.destination);
-      fOsc.start(now);
-      fOsc.stop(now + 0.042);
+      scheduleFlashDischarge(ctx, out, now);
     }
   } catch {
     /* ignore */
@@ -172,18 +535,24 @@ export function playLockedShutterTick(): void {
   try {
     const ctx = getAudioCtx();
     if (!ctx) return;
+    const out = getOutputNode(ctx);
     const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "square";
-    osc.frequency.setValueAtTime(260, now);
-    osc.frequency.exponentialRampToValueAtTime(90, now + 0.02);
-    gain.gain.setValueAtTime(0.18, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.028);
+    scheduleTone(ctx, out, now, {
+      type: "triangle",
+      freqStart: 310,
+      freqEnd: 95,
+      duration: 0.026,
+      peak: 0.22,
+      attack: 0.001
+    });
+    scheduleNoise(ctx, out, now, {
+      duration: 0.015,
+      peak: 0.16,
+      attack: 0.001,
+      filterType: "bandpass",
+      freqStart: 920,
+      Q: 2.4
+    });
   } catch {
     /* ignore */
   }
@@ -193,6 +562,7 @@ export function playFilmRewindSound(durationSec = 1.2): void {
   try {
     const ctx = getAudioCtx();
     if (!ctx) return;
+    const out = getOutputNode(ctx);
     const now = ctx.currentTime;
     const slideEnd = Math.max(0.4, durationSec - 0.16);
 
@@ -210,90 +580,111 @@ export function playFilmRewindSound(durationSec = 1.2): void {
     bp.type = "bandpass";
     bp.frequency.setValueAtTime(1600, now);
     bp.frequency.linearRampToValueAtTime(2200, now + slideEnd);
-    bp.Q.value = 1.1;
+    bp.Q.value = 1.2;
 
     const slideGain = ctx.createGain();
-    slideGain.gain.setValueAtTime(0.01, now);
-    slideGain.gain.linearRampToValueAtTime(0.16, now + 0.1);
-    slideGain.gain.setValueAtTime(0.16, now + slideEnd - 0.15);
+    slideGain.gain.setValueAtTime(0.001, now);
+    slideGain.gain.linearRampToValueAtTime(0.16, now + 0.08);
+    slideGain.gain.setValueAtTime(0.15, now + slideEnd - 0.14);
     slideGain.gain.exponentialRampToValueAtTime(0.001, now + slideEnd);
     slideNoise.connect(bp);
     bp.connect(slideGain);
-    slideGain.connect(ctx.destination);
+    slideGain.connect(out);
     slideNoise.start(now);
 
     let tCursor = 0.03;
     let stepIdx = 0;
     while (tCursor < slideEnd - 0.06) {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = "triangle";
       const crankAccent = stepIdx % 5 === 0 ? 1.35 : 1.0;
-      const baseFreq = 1150 + Math.sin(tCursor * 6.0) * 240 + (stepIdx % 3) * 95;
-      osc.frequency.setValueAtTime(baseFreq, now + tCursor);
-      osc.frequency.exponentialRampToValueAtTime(380, now + tCursor + 0.018);
-      g.gain.setValueAtTime(0.14 * crankAccent, now + tCursor);
-      g.gain.exponentialRampToValueAtTime(0.001, now + tCursor + 0.02);
-      osc.connect(g);
-      g.connect(ctx.destination);
-      osc.start(now + tCursor);
-      osc.stop(now + tCursor + 0.024);
-
+      const baseFreq = 1180 + Math.sin(tCursor * 6.0) * 240 + (stepIdx % 3) * 95;
+      scheduleTone(ctx, out, now + tCursor, {
+        type: "triangle",
+        freqStart: baseFreq,
+        freqEnd: 380,
+        duration: 0.021,
+        peak: 0.13 * crankAccent,
+        attack: 0.001
+      });
       tCursor += 0.042 + 0.016 * Math.cos(tCursor * Math.PI * 3.8);
       stepIdx++;
     }
 
     const snapTime = now + slideEnd + 0.02;
-    const snapOsc = ctx.createOscillator();
-    const snapGain = ctx.createGain();
-    snapOsc.type = "triangle";
-    snapOsc.frequency.setValueAtTime(780, snapTime);
-    snapOsc.frequency.exponentialRampToValueAtTime(170, snapTime + 0.09);
-    snapGain.gain.setValueAtTime(0.45, snapTime);
-    snapGain.gain.exponentialRampToValueAtTime(0.001, snapTime + 0.11);
-    snapOsc.connect(snapGain);
-    snapGain.connect(ctx.destination);
-    snapOsc.start(snapTime);
-    snapOsc.stop(snapTime + 0.12);
+    scheduleTone(ctx, out, snapTime, {
+      type: "triangle",
+      freqStart: 780,
+      freqEnd: 165,
+      duration: 0.095,
+      peak: 0.42,
+      attack: 0.0015
+    });
+    scheduleNoise(ctx, out, snapTime, {
+      duration: 0.032,
+      peak: 0.25,
+      attack: 0.001,
+      filterType: "bandpass",
+      freqStart: 1900,
+      Q: 2.0
+    });
   } catch {
     /* ignore */
   }
 }
 
+/* =========================================================
+   USA & GETTA: rotella zigrinata con risonanza plastica cava
+   ========================================================= */
 export function playPlasticWheelClick(notch = 1, progressPct = 0): void {
   try {
     const ctx = getAudioCtx();
     if (!ctx) return;
+    const out = getOutputNode(ctx);
     const now = ctx.currentTime;
-    const pitchBoost = (progressPct / 100) * 480;
+    const tension = Math.max(0, Math.min(1, progressPct / 100));
+    const jitter = (notch % 3) * 45;
 
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "square";
-    osc.frequency.setValueAtTime(1450 + pitchBoost + (notch % 3) * 110, now);
-    osc.frequency.exponentialRampToValueAtTime(420, now + 0.018);
-    gain.gain.setValueAtTime(0.22, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.025);
+    // 1. Scatto superficiale dente plastica zigrinata
+    scheduleNoise(ctx, out, now, {
+      duration: 0.013,
+      peak: 0.34,
+      attack: 0.0008,
+      filterType: "bandpass",
+      freqStart: 2800 + tension * 650 + jitter,
+      Q: 2.2
+    });
 
-    const bufLen = Math.floor(ctx.sampleRate * 0.016);
-    const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < bufLen; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.004));
-    const n = ctx.createBufferSource();
-    n.buffer = buf;
-    const hp = ctx.createBiquadFilter();
-    hp.type = "highpass";
-    hp.frequency.value = 1800;
-    const ng = ctx.createGain();
-    ng.gain.value = 0.35;
-    n.connect(hp);
-    hp.connect(ng);
-    ng.connect(ctx.destination);
-    n.start(now);
+    // 2. Risonanza della cavità del guscio in ABS cavo (modo basso-medio)
+    scheduleTone(ctx, out, now, {
+      type: "sine",
+      freqStart: 560 + tension * 120 + jitter * 0.4,
+      freqEnd: 295 + tension * 45,
+      duration: 0.038,
+      peak: 0.22,
+      attack: 0.0012
+    });
+
+    // 3. Parete sottile di plastica (modo acuto smorzato)
+    scheduleTone(ctx, out, now, {
+      type: "triangle",
+      freqStart: 1320 + tension * 340 + jitter,
+      freqEnd: 690 + tension * 160,
+      duration: 0.024,
+      peak: 0.16,
+      attack: 0.001,
+      filterType: "bandpass",
+      filterFreq: 1220 + tension * 260,
+      filterQ: 4.5
+    });
+
+    // 4. Leggero raschio di scorrimento tra plastica e pellicola
+    scheduleNoise(ctx, out, now + 0.006, {
+      duration: 0.022,
+      peak: 0.085,
+      attack: 0.004,
+      filterType: "bandpass",
+      freqStart: 940 + tension * 180,
+      Q: 3.4
+    });
   } catch {
     /* ignore */
   }
@@ -303,112 +694,363 @@ export function playPlasticWheelLock(): void {
   try {
     const ctx = getAudioCtx();
     if (!ctx) return;
+    const out = getOutputNode(ctx);
     const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(1020, now);
-    osc.frequency.exponentialRampToValueAtTime(250, now + 0.06);
-    g.gain.setValueAtTime(0.45, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
-    osc.connect(g);
-    g.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.07);
+
+    // Arresto deciso del fermo plastico con doppio rimbalzo cavo
+    scheduleTone(ctx, out, now, {
+      type: "sine",
+      freqStart: 640,
+      freqEnd: 210,
+      duration: 0.068,
+      peak: 0.38,
+      attack: 0.0012
+    });
+    scheduleTone(ctx, out, now, {
+      type: "triangle",
+      freqStart: 1480,
+      freqEnd: 520,
+      duration: 0.034,
+      peak: 0.26,
+      attack: 0.001,
+      filterType: "bandpass",
+      filterFreq: 1180,
+      filterQ: 3.6
+    });
+    scheduleNoise(ctx, out, now, {
+      duration: 0.024,
+      peak: 0.28,
+      attack: 0.001,
+      filterType: "bandpass",
+      freqStart: 2150,
+      Q: 2.3
+    });
+
+    // Piccolo dente di sicurezza che aggancia 26ms dopo
+    scheduleTone(ctx, out, now + 0.026, {
+      type: "triangle",
+      freqStart: 1750,
+      freqEnd: 780,
+      duration: 0.02,
+      peak: 0.14,
+      attack: 0.001
+    });
   } catch {
     /* ignore */
   }
 }
 
+/* =========================================================
+   USA & GETTA: condensatore flash realistico (inverter HV)
+   ========================================================= */
 export function playFlashCapacitorWhine(): void {
   try {
     const ctx = getAudioCtx();
     if (!ctx) return;
+    const out = getOutputNode(ctx);
     const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(680, now);
-    osc.frequency.exponentialRampToValueAtTime(3400, now + 0.75);
-    g.gain.setValueAtTime(0.001, now);
-    g.gain.linearRampToValueAtTime(0.065, now + 0.12);
-    g.gain.setValueAtTime(0.05, now + 0.55);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.78);
-    osc.connect(g);
-    g.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.8);
+    const dur = 1.05;
+
+    // Fondamentale sinusoidale dell'oscillatore flyback
+    const osc1 = ctx.createOscillator();
+    const g1 = ctx.createGain();
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(610, now);
+    osc1.frequency.exponentialRampToValueAtTime(2100, now + 0.32);
+    osc1.frequency.exponentialRampToValueAtTime(3650, now + dur);
+
+    g1.gain.setValueAtTime(0.0001, now);
+    g1.gain.linearRampToValueAtTime(0.048, now + 0.09);
+    g1.gain.linearRampToValueAtTime(0.038, now + 0.52);
+    g1.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.04);
+
+    osc1.connect(g1);
+    g1.connect(out);
+    osc1.start(now);
+    osc1.stop(now + dur + 0.06);
+
+    // Seconda armonica filtrata (timbro trasformatore miniatura)
+    const osc2 = ctx.createOscillator();
+    const bp2 = ctx.createBiquadFilter();
+    const g2 = ctx.createGain();
+    osc2.type = "sawtooth";
+    osc2.frequency.setValueAtTime(1215, now);
+    osc2.frequency.exponentialRampToValueAtTime(4190, now + 0.32);
+    osc2.frequency.exponentialRampToValueAtTime(7250, now + dur);
+
+    bp2.type = "bandpass";
+    bp2.frequency.setValueAtTime(1800, now);
+    bp2.frequency.exponentialRampToValueAtTime(5200, now + dur);
+    bp2.Q.value = 3.2;
+
+    g2.gain.setValueAtTime(0.0001, now);
+    g2.gain.linearRampToValueAtTime(0.015, now + 0.12);
+    g2.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    osc2.connect(bp2);
+    bp2.connect(g2);
+    g2.connect(out);
+    osc2.start(now);
+    osc2.stop(now + dur + 0.05);
+
+    // Leggero "click" iniziale dell'interruttore plastico del flash
+    scheduleNoise(ctx, out, now, {
+      duration: 0.014,
+      peak: 0.18,
+      attack: 0.001,
+      filterType: "bandpass",
+      freqStart: 2200,
+      Q: 2.5
+    });
+
+    // Lieve ronzio inverter a bassa frequenza durante la fase iniziale ad alta corrente
+    scheduleNoise(ctx, out, now + 0.015, {
+      duration: 0.28,
+      peak: 0.032,
+      attack: 0.025,
+      filterType: "bandpass",
+      freqStart: 320,
+      freqEnd: 760,
+      Q: 3.5
+    });
+
+    // Minuscolo "ping" quando la spia neon è pronta
+    scheduleTone(ctx, out, now + dur - 0.02, {
+      type: "sine",
+      freqStart: 2950,
+      freqEnd: 2650,
+      duration: 0.035,
+      peak: 0.02,
+      attack: 0.003
+    });
   } catch {
     /* ignore */
   }
 }
 
+/* =========================================================
+   POLAROID: scatto + motore caldo + rulli in gomma morbidi
+   ========================================================= */
 export function playPolaroidEjectSound(withFlash = false): void {
   try {
     const ctx = getAudioCtx();
     if (!ctx) return;
+    const out = getOutputNode(ctx);
     const now = ctx.currentTime;
 
-    const clickOsc = ctx.createOscillator();
-    const clickGain = ctx.createGain();
-    clickOsc.type = "triangle";
-    clickOsc.frequency.setValueAtTime(1150, now);
-    clickOsc.frequency.exponentialRampToValueAtTime(240, now + 0.04);
-    clickGain.gain.setValueAtTime(0.42, now);
-    clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-    clickOsc.connect(clickGain);
-    clickGain.connect(ctx.destination);
-    clickOsc.start(now);
-    clickOsc.stop(now + 0.05);
+    // 1. Scatto elettromeccanico iniziale
+    scheduleTone(ctx, out, now, {
+      type: "sine",
+      freqStart: 260,
+      freqEnd: 82,
+      duration: 0.048,
+      peak: 0.34,
+      attack: 0.001
+    });
+    scheduleTone(ctx, out, now, {
+      type: "triangle",
+      freqStart: 1120,
+      freqEnd: 270,
+      duration: 0.036,
+      peak: 0.28,
+      attack: 0.001
+    });
+    scheduleNoise(ctx, out, now, {
+      duration: 0.024,
+      peak: 0.28,
+      attack: 0.001,
+      filterType: "bandpass",
+      freqStart: 1750,
+      Q: 1.9
+    });
 
     if (withFlash) {
-      const fOsc = ctx.createOscillator();
-      const fGain = ctx.createGain();
-      fOsc.type = "sine";
-      fOsc.frequency.setValueAtTime(3100, now);
-      fOsc.frequency.exponentialRampToValueAtTime(700, now + 0.032);
-      fGain.gain.setValueAtTime(0.24, now);
-      fGain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
-      fOsc.connect(fGain);
-      fGain.connect(ctx.destination);
-      fOsc.start(now);
-      fOsc.stop(now + 0.04);
+      scheduleFlashDischarge(ctx, out, now);
     }
 
+    // 2. Piccola presa del solenoide prima dell'avanzamento
+    const motorStart = now + 0.075;
+    const motorDur = 0.72;
+    scheduleTone(ctx, out, motorStart - 0.02, {
+      type: "sine",
+      freqStart: 180,
+      freqEnd: 110,
+      duration: 0.035,
+      peak: 0.16,
+      attack: 0.002
+    });
+
+    // 3. Motore elettrico ovattato (caldo, mai aspro)
     const motorOsc = ctx.createOscillator();
-    const lfoOsc = ctx.createOscillator();
+    const motorSub = ctx.createOscillator();
+    const lfo = ctx.createOscillator();
     const lfoGain = ctx.createGain();
+    const motorFilter = ctx.createBiquadFilter();
     const motorGain = ctx.createGain();
 
-    motorOsc.type = "sawtooth";
-    motorOsc.frequency.setValueAtTime(145, now + 0.08);
-    motorOsc.frequency.linearRampToValueAtTime(175, now + 0.35);
-    motorOsc.frequency.linearRampToValueAtTime(135, now + 0.78);
+    motorOsc.type = "triangle";
+    motorOsc.frequency.setValueAtTime(128, motorStart);
+    motorOsc.frequency.linearRampToValueAtTime(162, motorStart + 0.24);
+    motorOsc.frequency.linearRampToValueAtTime(148, motorStart + 0.56);
+    motorOsc.frequency.linearRampToValueAtTime(118, motorStart + motorDur);
 
-    lfoOsc.type = "sine";
-    lfoOsc.frequency.setValueAtTime(34, now + 0.08);
-    lfoGain.gain.setValueAtTime(28, now + 0.08);
-    lfoOsc.connect(lfoGain);
+    motorSub.type = "sawtooth";
+    motorSub.frequency.setValueAtTime(256, motorStart);
+    motorSub.frequency.linearRampToValueAtTime(324, motorStart + 0.24);
+    motorSub.frequency.linearRampToValueAtTime(296, motorStart + 0.56);
+    motorSub.frequency.linearRampToValueAtTime(236, motorStart + motorDur);
+
+    const subGain = ctx.createGain();
+    subGain.gain.value = 0.24;
+
+    lfo.type = "sine";
+    lfo.frequency.setValueAtTime(26, motorStart);
+    lfoGain.gain.setValueAtTime(14, motorStart);
+    lfo.connect(lfoGain);
     lfoGain.connect(motorOsc.frequency);
 
-    const bp = ctx.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.frequency.value = 540;
-    bp.Q.value = 1.4;
+    motorFilter.type = "lowpass";
+    motorFilter.frequency.setValueAtTime(430, motorStart);
+    motorFilter.frequency.linearRampToValueAtTime(590, motorStart + 0.28);
+    motorFilter.frequency.linearRampToValueAtTime(380, motorStart + motorDur);
+    motorFilter.Q.value = 1.6;
 
-    motorGain.gain.setValueAtTime(0.001, now + 0.07);
-    motorGain.gain.linearRampToValueAtTime(0.24, now + 0.14);
-    motorGain.gain.setValueAtTime(0.22, now + 0.65);
-    motorGain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+    motorGain.gain.setValueAtTime(0.0001, motorStart);
+    motorGain.gain.linearRampToValueAtTime(0.24, motorStart + 0.08);
+    motorGain.gain.setValueAtTime(0.22, motorStart + motorDur - 0.14);
+    motorGain.gain.exponentialRampToValueAtTime(0.0001, motorStart + motorDur);
 
-    motorOsc.connect(bp);
-    bp.connect(motorGain);
-    motorGain.connect(ctx.destination);
+    motorOsc.connect(motorFilter);
+    motorSub.connect(subGain);
+    subGain.connect(motorFilter);
+    motorFilter.connect(motorGain);
+    motorGain.connect(out);
 
-    motorOsc.start(now + 0.08);
-    lfoOsc.start(now + 0.08);
-    motorOsc.stop(now + 0.82);
-    lfoOsc.stop(now + 0.82);
+    motorOsc.start(motorStart);
+    motorSub.start(motorStart);
+    lfo.start(motorStart);
+    motorOsc.stop(motorStart + motorDur + 0.02);
+    motorSub.stop(motorStart + motorDur + 0.02);
+    lfo.stop(motorStart + motorDur + 0.02);
+
+    // 4. Rulli in gomma morbida + cartoncino lucido che scorre
+    const rollNoise = ctx.createBufferSource();
+    rollNoise.buffer = getNoiseBuffer(ctx);
+    const rollBp = ctx.createBiquadFilter();
+    rollBp.type = "bandpass";
+    rollBp.frequency.setValueAtTime(340, motorStart);
+    rollBp.frequency.linearRampToValueAtTime(520, motorStart + 0.3);
+    rollBp.frequency.linearRampToValueAtTime(310, motorStart + motorDur);
+    rollBp.Q.value = 1.3;
+
+    const rollGain = ctx.createGain();
+    const rollerLfo = ctx.createOscillator();
+    const rollerLfoGain = ctx.createGain();
+    rollerLfo.type = "sine";
+    rollerLfo.frequency.value = 10.5;
+    rollerLfoGain.gain.value = 0.045;
+
+    rollGain.gain.setValueAtTime(0.0001, motorStart);
+    rollGain.gain.linearRampToValueAtTime(0.18, motorStart + 0.09);
+    rollGain.gain.setValueAtTime(0.16, motorStart + motorDur - 0.14);
+    rollGain.gain.exponentialRampToValueAtTime(0.0001, motorStart + motorDur);
+
+    rollerLfo.connect(rollerLfoGain);
+    rollerLfoGain.connect(rollGain.gain);
+
+    rollNoise.connect(rollBp);
+    rollBp.connect(rollGain);
+    rollGain.connect(out);
+    rollNoise.start(motorStart, 0.1, motorDur + 0.04);
+    rollerLfo.start(motorStart);
+    rollerLfo.stop(motorStart + motorDur + 0.02);
+
+    // 5. Uscita morbida della pellicola dalla fessura (sfregamento carta)
+    const exitTime = motorStart + motorDur - 0.045;
+    scheduleNoise(ctx, out, exitTime, {
+      duration: 0.075,
+      peak: 0.14,
+      attack: 0.012,
+      filterType: "bandpass",
+      freqStart: 950,
+      freqEnd: 520,
+      Q: 1.4
+    });
+    scheduleTone(ctx, out, exitTime + 0.01, {
+      type: "sine",
+      freqStart: 240,
+      freqEnd: 95,
+      duration: 0.055,
+      peak: 0.12,
+      attack: 0.004
+    });
+  } catch {
+    /* ignore */
+  }
+}
+
+/* =========================================================
+   CAMERA OSCURA / INGRANDITORE: discreto tick meccanico
+   su timer lampada, filtri grado e ghiera diaframma
+   ========================================================= */
+export function playDarkroomTick(kind: DarkroomTickKind = "timer"): void {
+  try {
+    const nowMs = performance.now();
+    if (nowMs - lastDarkroomTickMs < 42) return;
+    lastDarkroomTickMs = nowMs;
+
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const out = getOutputNode(ctx);
+    const now = ctx.currentTime;
+
+    if (kind === "timer") {
+      // Tick discreto stile timer meccanico GraLab / relè
+      scheduleTone(ctx, out, now, {
+        type: "triangle",
+        freqStart: 1480,
+        freqEnd: 460,
+        duration: 0.016,
+        peak: 0.075,
+        attack: 0.001
+      });
+      scheduleNoise(ctx, out, now, {
+        duration: 0.011,
+        peak: 0.07,
+        attack: 0.001,
+        filterType: "bandpass",
+        freqStart: 2150,
+        Q: 3.2
+      });
+    } else if (kind === "grade") {
+      // Morbido "snick" del cassetto filtri multigrade in acetato
+      scheduleTone(ctx, out, now, {
+        type: "sine",
+        freqStart: 780,
+        freqEnd: 320,
+        duration: 0.022,
+        peak: 0.068,
+        attack: 0.0012
+      });
+      scheduleNoise(ctx, out, now, {
+        duration: 0.018,
+        peak: 0.065,
+        attack: 0.0015,
+        filterType: "bandpass",
+        freqStart: 2450,
+        Q: 2.8
+      });
+    } else {
+      // Detent ghiera diaframma obiettivo ingranditore
+      scheduleTone(ctx, out, now, {
+        type: "triangle",
+        freqStart: 1860,
+        freqEnd: 620,
+        duration: 0.014,
+        peak: 0.062,
+        attack: 0.001
+      });
+    }
   } catch {
     /* ignore */
   }

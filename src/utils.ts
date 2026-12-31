@@ -328,3 +328,68 @@ export async function downloadImagesBatch(
 export function slugify(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "analog";
 }
+
+/**
+ * Fonde otticamente due esposizioni in modalità screen (additivo morbido),
+ * adattando la prima alla cornice della seconda con crop center-cover.
+ */
+export function blendDoubleExposure(
+  firstCanvas: HTMLCanvasElement,
+  secondCanvas: HTMLCanvasElement,
+  exposureGain = 0.9
+): HTMLCanvasElement {
+  const w = Math.max(1, secondCanvas.width);
+  const h = Math.max(1, secondCanvas.height);
+  const out = document.createElement("canvas");
+  out.width = w;
+  out.height = h;
+  const ctx = out.getContext("2d")!;
+
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, w, h);
+
+  // Center-cover crop per evitare distorsioni se l'orientamento cambia tra i due scatti
+  const fw = Math.max(1, firstCanvas.width);
+  const fh = Math.max(1, firstCanvas.height);
+  const scale = Math.max(w / fw, h / fh);
+  const drawW = fw * scale;
+  const drawH = fh * scale;
+  const offsetX = (w - drawW) * 0.5;
+  const offsetY = (h - drawH) * 0.5;
+
+  const gain = Math.max(0.5, Math.min(1.0, exposureGain));
+  ctx.globalAlpha = gain;
+  ctx.drawImage(firstCanvas, offsetX, offsetY, drawW, drawH);
+
+  ctx.globalCompositeOperation = "screen";
+  ctx.globalAlpha = gain;
+  ctx.drawImage(secondCanvas, 0, 0, w, h);
+
+  ctx.globalCompositeOperation = "source-over";
+  ctx.globalAlpha = 1.0;
+  return out;
+}
+
+/**
+ * Crea un ObjectURL leggero per la ghost overlay nel mirino rilasciando subito il canvas temporaneo.
+ */
+export async function createMxGhostObjectUrl(
+  sourceCanvas: HTMLCanvasElement,
+  maxLongSide = 720
+): Promise<string | null> {
+  const sw = Math.max(1, sourceCanvas.width);
+  const sh = Math.max(1, sourceCanvas.height);
+  const scale = Math.min(1, maxLongSide / Math.max(sw, sh));
+  const tmp = document.createElement("canvas");
+  tmp.width = Math.max(1, Math.round(sw * scale));
+  tmp.height = Math.max(1, Math.round(sh * scale));
+  tmp.getContext("2d")!.drawImage(sourceCanvas, 0, 0, tmp.width, tmp.height);
+  try {
+    const blob = await canvasToBlob(tmp, "image/jpeg", 0.72);
+    return blob ? URL.createObjectURL(blob) : null;
+  } finally {
+    tmp.width = 0;
+    tmp.height = 0;
+  }
+}
+

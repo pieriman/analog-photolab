@@ -495,6 +495,28 @@ export const MAIN_FS_SRC = `
           leakRGB += vec3(0.98, 0.28, 0.08) * g1 * amt * 0.85;
           leakRGB += vec3(0.92, 0.18, 0.42) * g2 * amt * 0.55;
         }
+      } else if (u_leakMode == 2) {
+        // 1999 Y2K Prism Leak: sfumatura giallo-oro -> verde lime -> ciano/blu elettrico dal bordo
+        float flipX = step(0.65, fract(u_defectSeed * 19.7));
+        float flipY = step(0.75, fract(u_defectSeed * 37.3));
+        vec2 luv = vec2(flipX > 0.5 ? v_uv.x : (1.0 - v_uv.x), flipY > 0.5 ? (1.0 - v_uv.y) : v_uv.y);
+        float n1 = fbm(luv * 2.6 + u_defectSeed * 11.3);
+        float bandSpan = 0.24 + amt * 0.28;
+        float cornerBias = exp(-pow(luv.y * (1.25 - amt * 0.25), 1.65));
+        float distEdge = luv.x + luv.y * 0.28 + (n1 - 0.5) * 0.04;
+        float env = exp(-(distEdge * distEdge) / max(0.025, bandSpan * bandSpan * 0.65)) * (0.48 + 0.68 * cornerBias);
+
+        // Gradiente cromatico fedele al campione 1999: ciano-blu sul bordo -> lime-giallo -> oro interno
+        float tGrad = clamp(distEdge / max(0.18, bandSpan * 1.45), 0.0, 1.0);
+        vec3 colCyanBlue = vec3(0.02, 0.42, 0.96);
+        vec3 colAcidGreen = vec3(0.46, 0.82, 0.24);
+        vec3 colGoldYellow = vec3(0.98, 0.78, 0.14);
+        vec3 prism99 = mix(colCyanBlue, colAcidGreen, smoothstep(0.04, 0.42, tGrad));
+        prism99 = mix(prism99, colGoldYellow, smoothstep(0.36, 0.82, tGrad));
+
+        // Coda giallo-oro calda leggermente più larga verso il centro in alto
+        float warmFeather = exp(-pow((distEdge - bandSpan * 0.72) / max(0.10, bandSpan * 0.65), 2.0)) * cornerBias;
+        leakRGB += (prism99 * env + colGoldYellow * warmFeather * 0.34) * (amt * 1.08);
       } else {
         float leakType = fract(u_defectSeed * 17.31);
         float leakPos = 0.15 + fract(u_defectSeed * 31.73) * 0.70;

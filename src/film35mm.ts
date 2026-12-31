@@ -57,6 +57,7 @@ import { renderFilmPipeline } from "./webgl/engine";
 import {
   getAudioCtx,
   playAdvanceLeverSound,
+  playDarkroomTick,
   playFilmRewindSound,
   playLockedShutterTick,
   playShutterSound,
@@ -73,9 +74,11 @@ import {
 } from "./ui";
 import {
   attachBlobToImage,
+  blendDoubleExposure,
   canvasToBlob,
   capDimsForSafeCanvas,
   closeBitmapIfNeeded,
+  createMxGhostObjectUrl,
   downloadImagesBatch,
   downloadSingleBlob,
   loadFastThumbnailSource,
@@ -136,14 +139,130 @@ let lastCamFilterVal = "";
 let lastFlashUiKey = "";
 
 let selectedLoadFilmId = getFilms()[0].id;
+let selectedEiISO = getFilms()[0].iso;
 let selectedExposures = 12;
 let currentRoll: FilmRollHydrated | null = null;
 
+/* --- Doppia Esposizione (MX) 35mm --- */
+type MxExpInfo = {
+  aperture: number;
+  shutter: { label: string; sec: number };
+  exposureErrorEV: number;
+};
+let mxMode = false;
+let mxFirstCanvas: HTMLCanvasElement | null = null;
+let mxFirstExpInfo: MxExpInfo | null = null;
+let mxFirstFlashFired = false;
+let mxGhostUrl: string | null = null;
+
+function formatIsoEiLabel(nominalIso: number, eiIso?: number): string {
+  const ei = eiIso || nominalIso;
+  return ei !== nominalIso ? `ISO ${nominalIso} @ EI ${ei}` : `ISO ${nominalIso}`;
+}
+
+function getSuggestedPushStops(nominalIso: number, eiIso?: number): number {
+  const nom = Math.max(1, nominalIso || 400);
+  const ei = Math.max(1, eiIso || nom);
+  return Math.max(-1, Math.min(2, Math.round(Math.log2(ei / nom))));
+}
+
+function updateMxUI(): void {
+  const btn = document.getElementById("camMxBtn");
+  const lbl = document.getElementById("camMxLabel");
+  const pending = !!mxFirstCanvas;
+  if (btn) {
+    btn.classList.toggle("active", mxMode && !pending);
+    btn.classList.toggle("armed-second", pending);
+    btn.setAttribute("aria-pressed", mxMode ? "true" : "false");
+  }
+  if (lbl) lbl.textContent = pending ? "MX 1/2" : "MX";
+  const ghost = document.getElementById("camDoubleExpGhost") as HTMLImageElement | null;
+  if (ghost) ghost.classList.toggle("visible", pending && !!mxGhostUrl);
+}
+
+function clearMxState(resetToggle = false): void {
+  if (mxGhostUrl) {
+    URL.revokeObjectURL(mxGhostUrl);
+    mxGhostUrl = null;
+  }
+  const ghost = document.getElementById("camDoubleExpGhost") as HTMLImageElement | null;
+  if (ghost) {
+    ghost.classList.remove("visible");
+    ghost.removeAttribute("src");
+  }
+  if (mxFirstCanvas) {
+    mxFirstCanvas.width = 0;
+    mxFirstCanvas.height = 0;
+    mxFirstCanvas = null;
+  }
+  mxFirstExpInfo = null;
+  mxFirstFlashFired = false;
+  if (resetToggle) mxMode = false;
+  updateMxUI();
+}
+
+async function handle35mmMxCapture(
+  capCanvas: HTMLCanvasElement,
+  expInfo: MxExpInfo,
+  hardwareFlashFired: boolean,
+  isFromGallery = false
+): Promise<boolean> {
+  if (!mxMode) return false;
+
+  if (!mxFirstCanvas) {
+    // 1° scatto: trattieni fotogramma senza avanzare il rullino
+    mxFirstCanvas = capCanvas;
+    mxFirstExpInfo = expInfo;
+    mxFirstFlashFired = hardwareFlashFired;
+
+    const newGhostUrl = await createMxGhostObjectUrl(capCanvas, 720);
+    if (mxGhostUrl) URL.revokeObjectURL(mxGhostUrl);
+    mxGhostUrl = newGhostUrl;
+    const ghost = document.getElementById("camDoubleExpGhost") as HTMLImageElement | null;
+    if (ghost && mxGhostUrl) {
+      ghost.src = mxGhostUrl;
+      ghost.classList.add("visible");
+    }
+    setShutterArmedState(false);
+    updateMxUI();
+    showToast(
+      isFromGallery
+        ? "MX 1/2 acquisito: carica o scatta il 2° fotogramma!"
+        : "MX 1/2 acquisito: tira la leva per il 2° scatto!",
+      { tone: "info" }
+    );
+    return true;
+  }
+
+  // 2° scatto: fusione ottica screen e rilascio immediato dei buffer intermedi
+  const blended = blendDoubleExposure(mxFirstCanvas, capCanvas, 0.9);
+  const blendedExp: MxExpInfo = {
+    aperture: expInfo.aperture,
+    shutter: expInfo.shutter,
+    exposureErrorEV: ((mxFirstExpInfo?.exposureErrorEV ?? expInfo.exposureErrorEV) + expInfo.exposureErrorEV) * 0.5
+  };
+  const anyFlash = mxFirstFlashFired || hardwareFlashFired;
+
+  capCanvas.width = 0;
+  capCanvas.height = 0;
+  clearMxState(true);
+  setShutterArmedState(false);
+  await enqueueLatentFrame(blended, blendedExp, anyFlash);
+  showToast("Doppia esposizione (MX) salvata nel rullino!", { tone: "ok" });
+  return true;
+}
+
 /* --- Exports per main.ts --- */
 export function is35mmRewinding(): boolean { return isRewinding; }
-export function clearCurrentRoll(): void { currentRoll = null; }
+export function clearCurrentRoll(): void {
+  clearMxState(true);
+  currentRoll = null;
+}
 export function clearCurrentRollIfMatches(ids: Set<string>): void {
-  if (currentRoll && ids.has(currentRoll.id)) currentRoll = null;
+  if (currentRoll && ids.has(currentRoll.id)) {
+    clearMxState(true);
+    currentRoll = null;
+  }
 }
 export function stop35mmMeter(): void {
   if (meterInterval !== null) {
@@ -197,7 +316,11 @@ function setShutterArmedState(armed: boolean): void {
     leverBtn?.classList.add("armed");
     shutterBtn?.classList.remove("locked");
     cockDot?.classList.add("armed");
-    if (cockBadge) { cockBadge.classList.add("armed"); cockBadge.textContent = "OTTURATORE ARMATO"; }
+    if (cockBadge) {
+      cockBadge.classList.remove("mx-pending");
+      cockBadge.classList.add("armed");
+      cockBadge.textContent = mxFirstCanvas ? "MX 2/2 • PRONTO AL 2° SCATTO" : "OTTURATORE ARMATO";
+    }
     if (shutterLbl) shutterLbl.textContent = "SCATTA";
     if (leverTxt) leverTxt.textContent = "CARICO";
   } else {
@@ -205,7 +328,11 @@ function setShutterArmedState(armed: boolean): void {
     leverBtn?.classList.add("needs-cock");
     shutterBtn?.classList.add("locked");
     cockDot?.classList.remove("armed");
-    if (cockBadge) { cockBadge.classList.remove("armed"); cockBadge.textContent = "TIRA LEVA PER CARICARE"; }
+    if (cockBadge) {
+      cockBadge.classList.remove("armed");
+      cockBadge.classList.toggle("mx-pending", !!mxFirstCanvas);
+      cockBadge.textContent = mxFirstCanvas ? "MX 1/2 • TIRA LEVA PER 2° SCATTO" : "TIRA LEVA PER CARICARE";
+    }
     if (shutterLbl) shutterLbl.textContent = "BLOCCATO";
     if (leverTxt) leverTxt.textContent = "CARICA";
   }
@@ -465,8 +592,7 @@ export function renderLoadView(): void {
 
     makeAccessibleButton(card, () => {
       selectedLoadFilmId = f.id;
-      const lbl = document.getElementById("selectedFilmIso");
-      if (lbl) lbl.textContent = `ISO ${f.iso}`;
+      selectedEiISO = f.iso;
       renderLoadView();
     });
     grid.appendChild(card);
@@ -475,8 +601,59 @@ export function renderLoadView(): void {
   const selF = films.find((x) => x.id === selectedLoadFilmId) ?? films[0];
   if (selF) {
     selectedLoadFilmId = selF.id;
+    const eiOptions = [-1, 0, 1, 2].map((stops) => ({
+      stops,
+      iso: Math.max(25, Math.round(selF.iso * Math.pow(2, stops)))
+    }));
+    if (!eiOptions.some((o) => o.iso === selectedEiISO)) {
+      selectedEiISO = selF.iso;
+    }
     const lbl = document.getElementById("selectedFilmIso");
-    if (lbl) lbl.textContent = `ISO ${selF.iso}`;
+    if (lbl) lbl.textContent = formatIsoEiLabel(selF.iso, selectedEiISO);
+    renderEiPresetRow(selF.iso, eiOptions);
+  }
+}
+
+function renderEiPresetRow(nominalIso: number, options: Array<{ stops: number; iso: number }>): void {
+  const row = document.getElementById("eiPresetRow");
+  const deltaBadge = document.getElementById("eiBadgeDelta");
+  const hint = document.getElementById("eiSuggestionHint");
+  if (!row) return;
+
+  row.innerHTML = "";
+  options.forEach(({ stops, iso }) => {
+    const pill = document.createElement("div");
+    pill.className = "exp-pill" + (iso === selectedEiISO ? " selected" : "");
+    const sub = document.createElement("span");
+    sub.textContent = stops === 0 ? "Nominale" : stops > 0 ? `+${stops} Push` : `${stops} Pull`;
+    pill.textContent = `EI ${iso}`;
+    pill.appendChild(sub);
+    makeAccessibleButton(pill, () => {
+      selectedEiISO = iso;
+      const lbl = document.getElementById("selectedFilmIso");
+      if (lbl) lbl.textContent = formatIsoEiLabel(nominalIso, selectedEiISO);
+      renderEiPresetRow(nominalIso, options);
+    });
+    row.appendChild(pill);
+  });
+
+  const suggested = getSuggestedPushStops(nominalIso, selectedEiISO);
+  if (deltaBadge) {
+    deltaBadge.textContent = suggested === 0
+      ? "Nominale"
+      : suggested > 0
+        ? `PUSH +${suggested}`
+        : `PULL ${suggested}`;
+  }
+  if (hint) {
+    if (selectedEiISO === nominalIso) {
+      hint.style.display = "none";
+      hint.textContent = "";
+    } else {
+      const actionLbl = suggested > 0 ? `PUSH +${suggested}` : `PULL ${suggested}`;
+      hint.style.display = "block";
+      hint.textContent = `Esposimetro tarato a EI ${selectedEiISO} (pellicola ISO ${nominalIso}). In Camera Oscura verrà suggerito automaticamente ${actionLbl}.`;
+    }
   }
 }
 
@@ -504,6 +681,7 @@ export async function refreshArchiveList(): Promise<void> {
 
     const dateStr = new Date(roll.createdAt).toLocaleDateString("it-IT", { day: "2-digit", month: "short" });
     const pushStr = roll.pushStops === 0 ? "STD" : roll.pushStops > 0 ? `PUSH +${roll.pushStops}` : `PULL ${roll.pushStops}`;
+    const eiSuffix = roll.eiISO && roll.eiISO !== roll.film.iso ? ` • EI ${roll.eiISO}` : "";
     const savedC = roll.frames.filter((f) => f.savedLocally).length;
     const starC = roll.frames.filter((f) => f.starred).length;
 
@@ -511,7 +689,7 @@ export async function refreshArchiveList(): Promise<void> {
     const st = document.createElement("strong");
     st.textContent = roll.film.name;
     const sm = document.createElement("small");
-    sm.textContent = `${roll.frames.length} pose • ${pushStr} • ★ ${starC} • ✓ ${savedC} • ${dateStr}`;
+    sm.textContent = `${roll.frames.length} pose${eiSuffix} • ${pushStr} • ★ ${starC} • ✓ ${savedC} • ${dateStr}`;
     left.append(st, sm);
 
     const right = document.createElement("span");
@@ -566,7 +744,11 @@ function updateCameraHUD(): void {
     canister.style.color = theme.text;
   }
   const brand = document.getElementById("camFilmBrand");
-  if (brand) brand.textContent = `${theme.brand} • ${currentRoll.eiISO || currentRoll.film.iso}`;
+  if (brand) {
+    const nom = currentRoll.film.iso;
+    const ei = currentRoll.eiISO || nom;
+    brand.textContent = ei !== nom ? `${theme.brand} • EI ${ei}` : `${theme.brand} • ${nom}`;
+  }
   const badge = document.getElementById("camFilmBadge");
   if (badge) badge.textContent = currentRoll.film.name;
 
@@ -594,6 +776,7 @@ export function enterCameraMode(): void {
   document.getElementById("rewindAnimOverlay")?.classList.remove("open");
 
   syncThirdsUI();
+  clearMxState(true);
   setShutterArmedState(false);
   buildSteppedCameraSliders();
   updateCameraHUD();
@@ -697,6 +880,19 @@ function enqueueLatentFrame(
 async function executeRewindSequence(): Promise<void> {
   if (isRewinding || !currentRoll) return;
   getAudioCtx();
+
+  // Salva eventuale 1ª esposizione MX rimasta in sospeso prima di riavvolgere
+  if (mxFirstCanvas && mxFirstExpInfo) {
+    const pendingCanvas = mxFirstCanvas;
+    const pendingInfo = mxFirstExpInfo;
+    const pendingFlash = mxFirstFlashFired;
+    mxFirstCanvas = null;
+    clearMxState(true);
+    await enqueueLatentFrame(pendingCanvas, pendingInfo, pendingFlash);
+  } else {
+    clearMxState(true);
+  }
+
   isRewinding = true;
   document.getElementById("rollFinishedOverlay")?.classList.remove("open");
   const animOverlay = document.getElementById("rewindAnimOverlay");
@@ -743,16 +939,37 @@ function getRollNegativeMode(roll: FilmRollHydrated | null): 0 | 1 | 2 {
 
 async function goToDarkroom(): Promise<void> {
   if (!currentRoll) return;
+  clearMxState(true);
   currentRoll.status = "rewound";
   await saveRollMeta(toMeta(currentRoll));
   host.refreshHomeStatus();
-  selectedPushStops = 0;
+
+  const nomIso = currentRoll.film.iso || 400;
+  const eiIso = currentRoll.eiISO || nomIso;
+  const suggestedPush = getSuggestedPushStops(nomIso, eiIso);
+
+  selectedPushStops = suggestedPush;
   devLightLeaks = false;
   devChemStains = false;
   devAgedPaper = false;
 
-  document.querySelectorAll("#pushGrid .push-btn").forEach((b) => b.classList.remove("selected"));
-  document.querySelector('#pushGrid .push-btn[data-push="0"]')?.classList.add("selected");
+  document.querySelectorAll("#pushGrid .push-btn").forEach((b) => b.classList.remove("selected", "suggested"));
+  const targetBtn = document.querySelector(`#pushGrid .push-btn[data-push="${suggestedPush}"]`);
+  targetBtn?.classList.add("selected");
+  if (suggestedPush !== 0) targetBtn?.classList.add("suggested");
+
+  const drSuggestion = document.getElementById("drPushSuggestion");
+  if (drSuggestion) {
+    if (eiIso !== nomIso) {
+      const actionLbl = suggestedPush > 0 ? `PUSH +${suggestedPush}` : suggestedPush < 0 ? `PULL ${suggestedPush}` : "Standard (0)";
+      drSuggestion.style.display = "block";
+      drSuggestion.textContent = `Suggerito automaticamente: ${actionLbl} (rullino ${nomIso} esposto a EI ${eiIso}).`;
+    } else {
+      drSuggestion.style.display = "none";
+      drSuggestion.textContent = "";
+    }
+  }
+
   document.getElementById("drToggleLeaks")?.classList.remove("active");
   document.getElementById("drToggleChem")?.classList.remove("active");
   document.getElementById("drToggleAged")?.classList.remove("active");
@@ -760,7 +977,9 @@ async function goToDarkroom(): Promise<void> {
   const t = document.getElementById("drFilmTitle");
   const s = document.getElementById("drFrameSummary");
   if (t) t.textContent = currentRoll.film.name;
-  if (s) s.textContent = `${currentRoll.frames.length} fotogrammi latenti pronti per il bagno chimico`;
+  if (s) {
+    s.textContent = `${currentRoll.frames.length} fotogrammi latenti pronti • ${formatIsoEiLabel(nomIso, eiIso)}`;
+  }
   const pb = document.getElementById("devProgressBox");
   const btn = document.getElementById("startDevelopBtn");
   if (pb) pb.style.display = "none";
@@ -796,7 +1015,7 @@ async function openContactSheet(): Promise<void> {
   const csDev = document.getElementById("csDevEdge");
   if (csTitle) csTitle.textContent = currentRoll.film.name;
   if (csSub) csSub.textContent = negMode === 0 ? "Diapositive positive • Tocca per ispezionare" : "Negativi sviluppati • Tocca per carosello zoom e stampa";
-  if (csEdge) csEdge.textContent = `${currentRoll.film.name.toUpperCase()} • ISO ${currentRoll.eiISO || currentRoll.film.iso}`;
+  if (csEdge) csEdge.textContent = `${currentRoll.film.name.toUpperCase()} • ${formatIsoEiLabel(currentRoll.film.iso, currentRoll.eiISO)}`;
   if (csDev) csDev.textContent = currentRoll.pushStops === 0 ? "DEV: STD" : currentRoll.pushStops > 0 ? `PUSH +${currentRoll.pushStops}` : `PULL ${currentRoll.pushStops}`;
 
   const hintEl = document.getElementById("csLightTableHint");
@@ -895,7 +1114,7 @@ async function exportAuthenticContactSheet(): Promise<void> {
     ctx.fillStyle = "#a49e93";
     ctx.font = 'bold 18px "Courier New", monospace';
     const pushStr = currentRoll.pushStops === 0 ? "DEV: STD" : currentRoll.pushStops > 0 ? `PUSH +${currentRoll.pushStops}` : `PULL ${currentRoll.pushStops}`;
-    ctx.fillText(`ISO ${currentRoll.eiISO || currentRoll.film.iso} • ${pushStr} • ${currentRoll.frames.length} POSE • ${new Date(currentRoll.createdAt).toLocaleDateString("it-IT")}`, padX, 78);
+    ctx.fillText(`${formatIsoEiLabel(currentRoll.film.iso, currentRoll.eiISO)} • ${pushStr} • ${currentRoll.frames.length} POSE • ${new Date(currentRoll.createdAt).toLocaleDateString("it-IT")}`, padX, 78);
 
     const defPid = getDefaultPaperIdForFilm(currentRoll.film);
     for (let i = 0; i < currentRoll.frames.length; i++) {
@@ -1286,6 +1505,7 @@ function renderBWFilterStrip(): void {
     btn.textContent = bf.label;
     btn.title = bf.desc;
     btn.addEventListener("click", () => {
+      playDarkroomTick("grade");
       printState.bwFilter = bf.id;
       renderBWFilterStrip();
       schedulePrintPreview(false);
@@ -1799,6 +2019,38 @@ export function initFilm35mmModule(callbacks: Film35mmHost): void {
     leverBtn.addEventListener("click", () => { if (!dragged) triggerArmLever(); });
   }
 
+  onId("camMxBtn", "click", async () => {
+    if (isCapturing || isRewinding) return;
+    if (!mxMode) {
+      mxMode = true;
+      playLockedShutterTick();
+      updateMxUI();
+      showToast("Modalità MX attiva: scatta 2 esposizioni sullo stesso fotogramma.", { tone: "info" });
+      return;
+    }
+    if (mxFirstCanvas && mxFirstExpInfo) {
+      const saveSingle = await showConfirm(
+        "Esci da MX",
+        "Hai già acquisito la 1ª esposizione. Vuoi salvarla come scatto singolo oppure scartarla?",
+        { confirmText: "Salva singola", cancelText: "Scarta 1° scatto" }
+      );
+      if (saveSingle) {
+        const pendingCanvas = mxFirstCanvas;
+        const pendingInfo = mxFirstExpInfo;
+        const pendingFlash = mxFirstFlashFired;
+        mxFirstCanvas = null;
+        clearMxState(true);
+        await enqueueLatentFrame(pendingCanvas, pendingInfo, pendingFlash);
+      } else {
+        clearMxState(true);
+      }
+      setShutterArmedState(isShutterArmed);
+      return;
+    }
+    clearMxState(true);
+    playLockedShutterTick();
+  });
+
   onId("flashToggleBtn", "click", () => {
     if (getMediaStream() && !getActiveFlashCapability().available) {
       flashActive = false;
@@ -1879,7 +2131,7 @@ export function initFilm35mmModule(callbacks: Film35mmHost): void {
       createdAt: Date.now(),
       film: filmCopy,
       capacity: selectedExposures,
-      eiISO: filmCopy.iso,
+      eiISO: selectedEiISO || filmCopy.iso,
       status: "shooting",
       pushStops: 0,
       devDefects: { lightLeaks: false, chemStains: false, agedPaper: false },
@@ -1893,6 +2145,25 @@ export function initFilm35mmModule(callbacks: Film35mmHost): void {
 
   onId("camHomeBtn", "click", async () => {
     if (isRewinding) return;
+    if (mxFirstCanvas && mxFirstExpInfo) {
+      const saveSingle = await showConfirm(
+        "Uscire dalla fotocamera?",
+        "Hai una 1ª esposizione MX in sospeso. Salvarla come scatto singolo prima di tornare alla Home?",
+        { confirmText: "Salva singola", cancelText: "Scarta 1° scatto" }
+      );
+      if (saveSingle) {
+        const pendingCanvas = mxFirstCanvas;
+        const pendingInfo = mxFirstExpInfo;
+        const pendingFlash = mxFirstFlashFired;
+        mxFirstCanvas = null;
+        clearMxState(true);
+        await enqueueLatentFrame(pendingCanvas, pendingInfo, pendingFlash);
+      } else {
+        clearMxState(true);
+      }
+    } else {
+      clearMxState(true);
+    }
     await stopCamera();
     stop35mmMeter();
     isCapturing = false;
@@ -1953,6 +2224,7 @@ export function initFilm35mmModule(callbacks: Film35mmHost): void {
         onShutterFire: () => playShutterSound(expInfo.shutter.sec, useFlash)
       });
       if (!capCanvas) return;
+      if (await handle35mmMxCapture(capCanvas, expInfo, hardwareFlashFired, false)) return;
       setShutterArmedState(false);
       await enqueueLatentFrame(capCanvas, expInfo, hardwareFlashFired);
     } finally {
@@ -1974,6 +2246,7 @@ export function initFilm35mmModule(callbacks: Film35mmHost): void {
       c.width = img.naturalWidth;
       c.height = img.naturalHeight;
       c.getContext("2d")!.drawImage(img, 0, 0);
+      if (await handle35mmMxCapture(c, expInfo, false, true)) return;
       await enqueueLatentFrame(c, expInfo, false);
     } catch {
       showToast("Impossibile caricare l'immagine selezionata.", { tone: "error" });
@@ -1984,12 +2257,13 @@ export function initFilm35mmModule(callbacks: Film35mmHost): void {
   onId("rewindEarlyBtn", "click", async () => {
     if (isRewinding || !currentRoll) return;
     const count = getEffectiveRollCount();
-    if (count === 0) {
+    if (count === 0 && !mxFirstCanvas) {
       const ok = await showConfirm("Rullino vuoto", "Nessuna foto scattata. Estrarre ed eliminare il rullino vuoto?", {
         confirmText: "Estrai",
         danger: true
       });
       if (ok) {
+        clearMxState(true);
         await wait35mmSaveQueue();
         await deleteRollFull(currentRoll.id);
         currentRoll = null;
@@ -2267,7 +2541,9 @@ export function initFilm35mmModule(callbacks: Film35mmHost): void {
   onId("prRotSlider", "change", () => schedulePrintPreview(false));
 
   onId("prLensApSlider", "input", (e) => {
-    printState.enlargerApIdx = parseInt((e.target as HTMLInputElement).value, 10);
+    const nextIdx = parseInt((e.target as HTMLInputElement).value, 10);
+    if (nextIdx !== printState.enlargerApIdx) playDarkroomTick("aperture");
+    printState.enlargerApIdx = nextIdx;
     syncPrintControlsUI(); schedulePrintPreview(true); schedulePersistPrintState();
   });
   onId("prLensApSlider", "change", () => schedulePrintPreview(false));
@@ -2319,8 +2595,13 @@ export function initFilm35mmModule(callbacks: Film35mmHost): void {
   ];
   numSliders.forEach(([id, prop]) => {
     onId(id, "input", (e) => {
+      const nextVal = parseFloat((e.target as HTMLInputElement).value);
+      if (nextVal !== printState[prop]) {
+        if (prop === "time") playDarkroomTick("timer");
+        else if (prop === "grade") playDarkroomTick("grade");
+      }
       printState.presetId = "custom";
-      printState[prop] = parseFloat((e.target as HTMLInputElement).value);
+      printState[prop] = nextVal;
       syncPrintControlsUI(false); // Zero thrashing DOM! (BUG-12c)
       schedulePrintPreview(true);
       schedulePersistPrintState();

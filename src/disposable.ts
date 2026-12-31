@@ -270,7 +270,10 @@ function drawEraDateStamp(ctx: CanvasRenderingContext2D, canvasW: number, canvas
   if (!text) return;
   const glowColor = decade.stampColor || "#ff5514";
   if (decade.stampStyle === "quartz") { drawQuartzDateStamp(ctx, canvasW, canvasH, text, glowColor); return; }
-  if (decade.stampStyle === "compact-lcd") { drawCompactLcdDateStamp(ctx, canvasW, canvasH, text, glowColor); return; }
+  if (decade.stampStyle === "compact-lcd" || decade.stampStyle === "y2k-quartz") {
+    drawCompactLcdDateStamp(ctx, canvasW, canvasH, text, glowColor);
+    return;
+  }
 
   const minSide = Math.min(canvasW, canvasH);
   const fontSize = Math.max(18, Math.round(minSide * 0.03));
@@ -466,7 +469,7 @@ function renderVintageHomeGrid(): void {
   grid.innerHTML = "";
   VINTAGE_DECADES.forEach((d) => {
     const card = document.createElement("div");
-    card.className = "film-option" + (d.id === selectedVintageDecadeId ? " selected" : "");
+    card.className = "film-option" + (d.id === selectedVintageDecadeId ? " selected" : "") + (d.id === "1999" ? " featured-decade" : "");
     card.style.setProperty("--brand-color", d.color);
 
     const strip = document.createElement("div");
@@ -642,12 +645,13 @@ function updateVintageFocusUI(): void {
     badge.classList.toggle("near-warn", vintageNearFocusSim);
     badge.classList.toggle("hw-locked", !vintageNearFocusSim && vintageHyperfocalHwLocked);
     badge.textContent = vintageNearFocusSim
-      ? "⚠️ <1m (FUORI FUOCO)"
+      ? "⚠️ <1m FUORI FUOCO"
       : vintageHyperfocalHwLocked
-        ? "📏 1m–∞ (OTTICA FISSA)"
-        : "📏 1m–∞";
+        ? "📏 1m–∞ (FISSO HW)"
+        : "📏 1m–∞ (TOCCA <1m)";
+    badge.title = "Simula l'ottica a fuoco fisso delle usa e getta (~1m–∞). Tocca per simulare un soggetto a meno di 1 metro.";
   }
-  if (video) video.style.filter = vintageNearFocusSim ? "blur(2.4px)" : "none";
+  if (video) video.style.filter = vintageNearFocusSim ? "blur(3.2px)" : "none";
 }
 
 function triggerVintageFlashCharge(): void {
@@ -981,7 +985,7 @@ async function renderVintageShotWithEdit(
     orthoBW: em.orthoBW,
     matrix: em.matrix,
     saturation: em.saturation,
-    vibrance: 0.08,
+    vibrance: decade.id === "1999" ? 0.16 : 0.08,
     shadowTint: [1, 1, 1],
     highlightTint: [1, 1, 1],
     shadowLift: lg.shadowLift,
@@ -992,11 +996,11 @@ async function renderVintageShotWithEdit(
     halation: edit.enabled ? em.halation : 0.0,
     halThreshold: em.halThreshold,
     bloom: edit.enabled ? edit.bloom : 0.0,
-    bloomWarmth: 0.45,
+    bloomWarmth: decade.id === "1999" ? 0.52 : 0.45,
 
     paperEnabled: false,
     negativeMode: 0,
-    leakMode: 1,
+    leakMode: decade.leakMode ?? 1,
     defectSeed: edit.seed,
     lightLeak: edit.enabled ? edit.lightLeak : 0.0,
     chemStain: edit.enabled ? edit.chemStain : 0.0,
