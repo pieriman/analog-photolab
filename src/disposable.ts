@@ -347,6 +347,10 @@ let vintageFlashChargeTimer: ReturnType<typeof setTimeout> | undefined;
 let vintageHyperfocalHwLocked = false;
 let vintageNearFocusSim = false;
 
+const storedSimMode = localStorage.getItem("analog_photolab_vintage_sim_mode");
+let vintageSimMode: "extreme" | "full" = storedSimMode === "full" ? "full" : "extreme";
+let vintageVfExpanded = false;
+
 let vintageWheelArmed = false;
 let vintageWheelProgress = 0;
 let vintageWheelLastNotch = 0;
@@ -575,6 +579,7 @@ function syncVintageWheelUI(): void {
   const shutterBtn = document.getElementById("vintageShutterBtn");
   const shutterLbl = document.getElementById("vintageShutterLabel");
   const dot = document.getElementById("vintageCockDot");
+  const extDot = document.getElementById("vintageExtremeCockDot");
   const badge = document.getElementById("vintageCockBadge");
   if (!housing || !fill || !hint || !shutterBtn || !shutterLbl || !dot || !badge) return;
 
@@ -585,6 +590,7 @@ function syncVintageWheelUI(): void {
     housing.classList.remove("needs-wind", "armed");
     shutterBtn.classList.add("locked");
     dot.classList.remove("armed");
+    extDot?.classList.remove("armed");
     badge.classList.remove("armed");
     badge.textContent = "RULLINO FINITO • SVILUPPA";
     shutterLbl.textContent = "FINE";
@@ -596,6 +602,7 @@ function syncVintageWheelUI(): void {
     housing.classList.add("armed");
     shutterBtn.classList.remove("locked");
     dot.classList.add("armed");
+    extDot?.classList.add("armed");
     badge.classList.add("armed");
     badge.textContent = "OTTURATORE PRONTO";
     shutterLbl.textContent = "SCATTA";
@@ -605,6 +612,7 @@ function syncVintageWheelUI(): void {
     housing.classList.add("needs-wind");
     shutterBtn.classList.add("locked");
     dot.classList.remove("armed");
+    extDot?.classList.remove("armed");
     badge.classList.remove("armed");
     badge.textContent = "GIRA ROTELLA PER CARICARE";
     shutterLbl.textContent = "BLOCCATO";
@@ -679,10 +687,212 @@ function triggerVintageFlashCharge(): void {
   }
 }
 
+function escapeHtmlAttr(str: string): string {
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function renderExtremeCameraDecal(d: VintageDecade): void {
+  const el = document.getElementById("vintageExtremeDecal");
+  if (!el) return;
+  const spec = escapeHtmlAttr(d.bodySpecLine || "");
+  const instr = escapeHtmlAttr(d.bodyInstructions || "");
+  const film = escapeHtmlAttr(d.filmStock || d.subtitle);
+
+  switch (d.id) {
+    case "1940s":
+      el.innerHTML = `
+        <div class="cam-decal decal-1940s">
+          <div class="decal-40s-top">${spec}</div>
+          <div class="decal-40s-band">
+            <span class="decal-40s-wordmark">Photo-Pac</span>
+          </div>
+          <div class="decal-40s-lower">
+            <div class="decal-40s-halftone">
+              <span class="decal-40s-script">Camera</span>
+            </div>
+            <div class="decal-40s-info">
+              <strong>8 EXPOSURES</strong>
+              <span>PRINTED 3¼×4½&quot;</span>
+              <small>DALLAS 6, TEXAS</small>
+            </div>
+          </div>
+          <div class="decal-40s-footer">SNAP AND MAIL • ${film}</div>
+        </div>
+      `;
+      break;
+    case "1950s":
+      el.innerHTML = `
+        <div class="cam-decal decal-1950s">
+          <div class="decal-50s-plate">
+            <div class="decal-50s-kodak">Kodak</div>
+            <div class="decal-50s-ring">
+              <svg viewBox="0 0 120 120" class="decal-50s-dial-svg" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="3 4" />
+                <circle cx="60" cy="60" r="41" fill="#1e1815" stroke="#c8c2b6" stroke-width="3" />
+                <circle cx="60" cy="60" r="24" fill="#0f0c0b" stroke="#635850" stroke-width="2" />
+                <circle cx="60" cy="60" r="10" fill="#2c3e50" />
+                <circle cx="55" cy="55" r="3.5" fill="rgba(255,255,255,0.45)" />
+              </svg>
+            </div>
+            <div class="decal-50s-titles">
+              <strong>BROWNIE <em>Holiday</em></strong>
+              <span>KODET LENS • FIXED FOCUS • 127 FILM</span>
+              <small>${instr}</small>
+            </div>
+          </div>
+        </div>
+      `;
+      break;
+    case "1960s":
+      el.innerHTML = `
+        <div class="cam-decal decal-1960s">
+          <div class="decal-60s-top-strip">
+            <span class="decal-60s-grid" aria-hidden="true"></span>
+            <div class="decal-60s-nameplate">
+              <span class="decal-60s-inst">INSTAMATIC</span>
+              <span class="decal-60s-100">100</span>
+            </div>
+          </div>
+          <div class="decal-60s-front">
+            <div class="decal-60s-kodak">Kodak</div>
+            <svg viewBox="0 0 110 110" class="decal-60s-lens-svg" aria-hidden="true">
+              <circle cx="55" cy="55" r="48" fill="#d4d6d9" stroke="#22252a" stroke-width="4" stroke-dasharray="5 3" />
+              <circle cx="55" cy="55" r="36" fill="#1b1e23" stroke="#9ca3af" stroke-width="2.5" />
+              <circle cx="55" cy="55" r="16" fill="#090b0f" />
+              <circle cx="50" cy="50" r="4" fill="rgba(255,255,255,0.45)" />
+            </svg>
+            <div class="decal-60s-copy">
+              <strong>DROP-IN 126 CARTRIDGE</strong>
+              <span>${instr}</span>
+            </div>
+          </div>
+        </div>
+      `;
+      break;
+    case "1970s":
+      el.innerHTML = `
+        <div class="cam-decal decal-1970s">
+          <div class="decal-70s-plate">
+            <div class="decal-70s-magicube" title="Magicube socket">
+              <span class="decal-70s-socket-x"></span>
+            </div>
+            <div class="decal-70s-titles">
+              <strong>pocket <em>INSTAMATIC</em> 20</strong>
+              <span>${spec}</span>
+            </div>
+          </div>
+          <div class="decal-70s-bottom">
+            <span class="decal-70s-kodak">Kodak</span>
+            <span class="decal-70s-instr">${instr}</span>
+          </div>
+        </div>
+      `;
+      break;
+    case "1980s":
+      el.innerHTML = `
+        <div class="cam-decal decal-1980s">
+          <div class="decal-80s-green">
+            <span class="decal-80s-fujilogo">FUJI</span>
+            <span class="decal-80s-brand">FUJICOLOR</span>
+          </div>
+          <div class="decal-80s-red-stripe"></div>
+          <div class="decal-80s-gold">
+            <div class="decal-80s-title">
+              <span>SUPER<br/>HR</span>
+              <strong>100</strong>
+            </div>
+            <div class="decal-80s-foot">
+              <strong>FILM WITH LENS</strong>
+              <span>${instr}</span>
+            </div>
+          </div>
+        </div>
+      `;
+      break;
+    case "1990s":
+      el.innerHTML = `
+        <div class="cam-decal decal-1990s">
+          <div class="decal-90s-yellow-top">
+            <span class="decal-90s-kodak">Kodak</span>
+            <span class="decal-90s-sub">GOLD 200 • 35mm</span>
+          </div>
+          <div class="decal-90s-white-band">
+            <svg viewBox="0 0 360 72" class="decal-90s-skyline" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 72 V44 H16 V28 H28 V40 H44 V14 H58 V46 H74 V26 H92 V42 H112 V10 H126 V38 H148 V22 H164 V44 H186 V18 H202 V36 H224 V8 H238 V42 H256 V24 H276 V40 H298 V16 H312 V38 H332 V26 H348 V44 H360 V72 Z" fill="#18223d" opacity="0.22" />
+              <path d="M0 72 V54 H22 V42 H40 V52 H68 V34 H84 V50 H108 V38 H134 V56 H172 V32 H190 V52 H214 V40 H246 V54 H284 V36 H308 V50 H336 V40 H360 V72 Z" fill="#d92b2b" opacity="0.88" />
+            </svg>
+            <div class="decal-90s-wordmark">Stretch <span>35</span></div>
+          </div>
+          <div class="decal-90s-yellow-bot">
+            <strong>3½ × 10&quot; PANORAMIC PRINT</strong>
+            <span>${instr}</span>
+          </div>
+        </div>
+      `;
+      break;
+    case "1999":
+    default:
+      el.innerHTML = `
+        <div class="cam-decal decal-1999">
+          <svg viewBox="0 0 420 260" class="decal-99-rainbow" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path d="M 380 250 A 210 210 0 0 0 70 10" fill="none" stroke="#facc15" stroke-width="18" opacity="0.92" />
+            <path d="M 392 250 A 226 226 0 0 0 60 -8" fill="none" stroke="#f97316" stroke-width="16" opacity="0.9" />
+            <path d="M 404 250 A 242 242 0 0 0 50 -24" fill="none" stroke="#ef4444" stroke-width="15" opacity="0.88" />
+            <path d="M 416 250 A 258 258 0 0 0 40 -40" fill="none" stroke="#16a34a" stroke-width="16" opacity="0.86" />
+          </svg>
+          <div class="decal-99-fuji-panel">
+            <div class="decal-99-fujilogo">FUJIFILM</div>
+            <div class="decal-99-model">SuperEye <span>800</span></div>
+            <div class="decal-99-switch-note">
+              <span class="decal-99-bolt">FLASH</span>
+              <span>ON / OFF</span>
+            </div>
+          </div>
+          <div class="decal-99-footer">
+            <strong>${escapeHtmlAttr(d.cameraModel || "Fujifilm SuperEye 800")}</strong>
+            <span>${instr}</span>
+          </div>
+        </div>
+      `;
+      break;
+  }
+}
+
+function syncVintageSimModeUI(): void {
+  const view = document.getElementById("view-vintage-camera");
+  const vfFrame = document.getElementById("vintageVfFrame");
+  const scrim = document.getElementById("vintageVfScrim");
+  const modeLabel = document.getElementById("vintageSimModeLabel");
+  const caption = document.getElementById("vintageExtremeVfCaption");
+  if (!view) return;
+  view.setAttribute("data-sim-mode", vintageSimMode);
+  document.body.classList.toggle("vintage-extreme-active", view.classList.contains("active") && vintageSimMode === "extreme");
+  if (vintageSimMode !== "extreme") vintageVfExpanded = false;
+  vfFrame?.classList.toggle("vf-expanded", vintageSimMode === "extreme" && vintageVfExpanded);
+  scrim?.classList.toggle("open", vintageSimMode === "extreme" && vintageVfExpanded);
+  if (modeLabel) modeLabel.textContent = "Estrema";
+  if (caption) {
+    caption.textContent = vintageVfExpanded ? "TOCCA × PER RIDURRE" : "TOCCA IL MIRINO";
+  }
+}
+
+function setVintageSimMode(mode: "extreme" | "full"): void {
+  vintageSimMode = mode;
+  vintageVfExpanded = false;
+  localStorage.setItem("analog_photolab_vintage_sim_mode", mode);
+  syncVintageSimModeUI();
+  updateVintageCameraHUD();
+}
+
 function updateVintageCameraHUD(): void {
   if (!currentVintageRoll) return;
   const d = getActiveVintageDecade(currentVintageRoll.decadeId);
   document.getElementById("view-vintage-camera")?.setAttribute("data-era", d.id);
+
+  const modelTitle = document.getElementById("vintageCameraModelTitle");
+  if (modelTitle) modelTitle.textContent = d.cameraModel || d.name;
+  const filmSub = document.getElementById("vintageCameraFilmSub");
+  if (filmSub) filmSub.textContent = d.filmStock || d.subtitle;
 
   const topBadge = document.getElementById("vintageTopEraBadge");
   if (topBadge) {
@@ -694,9 +904,19 @@ function updateVintageCameraHUD(): void {
   const vfEra = document.getElementById("vintageVfEraLabel");
   if (vfEra) vfEra.textContent = d.vfSpec || d.tag;
 
+  const taken = Math.min(currentVintageRoll.capacity, getEffectiveVintageCount());
+  const remaining = Math.max(0, currentVintageRoll.capacity - taken);
   const counter = document.getElementById("vintageCounter");
   if (counter) {
-    counter.textContent = `${String(Math.min(currentVintageRoll.capacity, getEffectiveVintageCount())).padStart(2, "0")} / ${String(currentVintageRoll.capacity).padStart(2, "0")}`;
+    counter.textContent = `${String(taken).padStart(2, "0")} / ${String(currentVintageRoll.capacity).padStart(2, "0")}`;
+  }
+  const extCounter = document.getElementById("vintageExtremeCounter");
+  if (extCounter) {
+    extCounter.textContent = `${String(taken).padStart(2, "0")}/${String(currentVintageRoll.capacity).padStart(2, "0")}`;
+  }
+  const extRem = document.getElementById("vintageExtremeRemaining");
+  if (extRem) {
+    extRem.textContent = `${String(remaining).padStart(2, "0")} RIM`;
   }
 
   const stamp = getVintageDateStampString(d);
@@ -710,14 +930,16 @@ function updateVintageCameraHUD(): void {
   const randBtn = document.getElementById("vintageRandomBtn");
   if (randBtn) {
     randBtn.classList.toggle("active", vintageRandomEnabled);
-    randBtn.textContent = vintageRandomEnabled ? "✨ Difetti: ON" : "✨ Difetti: OFF";
+    randBtn.textContent = vintageRandomEnabled ? "Difetti: ON" : "Difetti: OFF";
   }
   const dateBtn = document.getElementById("vintageDateBtn");
   if (dateBtn) {
     dateBtn.classList.toggle("active", vintageDateMode !== "off");
-    dateBtn.textContent = vintageDateMode === "era" ? `📅 Data: ${d.yearStamp}` : vintageDateMode === "today" ? "📅 Data: Oggi" : "📅 Data: OFF";
+    dateBtn.textContent = vintageDateMode === "era" ? `Data: ${d.yearStamp}` : vintageDateMode === "today" ? "Data: Oggi" : "Data: OFF";
   }
 
+  renderExtremeCameraDecal(d);
+  syncVintageSimModeUI();
   updateVintageFlashButtonUI();
   updateVintageFocusUI();
   syncVintageWheelUI();
@@ -746,6 +968,10 @@ function updateVintageCameraHUD(): void {
   }
 
   const isFull = getEffectiveVintageCount() >= currentVintageRoll.capacity;
+  if (vintageSimMode === "extreme" && (isFull || vintageDeveloping) && !vintageVfExpanded) {
+    vintageVfExpanded = true;
+    syncVintageSimModeUI();
+  }
   document.getElementById("vintageRewindBtn")?.classList.toggle("pulse-finish", isFull);
   document.getElementById("vintageFinishedOverlay")?.classList.toggle("open", isFull && !vintageDeveloping);
 }
@@ -1631,8 +1857,50 @@ export function initDisposableModule(callbacks: DisposableHost): void {
   });
 
   vOn("vintageFinishRewindBtn", "click", () => { executeVintageDevelopSequence().catch(() => {}); });
-  vOn("vintageThirdsToggleBtn", "click", () => toggleThirdsVisible());
-  vOn("vintageFocusBadge", "click", () => {
+  vOn("vintageSimModeBtn", "click", () => {
+    setVintageSimMode(vintageSimMode === "extreme" ? "full" : "extreme");
+  });
+  vOn("vintageExtremeModeBtn", "click", () => setVintageSimMode("full"));
+  vOn("vintageExtremeHomeBtn", "click", () => {
+    document.getElementById("vintageExitBtn")?.click();
+  });
+  vOn("vintageVfCollapseBtn", "click", (e) => {
+    e.stopPropagation();
+    vintageVfExpanded = false;
+    syncVintageSimModeUI();
+  });
+  vOn("vintageVfScrim", "click", (e) => {
+    e.stopPropagation();
+    vintageVfExpanded = false;
+    syncVintageSimModeUI();
+  });
+  const vfFrameEl = document.getElementById("vintageVfFrame");
+  if (vfFrameEl) {
+    vfFrameEl.addEventListener("click", (e) => {
+      if (vintageSimMode !== "extreme") return;
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest("button, .vf-modal-overlay")) return;
+      vintageVfExpanded = !vintageVfExpanded;
+      syncVintageSimModeUI();
+    });
+    vfFrameEl.addEventListener("keydown", (e) => {
+      if (vintageSimMode !== "extreme") return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        vintageVfExpanded = !vintageVfExpanded;
+        syncVintageSimModeUI();
+      } else if (e.key === "Escape" && vintageVfExpanded) {
+        vintageVfExpanded = false;
+        syncVintageSimModeUI();
+      }
+    });
+  }
+  vOn("vintageThirdsToggleBtn", "click", (e) => {
+    e.stopPropagation();
+    toggleThirdsVisible();
+  });
+  vOn("vintageFocusBadge", "click", (e) => {
+    e.stopPropagation();
     vintageNearFocusSim = !vintageNearFocusSim;
     updateVintageFocusUI();
   });

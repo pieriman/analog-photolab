@@ -332,6 +332,13 @@ export interface VintageDecade {
   textColor: string;
   stampColor: string;
   leakMode?: 0 | 1 | 2;
+  cameraModel?: string;
+  filmStock?: string;
+  eraLabel?: string;
+  bodyHeadline?: string;
+  bodyInstructions?: string;
+  bodySpecLine?: string;
+  isDisposable?: boolean;
   evBase: number;
   optics: {
     ca: number;
