@@ -61,7 +61,8 @@ import {
   playFilmRewindSound,
   playLockedShutterTick,
   playShutterSound,
-  vibrateLight
+  vibrateLight,
+  vibratePattern
 } from "./audio";
 import {
   hideBusy,
@@ -905,6 +906,7 @@ async function executeRewindSequence(): Promise<void> {
   const totStr = String(currentRoll.capacity).padStart(2, "0");
   const durationMs = 1150;
   playFilmRewindSound(durationMs / 1000);
+  vibratePattern([34, 34, 28, 34, 36, 34, 28, 34, 38, 32, 32, 32, 38, 30, 26, 40, 26, 48, 72]);
   const startTime = performance.now();
 
   const animPromise = new Promise<void>((resolve) => {
@@ -1995,7 +1997,7 @@ export function initFilm35mmModule(callbacks: Film35mmHost): void {
       return;
     }
     setShutterArmedState(true);
-    vibrateLight(16);
+    vibratePattern([10, 22, 10, 22, 10, 22, 20]);
     if (leverBtn) {
       leverBtn.classList.remove("detent-pulse");
       void leverBtn.offsetWidth;

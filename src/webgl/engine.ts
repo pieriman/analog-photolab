@@ -408,7 +408,7 @@ export function render(srcImg: TexSource, p: RenderParams): HTMLCanvasElement {
     gl.uniform1i(uLoc(progBlur, "u_tex"), 0);
 
     for (let pass = 0; pass < 2; pass++) {
-      const radMul = pass === 0 ? 1.35 : 2.15;
+      const radMul = pass === 0 ? 1.6 : 3.0;
       gl.bindFramebuffer(gl.FRAMEBUFFER, fboB);
       gl.bindTexture(gl.TEXTURE_2D, texA);
       gl.uniform2f(uLoc(progBlur, "u_step"), radMul / fboW, 0.0);

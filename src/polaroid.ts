@@ -173,7 +173,7 @@ let activeDetailInnerImg: HTMLImageElement | null = null;
 let activeDetailPreviewImg: HTMLCanvasElement | HTMLImageElement | null = null;
 let polDetailDirty = false;
 let activeStickerCatId = "analog";
-let defaultStickerWhiteBorder = true;
+const DEFAULT_STICKER_WHITE_BORDER = true;
 let selectedStickerId: string | null = null;
 
 const stickerSpriteCache = new Map<string, HTMLCanvasElement>();
@@ -1787,19 +1787,6 @@ function syncPolaroidEditorControlsUI(): void {
   const activeSt = shot.stickers.find((s) => s.id === selectedStickerId);
   if (sBar) {
     sBar.style.display = activeSt ? "flex" : "none";
-    if (activeSt) {
-      const bBtn = document.getElementById("polStickerBorderToggleBtn");
-      if (bBtn) {
-        bBtn.textContent = activeSt.whiteBorder ? "Bordo Bianco: ON" : "Bordo Bianco: OFF";
-        bBtn.classList.toggle("active", !!activeSt.whiteBorder);
-      }
-    }
-  }
-
-  const defBBtn = document.getElementById("polaroidDefaultBorderToggle");
-  if (defBBtn) {
-    defBBtn.textContent = defaultStickerWhiteBorder ? "Bordo Bianco: ON" : "Bordo Bianco: OFF";
-    defBBtn.classList.toggle("active", defaultStickerWhiteBorder);
   }
 
   const catStrip = document.getElementById("polaroidStickerCatStrip");
@@ -1830,7 +1817,7 @@ function syncPolaroidEditorControlsUI(): void {
         b.title = st.label;
         b.innerHTML = st.svg;
         b.addEventListener("click", () => {
-          addStickerToActiveShot("analog", st.id, st.defaultBorder ? defaultStickerWhiteBorder : false);
+          addStickerToActiveShot("analog", st.id, st.defaultBorder ? DEFAULT_STICKER_WHITE_BORDER : false);
         });
         sGrid.appendChild(b);
       });
@@ -1850,7 +1837,7 @@ function syncPolaroidEditorControlsUI(): void {
           b.appendChild(sp);
         };
         b.appendChild(img);
-        b.addEventListener("click", () => addStickerToActiveShot("emoji", em, defaultStickerWhiteBorder));
+        b.addEventListener("click", () => addStickerToActiveShot("emoji", em, DEFAULT_STICKER_WHITE_BORDER));
         sGrid.appendChild(b);
       });
     }
@@ -2506,16 +2493,11 @@ export function initPolaroidModule(callbacks: PolaroidHost): void {
     showToast("Dedica salvata!", { tone: "ok", durationMs: 1800 });
   });
 
-  pOn("polaroidDefaultBorderToggle", "click", () => {
-    defaultStickerWhiteBorder = !defaultStickerWhiteBorder;
-    syncPolaroidEditorControlsUI();
-  });
-
   pOn("polaroidAddCustomEmojiBtn", "click", () => {
     const inp = document.getElementById("polaroidCustomEmojiInput") as HTMLInputElement | null;
     const val = (inp?.value || "").trim();
     if (!val) return;
-    addStickerToActiveShot("emoji", Array.from(val).slice(0, 4).join(""), defaultStickerWhiteBorder);
+    addStickerToActiveShot("emoji", Array.from(val).slice(0, 4).join(""), DEFAULT_STICKER_WHITE_BORDER);
     if (inp) inp.value = "";
   });
 
@@ -2530,7 +2512,6 @@ export function initPolaroidModule(callbacks: PolaroidHost): void {
     schedulePolaroidEditSave(activePolaroidShot);
   };
 
-  pOn("polStickerBorderToggleBtn", "click", () => mutateSelectedSticker((st) => { st.whiteBorder = !st.whiteBorder; }));
   pOn("polStickerSmallerBtn", "click", () => mutateSelectedSticker((st) => { st.scale = Math.max(0.35, +(st.scale - 0.15).toFixed(2)); }));
   pOn("polStickerBiggerBtn", "click", () => mutateSelectedSticker((st) => { st.scale = Math.min(2.6, +(st.scale + 0.15).toFixed(2)); }));
   pOn("polStickerRotLeftBtn", "click", () => mutateSelectedSticker((st) => { st.rotation = (st.rotation || 0) - 12; }));

@@ -214,6 +214,16 @@ export function vibrateLight(ms = 8): void {
   }
 }
 
+export function vibratePattern(pattern: number | number[]): void {
+  if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+    try {
+      navigator.vibrate(pattern);
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
 /* =========================================================
    LEVA 35MM: cricchetto multi-dente + pellicola + molla di ritorno
    ========================================================= */
@@ -564,67 +574,143 @@ export function playFilmRewindSound(durationSec = 1.2): void {
     if (!ctx) return;
     const out = getOutputNode(ctx);
     const now = ctx.currentTime;
-    const slideEnd = Math.max(0.4, durationSec - 0.16);
+    const slideEnd = Math.max(0.48, durationSec - 0.24);
 
+    // 1. Scorrimento continuo della pellicola nel velluto del rullino (ondulato dal giro di manovella)
     const noiseLen = Math.floor(ctx.sampleRate * slideEnd);
     const noiseBuf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
     const ch = noiseBuf.getChannelData(0);
+    let lpState = 0;
     for (let i = 0; i < noiseLen; i++) {
       const t = i / ctx.sampleRate;
-      const crankWave = 0.65 + 0.35 * Math.sin(t * Math.PI * 5.2);
-      ch[i] = (Math.random() * 2 - 1) * crankWave;
+      const revPhase = t * Math.PI * 6.0;
+      const crankWave = 0.58 + 0.42 * Math.sin(revPhase) * Math.sin(revPhase * 0.5 + 0.35);
+      const raw = Math.random() * 2 - 1;
+      lpState = lpState * 0.55 + raw * 0.45;
+      ch[i] = (raw * 0.65 + lpState * 0.35) * crankWave;
     }
+
     const slideNoise = ctx.createBufferSource();
     slideNoise.buffer = noiseBuf;
     const bp = ctx.createBiquadFilter();
     bp.type = "bandpass";
-    bp.frequency.setValueAtTime(1600, now);
-    bp.frequency.linearRampToValueAtTime(2200, now + slideEnd);
-    bp.Q.value = 1.2;
+    bp.frequency.setValueAtTime(1450, now);
+    bp.frequency.exponentialRampToValueAtTime(2550, now + slideEnd);
+    bp.Q.value = 1.45;
 
     const slideGain = ctx.createGain();
-    slideGain.gain.setValueAtTime(0.001, now);
-    slideGain.gain.linearRampToValueAtTime(0.16, now + 0.08);
-    slideGain.gain.setValueAtTime(0.15, now + slideEnd - 0.14);
-    slideGain.gain.exponentialRampToValueAtTime(0.001, now + slideEnd);
+    slideGain.gain.setValueAtTime(0.0001, now);
+    slideGain.gain.linearRampToValueAtTime(0.18, now + 0.06);
+    slideGain.gain.setValueAtTime(0.16, now + Math.max(0.08, slideEnd - 0.12));
+    slideGain.gain.exponentialRampToValueAtTime(0.0001, now + slideEnd);
     slideNoise.connect(bp);
     bp.connect(slideGain);
     slideGain.connect(out);
     slideNoise.start(now);
 
-    let tCursor = 0.03;
+    // 2. Risonanza cava del corpo macchina mentre si gira la manovella
+    const bodyNoise = ctx.createBufferSource();
+    bodyNoise.buffer = noiseBuf;
+    const bodyBp = ctx.createBiquadFilter();
+    bodyBp.type = "bandpass";
+    bodyBp.frequency.setValueAtTime(260, now);
+    bodyBp.frequency.linearRampToValueAtTime(340, now + slideEnd);
+    bodyBp.Q.value = 2.6;
+    const bodyGain = ctx.createGain();
+    bodyGain.gain.setValueAtTime(0.0001, now);
+    bodyGain.gain.linearRampToValueAtTime(0.15, now + 0.07);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + slideEnd);
+    bodyNoise.connect(bodyBp);
+    bodyBp.connect(bodyGain);
+    bodyGain.connect(out);
+    bodyNoise.start(now);
+
+    // 3. Cricchetto organico della manovella di riavvolgimento (cadenza per giro + accento sul punto morto)
+    let tCursor = 0.025;
     let stepIdx = 0;
-    while (tCursor < slideEnd - 0.06) {
-      const crankAccent = stepIdx % 5 === 0 ? 1.35 : 1.0;
-      const baseFreq = 1180 + Math.sin(tCursor * 6.0) * 240 + (stepIdx % 3) * 95;
+    while (tCursor < slideEnd - 0.05) {
+      const progress = tCursor / slideEnd;
+      const crankAccent = stepIdx % 4 === 0 ? 1.38 : stepIdx % 2 === 0 ? 1.05 : 0.78;
+      const baseFreq = 1040 + progress * 290 + Math.sin(tCursor * 7.2) * 190 + (stepIdx % 3) * 65;
       scheduleTone(ctx, out, now + tCursor, {
         type: "triangle",
         freqStart: baseFreq,
-        freqEnd: 380,
-        duration: 0.021,
-        peak: 0.13 * crankAccent,
-        attack: 0.001
+        freqEnd: 310 + progress * 80,
+        duration: 0.017,
+        peak: 0.115 * crankAccent,
+        attack: 0.0009
       });
-      tCursor += 0.042 + 0.016 * Math.cos(tCursor * Math.PI * 3.8);
+      scheduleNoise(ctx, out, now + tCursor, {
+        duration: 0.012,
+        peak: 0.11 * crankAccent,
+        attack: 0.0008,
+        filterType: "bandpass",
+        freqStart: baseFreq * 1.65,
+        Q: 2.8
+      });
+      // Leggera accelerazione verso la fine del riavvolgimento
+      const baseGap = 0.046 - progress * 0.008;
+      tCursor += baseGap + 0.014 * Math.cos(tCursor * Math.PI * 5.6);
       stepIdx++;
     }
 
-    const snapTime = now + slideEnd + 0.02;
+    // 4. Sgancio secco della coda della pellicola dal rocchetto ("THWIP-SNAP")
+    const snapTime = now + slideEnd + 0.012;
+    scheduleNoise(ctx, out, snapTime - 0.018, {
+      duration: 0.048,
+      peak: 0.24,
+      attack: 0.003,
+      filterType: "bandpass",
+      freqStart: 1200,
+      freqEnd: 3600,
+      Q: 1.8
+    });
+    scheduleTone(ctx, out, snapTime, {
+      type: "sine",
+      freqStart: 310,
+      freqEnd: 88,
+      duration: 0.075,
+      peak: 0.34,
+      attack: 0.001
+    });
     scheduleTone(ctx, out, snapTime, {
       type: "triangle",
-      freqStart: 780,
-      freqEnd: 165,
-      duration: 0.095,
-      peak: 0.42,
-      attack: 0.0015
+      freqStart: 1320,
+      freqEnd: 360,
+      duration: 0.036,
+      peak: 0.32,
+      attack: 0.0009
     });
     scheduleNoise(ctx, out, snapTime, {
-      duration: 0.032,
-      peak: 0.25,
-      attack: 0.001,
+      duration: 0.024,
+      peak: 0.30,
+      attack: 0.0008,
       filterType: "bandpass",
-      freqStart: 1900,
-      Q: 2.0
+      freqStart: 2450,
+      Q: 2.2
+    });
+
+    // 5. Breve rotazione a vuoto della manovella dopo lo sgancio (3 tick sempre più lenti e morbidi)
+    const freeTicks = [0.055, 0.118, 0.195];
+    freeTicks.forEach((dt, idx) => {
+      const ft = snapTime + dt;
+      const amp = 0.11 * Math.pow(0.62, idx);
+      scheduleTone(ctx, out, ft, {
+        type: "triangle",
+        freqStart: 1180 - idx * 140,
+        freqEnd: 460 - idx * 60,
+        duration: 0.016,
+        peak: amp,
+        attack: 0.001
+      });
+      scheduleNoise(ctx, out, ft, {
+        duration: 0.010,
+        peak: amp * 0.75,
+        attack: 0.0008,
+        filterType: "bandpass",
+        freqStart: 1950 - idx * 240,
+        Q: 2.6
+      });
     });
   } catch {
     /* ignore */
@@ -1164,6 +1250,84 @@ export function playFlashCapacitorWhine(): void {
       peak: 0.02,
       attack: 0.003
     });
+  } catch {
+    /* ignore */
+  }
+}
+
+/* =========================================================
+   SCATTO USA & GETTA / FOTOCAMERE CLASSICHE: 7 click otturatore
+   a lamella/molla autentici (zero colpo specchio reflex!)
+   ========================================================= */
+export function playVintageShutterSound(eraId?: string, withFlash = false): void {
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const out = getOutputNode(ctx);
+    const now = ctx.currentTime;
+
+    switch (eraId) {
+      case "1940s": {
+        // Photo-Pac: scatola di cartone cava + lamella singola in latta a molla
+        scheduleTone(ctx, out, now, { type: "sine", freqStart: 210, freqEnd: 88, duration: 0.042, peak: 0.32, attack: 0.0015 });
+        scheduleNoise(ctx, out, now, { duration: 0.028, peak: 0.28, attack: 0.0015, filterType: "bandpass", freqStart: 780, freqEnd: 460, Q: 1.4 });
+        scheduleTone(ctx, out, now + 0.018, { type: "triangle", freqStart: 920, freqEnd: 340, duration: 0.022, peak: 0.20, attack: 0.001 });
+        break;
+      }
+      case "1950s": {
+        // Brownie Holiday: scocca spessa in bachelite + otturatore rotativo metallico
+        scheduleTone(ctx, out, now, { type: "sine", freqStart: 310, freqEnd: 92, duration: 0.048, peak: 0.42, attack: 0.0012 });
+        scheduleTone(ctx, out, now, { type: "triangle", freqStart: 1120, freqEnd: 290, duration: 0.026, peak: 0.28, attack: 0.001 });
+        scheduleNoise(ctx, out, now, { duration: 0.022, peak: 0.34, attack: 0.001, filterType: "bandpass", freqStart: 1380, freqEnd: 860, Q: 1.9 });
+        scheduleTone(ctx, out, now + 0.024, { type: "triangle", freqStart: 690, freqEnd: 240, duration: 0.018, peak: 0.16, attack: 0.001 });
+        break;
+      }
+      case "1960s": {
+        // Instamatic 100: scatto secco di plastica e leva metallica leggera
+        scheduleNoise(ctx, out, now, { duration: 0.018, peak: 0.42, attack: 0.0008, filterType: "bandpass", freqStart: 2350, freqEnd: 1450, Q: 2.3 });
+        scheduleTone(ctx, out, now, { type: "triangle", freqStart: 1640, freqEnd: 460, duration: 0.022, peak: 0.30, attack: 0.0008 });
+        scheduleTone(ctx, out, now + 0.006, { type: "sine", freqStart: 420, freqEnd: 145, duration: 0.036, peak: 0.32, attack: 0.001 });
+        scheduleTone(ctx, out, now + 0.022, { type: "triangle", freqStart: 2040, freqEnd: 780, duration: 0.014, peak: 0.16, attack: 0.0008 });
+        break;
+      }
+      case "1970s": {
+        // Pocket Instamatic 20 (110): minuscolo "tck" rapido e acuto
+        scheduleNoise(ctx, out, now, { duration: 0.012, peak: 0.38, attack: 0.0006, filterType: "bandpass", freqStart: 3250, freqEnd: 2150, Q: 2.9 });
+        scheduleTone(ctx, out, now, { type: "triangle", freqStart: 2280, freqEnd: 740, duration: 0.014, peak: 0.28, attack: 0.0007 });
+        scheduleTone(ctx, out, now + 0.011, { type: "sine", freqStart: 640, freqEnd: 250, duration: 0.020, peak: 0.22, attack: 0.001 });
+        break;
+      }
+      case "1990s": {
+        // Kodak Stretch 35: plastica compatta gialla, scatto teso e asciutto
+        scheduleNoise(ctx, out, now, { duration: 0.016, peak: 0.48, attack: 0.0006, filterType: "bandpass", freqStart: 2650, freqEnd: 1620, Q: 2.2 });
+        scheduleTone(ctx, out, now, { type: "triangle", freqStart: 1860, freqEnd: 490, duration: 0.018, peak: 0.34, attack: 0.0007 });
+        scheduleTone(ctx, out, now, { type: "sine", freqStart: 510, freqEnd: 175, duration: 0.028, peak: 0.30, attack: 0.0008 });
+        // Leggero eco del corpo plastico vuoto
+        scheduleNoise(ctx, out, now + 0.012, { duration: 0.018, peak: 0.14, attack: 0.002, filterType: "bandpass", freqStart: 1120, Q: 3.1 });
+        break;
+      }
+      case "1999": {
+        // Fujifilm SuperEye 800: policarbonato Y2K croccante e brillante
+        scheduleNoise(ctx, out, now, { duration: 0.014, peak: 0.48, attack: 0.0005, filterType: "bandpass", freqStart: 3050, freqEnd: 1920, Q: 2.5 });
+        scheduleTone(ctx, out, now, { type: "triangle", freqStart: 2240, freqEnd: 620, duration: 0.016, peak: 0.34, attack: 0.0006 });
+        scheduleTone(ctx, out, now, { type: "sine", freqStart: 590, freqEnd: 215, duration: 0.026, peak: 0.28, attack: 0.0008 });
+        scheduleTone(ctx, out, now + 0.014, { type: "triangle", freqStart: 1560, freqEnd: 680, duration: 0.013, peak: 0.14, attack: 0.0008 });
+        break;
+      }
+      case "1980s":
+      default: {
+        // Fujifilm Utsurun-Desu ('86): classico "CLACK-snap" cavo in ABS e cartoncino
+        scheduleNoise(ctx, out, now, { duration: 0.018, peak: 0.46, attack: 0.0006, filterType: "bandpass", freqStart: 2200, freqEnd: 1320, Q: 2.0 });
+        scheduleTone(ctx, out, now, { type: "triangle", freqStart: 1620, freqEnd: 410, duration: 0.020, peak: 0.32, attack: 0.0007 });
+        scheduleTone(ctx, out, now, { type: "sine", freqStart: 460, freqEnd: 158, duration: 0.032, peak: 0.34, attack: 0.0009 });
+        scheduleNoise(ctx, out, now + 0.011, { duration: 0.022, peak: 0.15, attack: 0.002, filterType: "bandpass", freqStart: 980, Q: 3.0 });
+        break;
+      }
+    }
+
+    if (withFlash) {
+      scheduleFlashDischarge(ctx, out, now);
+    }
   } catch {
     /* ignore */
   }

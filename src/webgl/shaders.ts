@@ -100,16 +100,18 @@ export const BRIGHT_FS_SRC = `
 
     vec3 halCol = vec3(0.0);
     if (u_halation > 0.002) {
-      float hBright = max(0.0, lum - u_halThreshold) / max(0.05, 1.0 - u_halThreshold);
-      halCol = lin * (hBright * hBright) * vec3(1.00, 0.21, 0.045) * (u_halation * 0.72);
+      float hThresh = max(0.45, u_halThreshold - 0.22);
+      float hBright = max(0.0, lum - hThresh) / max(0.08, 1.0 - hThresh);
+      halCol = lin * (hBright * hBright) * vec3(1.00, 0.24, 0.055) * (u_halation * 0.78);
     }
 
     vec3 bloomCol = vec3(0.0);
     if (u_bloom > 0.002) {
-      float bBright = smoothstep(0.68, 1.15, lum);
-      bBright = bBright * bBright * 1.15 + pow(max(0.0, lum - 0.88), 2.0) * 0.85;
-      vec3 warmHalo = lin * vec3(1.16, 0.86, 0.54);
-      bloomCol = mix(lin, warmHalo, u_bloomWarmth) * bBright * (u_bloom * 0.72);
+      // Soglia lineare calibrata sulle alte luci reali (sRGB ~0.60–0.98) così il bloom è visibile e morbido
+      float bBright = smoothstep(0.30, 0.94, lum);
+      bBright = bBright * bBright * 0.92 + pow(max(0.0, lum - 0.72), 1.65) * 0.65;
+      vec3 warmHalo = lin * vec3(1.12, 0.92, 0.68);
+      bloomCol = mix(lin, warmHalo, u_bloomWarmth) * bBright * (u_bloom * 0.98);
     }
 
     vec3 combined = (halCol + bloomCol) * u_hdrScale;
@@ -286,15 +288,15 @@ export const MAIN_FS_SRC = `
     if (u_chromaticAberration <= 0.001 && u_lensSoftness <= 0.001 && u_focusSoftness <= 0.001) {
       return toLin(texture2D(u_image, uv).rgb);
     }
-    float edgeFactor = smoothstep(0.20, 1.0, distSqSrc);
+    float edgeFactor = smoothstep(0.08, 0.92, distSqSrc);
     vec2 d = uv - 0.5;
-    vec2 caShift = d * edgeFactor * (u_chromaticAberration * 0.0085);
-    float softRad = edgeFactor * (u_lensSoftness * 0.0028);
+    vec2 caShift = d * edgeFactor * (u_chromaticAberration * 0.024);
+    float softRad = edgeFactor * (u_lensSoftness * 0.0032);
     float focusRad = clamp(u_focusSoftness, 0.0, 1.0) * 0.0085;
 
     vec2 uvR = clamp(uv + caShift, 0.001, 0.999);
     vec2 uvG = clamp(uv, 0.001, 0.999);
-    vec2 uvB = clamp(uv - caShift * 1.15, 0.001, 0.999);
+    vec2 uvB = clamp(uv - caShift * 1.18, 0.001, 0.999);
 
     float srcAspect = u_effSrcRes.x / max(1.0, u_effSrcRes.y);
     vec2 aspectFix = vec2(1.0 / max(1.0, srcAspect), min(1.0, srcAspect));
@@ -394,21 +396,22 @@ export const MAIN_FS_SRC = `
 
     if (u_chemStainAmount > 0.001) {
       float amt = clamp(u_chemStainAmount, 0.0, 1.0);
-      float surge1 = fbm(v_uv * vec2(2.8, 5.2) + vec2(u_defectSeed * 11.3, u_defectSeed * 7.1));
-      float surge2 = fbm(v_uv * vec2(6.5, 3.0) - vec2(u_defectSeed * 5.7, u_defectSeed * 13.9));
-      float blotch = smoothstep(0.32, 0.78, surge1 * 0.65 + surge2 * 0.35);
-      float streakX = v_uv.x * 14.0 + fbm(v_uv * 5.0 + u_defectSeed * 9.0) * 2.2;
-      float drip = smoothstep(0.74, 0.92, valueNoise(vec2(streakX, v_uv.y * 1.6 + u_defectSeed * 4.0)));
-      float spotField = fbm(v_uv * 8.5 + u_defectSeed * 23.0);
-      float spotCore = smoothstep(0.66, 0.84, spotField);
-      float spotRing = smoothstep(0.58, 0.66, spotField) * (1.0 - smoothstep(0.66, 0.74, spotField));
+      float surge1 = fbm(v_uv * vec2(2.6, 4.4) + vec2(u_defectSeed * 11.3, u_defectSeed * 7.1));
+      float surge2 = fbm(v_uv * vec2(5.2, 2.8) - vec2(u_defectSeed * 5.7, u_defectSeed * 13.9));
+      float blotch = smoothstep(0.36, 0.80, surge1 * 0.62 + surge2 * 0.38);
+      float streakX = v_uv.x * 11.0 + fbm(v_uv * 4.2 + u_defectSeed * 9.0) * 2.0;
+      float drip = smoothstep(0.79, 0.94, valueNoise(vec2(streakX, v_uv.y * 1.4 + u_defectSeed * 4.0)));
+      float spotField = fbm(v_uv * 6.8 + u_defectSeed * 23.0);
+      float spotCore = smoothstep(0.72, 0.88, spotField);
+      float spotRing = smoothstep(0.64, 0.72, spotField) * (1.0 - smoothstep(0.72, 0.79, spotField));
 
-      col *= mix(1.0, mix(0.45, 1.62, blotch), amt * 0.88);
-      vec3 chemShift = mix(vec3(1.18, 0.86, 0.72), vec3(0.76, 1.06, 1.22), surge2);
-      col = mix(col, col * chemShift, blotch * amt * 0.74);
-      col *= (1.0 - drip * amt * 0.40);
-      col += vec3(0.16, 0.10, 0.04) * drip * amt;
-      col = col * (1.0 - spotRing * amt * 0.48) + vec3(0.22, 0.16, 0.08) * spotCore * amt;
+      // Aloni di sviluppo organici e mai fangosi (zero macchie marroni piatte)
+      col *= mix(1.0, mix(0.76, 1.24, blotch), amt * 0.78);
+      vec3 chemShift = mix(vec3(1.10, 0.93, 0.84), vec3(0.86, 1.03, 1.12), surge2);
+      col = mix(col, col * chemShift, blotch * amt * 0.56);
+      col *= (1.0 - drip * amt * 0.22);
+      col += vec3(0.08, 0.05, 0.025) * drip * amt;
+      col = col * (1.0 - spotRing * amt * 0.24) + vec3(0.09, 0.07, 0.04) * spotCore * amt;
     }
 
     // STADIO 2: CURVA SENSITOMETRICA EMULSIONE
@@ -526,24 +529,24 @@ export const MAIN_FS_SRC = `
           float tBand = (yTop - 0.10) * 11.0;
           float bandY = exp(-(tBand * tBand));
           float cellX = fract(v_uv.x * 7.5 + fract(u_defectSeed * 9.1) + (nLeak - 0.5) * 0.25);
-          float sprocketBox = smoothstep(0.10, 0.34, cellX) * (1.0 - smoothstep(0.52, 0.76, cellX));
+          float sprocketBox = smoothstep(0.06, 0.38, cellX) * (1.0 - smoothstep(0.48, 0.82, cellX));
           float fadeSide = smoothstep(0.05, 0.85, v_uv.x + 0.18 * nLeak);
-          float spMask = bandY * (0.28 + 0.72 * sprocketBox) * fadeSide * amt * 0.78;
-          vec3 spCol = mix(vec3(0.32, 0.80, 0.78), vec3(1.00, 0.48, 0.14), smoothstep(0.20, 0.85, v_uv.x));
+          float spMask = bandY * (0.28 + 0.72 * sprocketBox) * fadeSide * amt * 0.68;
+          vec3 spCol = mix(vec3(0.32, 0.76, 0.74), vec3(0.98, 0.50, 0.16), smoothstep(0.20, 0.85, v_uv.x));
           leakRGB += spCol * spMask;
           float cornerD = length(vec2(v_uv.x, yTop));
-          leakRGB += vec3(0.95, 0.32, 0.36) * exp(-(cornerD * 2.1) * (cornerD * 2.1)) * amt * 0.45;
+          leakRGB += vec3(0.92, 0.30, 0.32) * exp(-(cornerD * 2.1) * (cornerD * 2.1)) * amt * 0.40;
         } else {
           float edgeCoord = leakType < 0.62 ? v_uv.x : (leakType < 0.84 ? (1.0 - v_uv.x) : (1.0 - v_uv.y));
           float alongCoord = leakType < 0.84 ? v_uv.y : v_uv.x;
           float tEdge = (edgeCoord - 0.01) * (mix(7.5, 3.2, amt) + nLeak * 2.2);
           float edgeBand = exp(-(tEdge * tEdge));
           float tFocal = (alongCoord - leakPos) * 1.7;
-          float lMask = clamp(edgeBand * (0.42 + 0.75 * exp(-(tFocal * tFocal))) * (0.75 + 0.45 * nLeak) * (amt * 1.15), 0.0, 1.35);
-          leakRGB += vec3(0.98, 0.18, 0.04) * lMask + vec3(0.96, 0.62, 0.12) * pow(max(lMask, 0.0001), 1.65);
+          float lMask = clamp(edgeBand * (0.42 + 0.75 * exp(-(tFocal * tFocal))) * (0.75 + 0.45 * nLeak) * (amt * 1.02), 0.0, 1.15);
+          leakRGB += vec3(0.96, 0.22, 0.06) * lMask + vec3(0.98, 0.64, 0.18) * pow(max(lMask, 0.0001), 1.65);
         }
       }
-      col = 1.0 - (1.0 - col) * (1.0 - clamp(leakRGB, 0.0, 0.92));
+      col = 1.0 - (1.0 - col) * (1.0 - clamp(leakRGB, 0.0, 0.82));
     }
 
     // STADIO 4: STAMPA SU CARTA & INGRANDITORE
@@ -593,51 +596,84 @@ export const MAIN_FS_SRC = `
     if (u_agedPaperAmount > 0.001) {
       float amt = clamp(u_agedPaperAmount, 0.0, 1.0);
       float oldLuma = dot(col, vec3(0.2126, 0.7152, 0.0722));
-      col = mix(col, vec3(oldLuma), amt * 0.32);
+      col = mix(col, vec3(oldLuma), amt * 0.26);
       float borderDist = min(min(v_uv.x, 1.0 - v_uv.x), min(v_uv.y, 1.0 - v_uv.y));
-      float organicEdgeNoise = fbm(v_uv * 3.8 + u_defectSeed * 17.0);
-      float edgePatina = smoothstep(mix(0.18, 0.42, organicEdgeNoise), 0.0, borderDist) * (0.55 + 0.65 * organicEdgeNoise);
-      col = mix(col, col * vec3(1.03, 0.86, 0.58), clamp(amt * 0.72, 0.0, 0.85));
-      col = mix(col, col * vec3(0.86, 0.66, 0.38), clamp(edgePatina * amt * 0.90, 0.0, 0.88));
-      float foxWeight = fbm(v_uv * 7.5 + u_defectSeed * 31.0) * 0.55 + fbm(v_uv * 24.0 + u_defectSeed * 53.0) * 0.45 + edgePatina * 0.25;
-      float foxSpots = smoothstep(0.62, 0.82, foxWeight);
-      col = mix(col, vec3(0.46, 0.28, 0.13), clamp(foxSpots * amt * 0.70, 0.0, 0.76));
+      float organicEdgeNoise = fbm(v_uv * 3.6 + u_defectSeed * 17.0);
+      float edgePatina = smoothstep(mix(0.14, 0.36, organicEdgeNoise), 0.0, borderDist) * (0.52 + 0.58 * organicEdgeNoise);
+      col = mix(col, col * vec3(1.02, 0.90, 0.68), clamp(amt * 0.58, 0.0, 0.72));
+      col = mix(col, col * vec3(0.90, 0.74, 0.48), clamp(edgePatina * amt * 0.74, 0.0, 0.78));
+      // Foxing discreto concentrato vicino ai bordi, mai macchie piatte al centro
+      float foxEdgeBias = smoothstep(0.32, 0.02, borderDist) * 0.62 + 0.14;
+      float foxWeight = (fbm(v_uv * 9.0 + u_defectSeed * 31.0) * 0.55 + fbm(v_uv * 28.0 + u_defectSeed * 53.0) * 0.45) * foxEdgeBias;
+      float foxSpots = smoothstep(0.42, 0.62, foxWeight);
+      col = mix(col, col * vec3(0.76, 0.56, 0.36), clamp(foxSpots * amt * 0.68, 0.0, 0.65));
     }
 
     if (u_scratchesAmount > 0.001) {
       float amt = clamp(u_scratchesAmount, 0.0, 1.0);
       vec2 uvA = uvPaper;
 
-      float dustLayer = 0.0;
-      for (int dl = 0; dl < 2; dl++) {
-        float scale = dl == 0 ? 18.0 : 34.0;
-        vec2 p = uvA * scale + vec2(u_defectSeed * (dl == 0 ? 23.0 : 59.0));
+      // 1. Micro-pulviscolo da scansione pellicola (granelli fini e irregolari, zero pois sfocati!)
+      float whiteSpecks = 0.0;
+      float darkPinholes = 0.0;
+      for (int dl = 0; dl < 3; dl++) {
+        float scale = dl == 0 ? 48.0 : (dl == 1 ? 86.0 : 138.0);
+        vec2 p = uvA * scale + vec2(u_defectSeed * (dl == 0 ? 21.7 : (dl == 1 ? 57.3 : 91.1)));
         vec2 id = floor(p);
         vec2 f = fract(p) - 0.5;
-        if (hash12(id + float(dl) * 17.3) > (dl == 0 ? 0.91 : 0.93)) {
-          vec2 jitter = vec2(hash12(id + 3.1) - 0.5, hash12(id + 7.9) - 0.5) * 0.55;
-          float rSize = 0.055 + hash12(id + 12.7) * 0.095;
-          dustLayer += smoothstep(rSize, rSize * 0.25, length(f - jitter)) * (0.28 + 0.35 * hash12(id + 19.4));
+        float rnd = hash12(id + float(dl) * 19.3);
+        float thresh = dl == 0 ? 0.968 : (dl == 1 ? 0.962 : 0.955);
+        if (rnd > thresh) {
+          vec2 jitter = vec2(hash12(id + 3.7) - 0.5, hash12(id + 8.3) - 0.5) * 0.66;
+          float ang = hash12(id + 14.1) * 3.14159;
+          vec2 q = f - jitter;
+          vec2 qr = vec2(q.x * cos(ang) - q.y * sin(ang), q.x * sin(ang) + q.y * cos(ang));
+          // Granello leggermente allungato/organico
+          float stretch = 1.0 + hash12(id + 27.9) * 1.6;
+          float dDust = length(vec2(qr.x * stretch, qr.y));
+          float rSize = dl == 0 ? 0.055 : (dl == 1 ? 0.070 : 0.090);
+          float spec = smoothstep(rSize, rSize * 0.25, dDust) * (0.45 + 0.55 * hash12(id + 33.2));
+          if (hash12(id + 41.6) > 0.28) {
+            whiteSpecks += spec;
+          } else {
+            darkPinholes += spec * 0.78;
+          }
         }
       }
-      col = mix(col, vec3(0.95, 0.93, 0.88), clamp(dustLayer * amt * 0.65, 0.0, 0.68));
+      col = mix(col, vec3(0.95, 0.94, 0.91), clamp(whiteSpecks * amt * 0.85, 0.0, 0.78));
+      col = mix(col, vec3(0.06, 0.055, 0.05), clamp(darkPinholes * amt * 0.72, 0.0, 0.66));
 
-      float angS = (fract(u_defectSeed * 43.7) - 0.5) * 0.9;
-      vec2 rotS = vec2(uvA.x * cos(angS) - uvA.y * sin(angS), uvA.x * sin(angS) + uvA.y * cos(angS));
-      float scuffStreak = smoothstep(0.87, 0.96, valueNoise(vec2(rotS.x * 26.0 + u_defectSeed * 17.0, rotS.y * 3.2)))
-        * smoothstep(0.56, 0.82, fbm(v_uv * 5.2 + u_defectSeed * 29.0));
-      col = mix(col, vec3(0.91, 0.88, 0.82), clamp(scuffStreak * amt * 0.36, 0.0, 0.45));
+      // 2. Micro-graffi sottili di scorrimento pellicola (linee capillari discontinue verticali)
+      for (int si = 0; si < 3; si++) {
+        float ssSeed = u_defectSeed + float(si) * 0.273;
+        float xPos = (0.08 + fract(ssSeed * 37.9) * 0.84) * outAspect;
+        // Leggero serpeggio impercettibile lungo l'asse di trascinamento
+        float wander = (valueNoise(vec2(uvA.y * 5.5 + ssSeed * 19.0, float(si) * 3.1)) - 0.5) * 0.0045;
+        float dx = abs(uvA.x - xPos - wander);
+        float segMask = smoothstep(0.46, 0.78, valueNoise(vec2(uvA.y * (3.2 + float(si) * 1.7) + ssSeed * 43.0, 1.7)));
+        float lineW = si == 0 ? 0.00062 : 0.00044;
+        float lineHit = smoothstep(lineW, lineW * 0.18, dx) * segMask;
+        float lineOpacity = si == 0 ? 0.52 : 0.34;
+        if (si == 2) {
+          col = mix(col, vec3(0.08, 0.07, 0.065), clamp(lineHit * amt * lineOpacity, 0.0, 0.55));
+        } else {
+          col = mix(col, vec3(0.94, 0.92, 0.88), clamp(lineHit * amt * lineOpacity, 0.0, 0.58));
+        }
+      }
 
+      // 3. Un paio di pelucchi/microfibre cortissime e ultrasottili (mai vermi neri spessi!)
       for (int hi = 0; hi < 2; hi++) {
-        float s = u_defectSeed + float(hi) * 0.371;
-        vec2 hOrigin = vec2(0.18 + fract(s * 19.3) * 0.64, 0.18 + fract(s * 41.7) * 0.64) * vec2(outAspect, 1.0);
+        float s = u_defectSeed + float(hi) * 0.419;
+        vec2 hOrigin = vec2(0.14 + fract(s * 19.3) * 0.72, 0.14 + fract(s * 41.7) * 0.72) * vec2(outAspect, 1.0);
         float hAng = fract(s * 67.1) * 6.28318;
         vec2 dH = uvA - hOrigin;
         vec2 hp = vec2(dH.x * cos(hAng) - dH.y * sin(hAng), dH.x * sin(hAng) + dH.y * cos(hAng));
-        float hLen = 0.032 + fract(s * 83.9) * 0.078;
-        float hairCurve = abs(hp.y - sin(hp.x * (18.0 + fract(s * 29.7) * 28.0) + fract(s * 13.9) * 6.28) * (0.008 + fract(s * 47.3) * 0.022));
-        float hairMask = smoothstep(0.0017, 0.0003, hairCurve) * smoothstep(hLen, hLen * 0.68, abs(hp.x));
-        col = mix(col, vec3(0.07, 0.06, 0.055), clamp(hairMask * amt * 0.82, 0.0, 0.88));
+        float hLen = 0.016 + fract(s * 83.9) * 0.028;
+        float bend = (fract(s * 29.7) - 0.5) * 0.012;
+        float hairCurve = abs(hp.y - sin(hp.x * 52.0 + fract(s * 13.9) * 6.28) * bend);
+        float hairMask = smoothstep(0.00072, 0.00018, hairCurve) * smoothstep(hLen, hLen * 0.55, abs(hp.x));
+        vec3 lintCol = hi == 0 ? vec3(0.92, 0.91, 0.88) : vec3(0.10, 0.09, 0.08);
+        col = mix(col, lintCol, clamp(hairMask * amt * 0.58, 0.0, 0.62));
       }
     }
 

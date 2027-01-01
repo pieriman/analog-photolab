@@ -48,8 +48,9 @@ import {
   playLockedShutterTick,
   playPlasticWheelClick,
   playPlasticWheelLock,
-  playShutterSound,
-  vibrateLight
+  playVintageShutterSound,
+  vibrateLight,
+  vibratePattern
 } from "./audio";
 import {
   hideBusy,
@@ -1733,6 +1734,7 @@ async function executeVintageDevelopSequence(): Promise<void> {
 
   const minDurationMs = 1100;
   playFilmRewindSound(1.1);
+  vibratePattern([32, 34, 28, 34, 34, 34, 28, 34, 36, 32, 32, 32, 36, 32, 26, 40, 26, 46, 70]);
   const startTime = performance.now();
   const total = currentVintageRoll.frames.length;
   const totStr = String(currentVintageRoll.capacity).padStart(2, "0");
@@ -2411,11 +2413,12 @@ export function initDisposableModule(callbacks: DisposableHost): void {
     if (currentNotch > vintageWheelLastNotch) {
       vintageWheelLastNotch = currentNotch;
       playPlasticWheelClick(currentNotch, vintageWheelProgress, eraId);
-      vibrateLight(8);
+      const notchMs = eraId === "1950s" ? 14 : eraId === "1940s" ? 11 : eraId === "1970s" ? 7 : 9;
+      vibrateLight(notchMs);
     }
     if (vintageWheelProgress >= 100) {
       playPlasticWheelLock(eraId);
-      vibrateLight(18);
+      vibratePattern([18, 22, 12]);
       setVintageWheelArmedState(true);
     } else {
       syncVintageWheelUI();
@@ -2466,7 +2469,6 @@ export function initDisposableModule(callbacks: DisposableHost): void {
     const activeDec = getActiveVintageDecade(currentVintageRoll.decadeId);
     const useFlash = vintageFlashState === "ready" && getActiveFlashCapability().available;
     const targetRatio = video.videoWidth > video.videoHeight ? 4 / 3 : 3 / 4;
-    const shotShutter = (useFlash && activeDec.flashShutterSec) ? activeDec.flashShutterSec : (activeDec.shutterSec || 1 / 125);
     const shotEvOffset = vintageComputedOffsetEV;
     vintageCapturing = true;
     const curtain = document.getElementById("vintageCurtain");
@@ -2479,7 +2481,7 @@ export function initDisposableModule(callbacks: DisposableHost): void {
         curtainEl: curtain,
         curtainMinMs: 110,
         restartStreamFn: startVintageCameraStream,
-        onShutterFire: () => playShutterSound(shotShutter, useFlash)
+        onShutterFire: () => playVintageShutterSound(activeDec.id, useFlash)
       });
       if (!capCanvas) return;
       setVintageWheelArmedState(false);
@@ -2506,7 +2508,7 @@ export function initDisposableModule(callbacks: DisposableHost): void {
         c.height = img.naturalHeight;
         c.getContext("2d")!.drawImage(img, 0, 0);
         const activeDec = getActiveVintageDecade(currentVintageRoll.decadeId);
-        playShutterSound(activeDec.shutterSec || 1 / 125, false);
+        playVintageShutterSound(activeDec.id, false);
         // Foto caricata da galleria: mantiene inquadratura originale ed esposizione base calibrata
         await enqueueVintageLatentFrame(c, false, null);
       } catch {
