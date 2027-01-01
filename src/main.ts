@@ -133,8 +133,8 @@ function switchView(viewId: ViewId): void {
   document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
   const target = document.getElementById(viewId);
   target?.classList.add("active");
-  const isExtremeVintage = viewId === "view-vintage-camera" && target?.getAttribute("data-sim-mode") === "extreme";
-  document.body.classList.toggle("vintage-extreme-active", isExtremeVintage);
+  const isBasicVintage = viewId === "view-vintage-camera" && target?.getAttribute("data-sim-mode") === "basic";
+  document.body.classList.toggle("vintage-basic-active", isBasicVintage);
   if (viewId === "view-darkroom") {
     triggerViewFx(target, "safelight-enter");
   } else if (viewId === "view-contact") {

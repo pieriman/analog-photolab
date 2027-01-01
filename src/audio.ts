@@ -632,109 +632,450 @@ export function playFilmRewindSound(durationSec = 1.2): void {
 }
 
 /* =========================================================
-   USA & GETTA: rotella zigrinata con risonanza plastica cava
+   AVANZAMENTO VINTAGE / USA & GETTA: 7 meccanismi audio distinti
+   (cartoncino Photo-Pac, bachelite Brownie, leva Instamatic 100,
+    slider 110 Pocket 20, rotella cava '86, cricchetto Stretch '90,
+    rotella Y2K SuperEye '99)
    ========================================================= */
-export function playPlasticWheelClick(notch = 1, progressPct = 0): void {
+export function playPlasticWheelClick(notch = 1, progressPct = 0, eraId?: string): void {
   try {
     const ctx = getAudioCtx();
     if (!ctx) return;
     const out = getOutputNode(ctx);
     const now = ctx.currentTime;
     const tension = Math.max(0, Math.min(1, progressPct / 100));
-    const jitter = (notch % 3) * 45;
+    const jitter = (notch % 3) * 42;
 
-    // 1. Scatto superficiale dente plastica zigrinata
-    scheduleNoise(ctx, out, now, {
-      duration: 0.013,
-      peak: 0.34,
-      attack: 0.0008,
-      filterType: "bandpass",
-      freqStart: 2800 + tension * 650 + jitter,
-      Q: 2.2
-    });
-
-    // 2. Risonanza della cavità del guscio in ABS cavo (modo basso-medio)
-    scheduleTone(ctx, out, now, {
-      type: "sine",
-      freqStart: 560 + tension * 120 + jitter * 0.4,
-      freqEnd: 295 + tension * 45,
-      duration: 0.038,
-      peak: 0.22,
-      attack: 0.0012
-    });
-
-    // 3. Parete sottile di plastica (modo acuto smorzato)
-    scheduleTone(ctx, out, now, {
-      type: "triangle",
-      freqStart: 1320 + tension * 340 + jitter,
-      freqEnd: 690 + tension * 160,
-      duration: 0.024,
-      peak: 0.16,
-      attack: 0.001,
-      filterType: "bandpass",
-      filterFreq: 1220 + tension * 260,
-      filterQ: 4.5
-    });
-
-    // 4. Leggero raschio di scorrimento tra plastica e pellicola
-    scheduleNoise(ctx, out, now + 0.006, {
-      duration: 0.022,
-      peak: 0.085,
-      attack: 0.004,
-      filterType: "bandpass",
-      freqStart: 940 + tension * 180,
-      Q: 3.4
-    });
+    switch (eraId) {
+      case "1940s": {
+        // Photo-Pac: linguetta in cartone che scorre nella fessura (attrito fibroso secco)
+        scheduleNoise(ctx, out, now, {
+          duration: 0.042,
+          peak: 0.24,
+          attack: 0.004,
+          filterType: "bandpass",
+          freqStart: 620 + tension * 180 + jitter * 0.6,
+          freqEnd: 460 + tension * 140,
+          Q: 1.15
+        });
+        scheduleTone(ctx, out, now + 0.004, {
+          type: "triangle",
+          freqStart: 280 + tension * 45,
+          freqEnd: 145,
+          duration: 0.032,
+          peak: 0.14,
+          attack: 0.002,
+          filterType: "lowpass",
+          filterFreq: 720
+        });
+        break;
+      }
+      case "1950s": {
+        // Brownie Holiday: grossa manopola in bachelite cava con scatto grave e pieno
+        scheduleTone(ctx, out, now, {
+          type: "sine",
+          freqStart: 390 + tension * 60 + jitter * 0.25,
+          freqEnd: 155 + tension * 25,
+          duration: 0.048,
+          peak: 0.30,
+          attack: 0.0015
+        });
+        scheduleTone(ctx, out, now, {
+          type: "triangle",
+          freqStart: 880 + tension * 140,
+          freqEnd: 340,
+          duration: 0.026,
+          peak: 0.15,
+          attack: 0.001,
+          filterType: "bandpass",
+          filterFreq: 760,
+          filterQ: 2.8
+        });
+        scheduleNoise(ctx, out, now, {
+          duration: 0.018,
+          peak: 0.18,
+          attack: 0.001,
+          filterType: "bandpass",
+          freqStart: 1280 + tension * 240,
+          Q: 1.9
+        });
+        break;
+      }
+      case "1960s": {
+        // Instamatic 100: leva a pollice cromata/plastica con zip metallico rapido
+        scheduleNoise(ctx, out, now, {
+          duration: 0.015,
+          peak: 0.28,
+          attack: 0.0008,
+          filterType: "bandpass",
+          freqStart: 2450 + tension * 680 + jitter,
+          Q: 3.1
+        });
+        scheduleTone(ctx, out, now, {
+          type: "triangle",
+          freqStart: 1680 + tension * 360 + jitter,
+          freqEnd: 740,
+          duration: 0.021,
+          peak: 0.20,
+          attack: 0.001
+        });
+        scheduleTone(ctx, out, now + 0.009, {
+          type: "sine",
+          freqStart: 620,
+          freqEnd: 290,
+          duration: 0.024,
+          peak: 0.11,
+          attack: 0.001
+        });
+        break;
+      }
+      case "1970s": {
+        // Pocket Instamatic 20: slider cartuccia 110 sottile, doppio micro-scatto netto
+        scheduleNoise(ctx, out, now, {
+          duration: 0.010,
+          peak: 0.26,
+          attack: 0.0007,
+          filterType: "bandpass",
+          freqStart: 3200 + tension * 500 + jitter,
+          Q: 3.6
+        });
+        scheduleTone(ctx, out, now, {
+          type: "triangle",
+          freqStart: 1960 + tension * 280,
+          freqEnd: 880,
+          duration: 0.014,
+          peak: 0.16,
+          attack: 0.001
+        });
+        scheduleNoise(ctx, out, now + 0.019, {
+          duration: 0.008,
+          peak: 0.16,
+          attack: 0.0008,
+          filterType: "highpass",
+          freqStart: 2600
+        });
+        break;
+      }
+      case "1990s": {
+        // Kodak Stretch 35: cricchetto plastica compatto e leggermente più secco/veloce
+        scheduleNoise(ctx, out, now, {
+          duration: 0.011,
+          peak: 0.36,
+          attack: 0.0007,
+          filterType: "bandpass",
+          freqStart: 3450 + tension * 720 + jitter,
+          Q: 2.5
+        });
+        scheduleTone(ctx, out, now, {
+          type: "sine",
+          freqStart: 690 + tension * 170 + jitter * 0.4,
+          freqEnd: 340 + tension * 60,
+          duration: 0.030,
+          peak: 0.20,
+          attack: 0.001
+        });
+        scheduleTone(ctx, out, now, {
+          type: "triangle",
+          freqStart: 1580 + tension * 380 + jitter,
+          freqEnd: 820,
+          duration: 0.019,
+          peak: 0.18,
+          attack: 0.001,
+          filterType: "bandpass",
+          filterFreq: 1460 + tension * 320,
+          filterQ: 4.1
+        });
+        break;
+      }
+      case "1999": {
+        // Fujifilm SuperEye 800: rotella Y2K più brillante, risonanza acuta e ingranaggio scattante
+        scheduleNoise(ctx, out, now, {
+          duration: 0.010,
+          peak: 0.34,
+          attack: 0.0006,
+          filterType: "bandpass",
+          freqStart: 3850 + tension * 840 + jitter,
+          Q: 3.0
+        });
+        scheduleTone(ctx, out, now, {
+          type: "triangle",
+          freqStart: 2150 + tension * 460 + jitter,
+          freqEnd: 980 + tension * 180,
+          duration: 0.020,
+          peak: 0.19,
+          attack: 0.0008,
+          filterType: "bandpass",
+          filterFreq: 1920 + tension * 340,
+          filterQ: 4.8
+        });
+        scheduleTone(ctx, out, now, {
+          type: "sine",
+          freqStart: 780 + tension * 160,
+          freqEnd: 410 + tension * 65,
+          duration: 0.026,
+          peak: 0.17,
+          attack: 0.001
+        });
+        break;
+      }
+      case "1980s":
+      default: {
+        // Fujicolor Super HR 100 ('86): classica rotella in ABS dentro guscio di cartoncino cavo
+        scheduleNoise(ctx, out, now, {
+          duration: 0.013,
+          peak: 0.34,
+          attack: 0.0008,
+          filterType: "bandpass",
+          freqStart: 2700 + tension * 600 + jitter,
+          Q: 2.2
+        });
+        scheduleTone(ctx, out, now, {
+          type: "sine",
+          freqStart: 540 + tension * 110 + jitter * 0.4,
+          freqEnd: 275 + tension * 45,
+          duration: 0.040,
+          peak: 0.24,
+          attack: 0.0012
+        });
+        scheduleTone(ctx, out, now, {
+          type: "triangle",
+          freqStart: 1260 + tension * 310 + jitter,
+          freqEnd: 650 + tension * 150,
+          duration: 0.024,
+          peak: 0.16,
+          attack: 0.001,
+          filterType: "bandpass",
+          filterFreq: 1180 + tension * 240,
+          filterQ: 4.5
+        });
+        scheduleNoise(ctx, out, now + 0.006, {
+          duration: 0.024,
+          peak: 0.09,
+          attack: 0.004,
+          filterType: "bandpass",
+          freqStart: 900 + tension * 170,
+          Q: 3.1
+        });
+        break;
+      }
+    }
   } catch {
     /* ignore */
   }
 }
 
-export function playPlasticWheelLock(): void {
+export function playPlasticWheelLock(eraId?: string): void {
   try {
     const ctx = getAudioCtx();
     if (!ctx) return;
     const out = getOutputNode(ctx);
     const now = ctx.currentTime;
 
-    // Arresto deciso del fermo plastico con doppio rimbalzo cavo
-    scheduleTone(ctx, out, now, {
-      type: "sine",
-      freqStart: 640,
-      freqEnd: 210,
-      duration: 0.068,
-      peak: 0.38,
-      attack: 0.0012
-    });
-    scheduleTone(ctx, out, now, {
-      type: "triangle",
-      freqStart: 1480,
-      freqEnd: 520,
-      duration: 0.034,
-      peak: 0.26,
-      attack: 0.001,
-      filterType: "bandpass",
-      filterFreq: 1180,
-      filterQ: 3.6
-    });
-    scheduleNoise(ctx, out, now, {
-      duration: 0.024,
-      peak: 0.28,
-      attack: 0.001,
-      filterType: "bandpass",
-      freqStart: 2150,
-      Q: 2.3
-    });
-
-    // Piccolo dente di sicurezza che aggancia 26ms dopo
-    scheduleTone(ctx, out, now + 0.026, {
-      type: "triangle",
-      freqStart: 1750,
-      freqEnd: 780,
-      duration: 0.02,
-      peak: 0.14,
-      attack: 0.001
-    });
+    switch (eraId) {
+      case "1940s": {
+        // Arresto morbido in cartone piegato + leggera battuta secca
+        scheduleNoise(ctx, out, now, {
+          duration: 0.055,
+          peak: 0.28,
+          attack: 0.004,
+          filterType: "bandpass",
+          freqStart: 580,
+          freqEnd: 320,
+          Q: 1.2
+        });
+        scheduleTone(ctx, out, now + 0.008, {
+          type: "sine",
+          freqStart: 240,
+          freqEnd: 92,
+          duration: 0.068,
+          peak: 0.30,
+          attack: 0.002
+        });
+        break;
+      }
+      case "1950s": {
+        // Clunk grave in bachelite spessa
+        scheduleTone(ctx, out, now, {
+          type: "sine",
+          freqStart: 360,
+          freqEnd: 105,
+          duration: 0.088,
+          peak: 0.44,
+          attack: 0.0015
+        });
+        scheduleTone(ctx, out, now, {
+          type: "triangle",
+          freqStart: 860,
+          freqEnd: 260,
+          duration: 0.048,
+          peak: 0.22,
+          attack: 0.001,
+          filterType: "lowpass",
+          filterFreq: 1100
+        });
+        break;
+      }
+      case "1960s": {
+        // Fine corsa leva Instamatic con scatto metallico chiaro
+        scheduleTone(ctx, out, now, {
+          type: "triangle",
+          freqStart: 1620,
+          freqEnd: 460,
+          duration: 0.036,
+          peak: 0.32,
+          attack: 0.001
+        });
+        scheduleTone(ctx, out, now + 0.022, {
+          type: "sine",
+          freqStart: 480,
+          freqEnd: 180,
+          duration: 0.055,
+          peak: 0.34,
+          attack: 0.001
+        });
+        scheduleNoise(ctx, out, now, {
+          duration: 0.022,
+          peak: 0.26,
+          attack: 0.001,
+          filterType: "bandpass",
+          freqStart: 2650,
+          Q: 2.6
+        });
+        break;
+      }
+      case "1970s": {
+        // Doppio "clack" secco dello slider 110
+        scheduleNoise(ctx, out, now, {
+          duration: 0.016,
+          peak: 0.30,
+          attack: 0.0008,
+          filterType: "bandpass",
+          freqStart: 2950,
+          Q: 2.9
+        });
+        scheduleTone(ctx, out, now, {
+          type: "triangle",
+          freqStart: 1840,
+          freqEnd: 740,
+          duration: 0.022,
+          peak: 0.22,
+          attack: 0.001
+        });
+        scheduleTone(ctx, out, now + 0.032, {
+          type: "sine",
+          freqStart: 620,
+          freqEnd: 240,
+          duration: 0.044,
+          peak: 0.30,
+          attack: 0.001
+        });
+        break;
+      }
+      case "1990s": {
+        // Fermo plastica compatto Stretch 35
+        scheduleTone(ctx, out, now, {
+          type: "sine",
+          freqStart: 760,
+          freqEnd: 250,
+          duration: 0.056,
+          peak: 0.36,
+          attack: 0.001
+        });
+        scheduleNoise(ctx, out, now, {
+          duration: 0.020,
+          peak: 0.30,
+          attack: 0.001,
+          filterType: "bandpass",
+          freqStart: 2700,
+          Q: 2.4
+        });
+        scheduleTone(ctx, out, now + 0.022, {
+          type: "triangle",
+          freqStart: 1960,
+          freqEnd: 880,
+          duration: 0.018,
+          peak: 0.17,
+          attack: 0.001
+        });
+        break;
+      }
+      case "1999": {
+        // Molla metallica Y2K + arresto plastico squillante
+        scheduleTone(ctx, out, now, {
+          type: "triangle",
+          freqStart: 2320,
+          freqEnd: 920,
+          duration: 0.034,
+          peak: 0.28,
+          attack: 0.0008
+        });
+        scheduleTone(ctx, out, now, {
+          type: "sine",
+          freqStart: 820,
+          freqEnd: 290,
+          duration: 0.058,
+          peak: 0.34,
+          attack: 0.001
+        });
+        scheduleNoise(ctx, out, now, {
+          duration: 0.018,
+          peak: 0.30,
+          attack: 0.0008,
+          filterType: "bandpass",
+          freqStart: 3500,
+          Q: 2.8
+        });
+        scheduleTone(ctx, out, now + 0.028, {
+          type: "sine",
+          freqStart: 2680,
+          freqEnd: 1520,
+          duration: 0.024,
+          peak: 0.14,
+          attack: 0.001
+        });
+        break;
+      }
+      case "1980s":
+      default: {
+        // Arresto deciso del fermo plastico con doppio rimbalzo cavo (Utsurun-Desu '86)
+        scheduleTone(ctx, out, now, {
+          type: "sine",
+          freqStart: 620,
+          freqEnd: 205,
+          duration: 0.070,
+          peak: 0.38,
+          attack: 0.0012
+        });
+        scheduleTone(ctx, out, now, {
+          type: "triangle",
+          freqStart: 1460,
+          freqEnd: 510,
+          duration: 0.034,
+          peak: 0.26,
+          attack: 0.001,
+          filterType: "bandpass",
+          filterFreq: 1160,
+          filterQ: 3.6
+        });
+        scheduleNoise(ctx, out, now, {
+          duration: 0.024,
+          peak: 0.28,
+          attack: 0.001,
+          filterType: "bandpass",
+          freqStart: 2100,
+          Q: 2.3
+        });
+        scheduleTone(ctx, out, now + 0.026, {
+          type: "triangle",
+          freqStart: 1740,
+          freqEnd: 770,
+          duration: 0.020,
+          peak: 0.14,
+          attack: 0.001
+        });
+        break;
+      }
+    }
   } catch {
     /* ignore */
   }

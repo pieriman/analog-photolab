@@ -595,21 +595,21 @@ export const VINTAGE_DECADES: VintageDecade[] = [
     bodyInstructions: "FILM WITH LENS • FLASH SWITCH ON/OFF • 1m–∞ • TURN WHEEL TO ADVANCE",
     bodySpecLine: "ISO 800 • DEVELOP PROMPTLY AFTER USE",
     isDisposable: true,
-    stampStyle: "y2k-quartz", color: "#2255d4", textColor: "#ffffff", stampColor: "#ff5c1a", leakMode: 2, evBase: -0.10,
-    optics: { ca: 0.72, barrel: 0.048, softness: 0.42, vignette: 0.44, bloom: 0.36 },
+    stampStyle: "y2k-quartz", color: "#2255d4", textColor: "#ffffff", stampColor: "#ffbe3b", leakMode: 2, evBase: -0.06,
+    optics: { ca: 0.52, barrel: 0.012, softness: 0.16, vignette: 0.24, bloom: 0.18 },
     emulsion: {
       isBW: false, orthoBW: false,
-      toe: 0.046, contrast: 0.56, shoulder: 0.36, saturation: 1.32,
-      temp: 0.0, tint: 0.065,
-      matrix: [1.06, -0.05, -0.01, -0.04, 0.96, 0.08, -0.02, -0.02, 1.04],
-      halation: 0.24, halThreshold: 0.78, grain: 0.030, grainSize: 1.08
+      toe: 0.056, contrast: 0.46, shoulder: 0.38, saturation: 1.28,
+      temp: -0.02, tint: 0.095,
+      matrix: [1.05, -0.03, -0.01, -0.02, 0.94, 0.06, -0.01, 0.01, 1.07],
+      halation: 0.12, halThreshold: 0.84, grain: 0.032, grainSize: 1.04
     },
     labGrade: {
-      shadowLift: [-0.006, -0.010, 0.014],
-      midGain: [0.99, 0.89, 1.05],
-      highGain: [0.97, 0.90, 1.02]
+      shadowLift: [0.026, 0.004, 0.088],
+      midGain: [1.04, 0.87, 1.04],
+      highGain: [1.01, 0.92, 1.04]
     },
-    aging: { leakProb: 0.42, chemProb: 0.0, agedProb: 0.0, scratchProb: 0.0 }
+    aging: { leakProb: 0.18, chemProb: 0.0, agedProb: 0.0, scratchProb: 0.0 }
   }
 ];
 

@@ -581,16 +581,16 @@
     </div>
 
     <!-- =========================================================
-         VIEW 2B: FOTOCAMERA USA & GETTA (DUAL MODE: ESTREMA / COMPLETA)
+         VIEW 2B: FOTOCAMERA USA & GETTA (DUAL MODE: BASIC / COMPLETA)
          ========================================================= -->
-    <div id="view-vintage-camera" class="view" data-era="1990s" data-sim-mode="extreme">
+    <div id="view-vintage-camera" class="view" data-era="1990s" data-sim-mode="basic">
       <div class="vintage-camera-shell" id="vintageCameraShell">
         <div class="vintage-vf-scrim" id="vintageVfScrim" aria-hidden="true"></div>
 
-        <!-- Scocca grafica personalizzata (visibile in Modo 1 Sim. Estrema) -->
-        <div class="vintage-extreme-decal" id="vintageExtremeDecal" aria-hidden="true"></div>
+        <!-- Scocca grafica personalizzata (visibile al 100% in Modo Basic) -->
+        <div class="vintage-basic-decal" id="vintageBasicDecal" aria-hidden="true"></div>
 
-        <!-- Top Bar (visibile in Modo 2 Completa) -->
+        <!-- Top Bar (visibile in Modo Completa; display:contents in Basic) -->
         <div class="vintage-top-bar">
           <div class="vintage-top-left">
             <button type="button" class="disp-round-ctrl" id="vintageExitBtn" aria-label="Home"><svg class="al-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg></button>
@@ -601,21 +601,21 @@
             <div class="vintage-era-pill" id="vintageTopEraBadge">STRETCH 35</div>
           </div>
           <div class="vintage-top-right">
-            <button type="button" class="vintage-mode-toggle-btn" id="vintageSimModeBtn" aria-label="Passa a simulazione estrema orizzontale">
+            <button type="button" class="vintage-mode-toggle-btn" id="vintageSimModeBtn" aria-label="Passa a visuale Basic">
               <svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /><line x1="6" y1="9" x2="6" y2="9.01" /></svg>
-              <span id="vintageSimModeLabel">Estrema</span>
+              <span id="vintageSimModeLabel">Basic</span>
             </button>
             <div class="disp-counter-window">
               <div class="wa-counter-dot" id="vintageCockDot"></div>
               <div class="frame-counter" id="vintageCounter">00 / 12</div>
             </div>
-            <button type="button" class="disp-rewind-pill" id="vintageRewindBtn">Lab</button>
+            <button type="button" class="disp-rewind-pill" id="vintageRewindBtn" aria-label="Riavvolgi e sviluppa il rullino"><svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg><span>Sviluppa</span></button>
           </div>
         </div>
 
-        <!-- Mirino Ottico Condiviso (unico <video> senza riavvii tra Modo 1 e Modo 2) -->
+        <!-- Mirino Ottico Condiviso (unico <video> senza riavvii tra Basic e Completa) -->
         <div class="viewfinder-stage disp-era-stage" id="vintageVfStage">
-          <div class="viewfinder-frame vintage-vf-frame" id="vintageVfFrame" role="button" tabindex="0" aria-label="Mirino ottico — tocca per ingrandire in modalità estrema">
+          <div class="viewfinder-frame vintage-vf-frame" id="vintageVfFrame" role="button" tabindex="0" aria-label="Mirino ottico — tocca per ingrandire in modalità Basic">
             <video id="vintageVideo" autoplay playsinline muted></video>
             <div class="vf-thirds-grid" id="vintageThirdsGrid">
               <div class="thirds-v v1"></div><div class="thirds-v v2"></div>
@@ -655,35 +655,35 @@
               <span>Gira la rotella e usa <b>+IMG</b>!</span>
             </div>
           </div>
-          <div class="vintage-extreme-vf-caption" id="vintageExtremeVfCaption" aria-hidden="true">TOCCA IL MIRINO PER INGRANDIRE</div>
+          <div class="vintage-basic-vf-caption" id="vintageBasicVfCaption" aria-hidden="true">TOCCA IL MIRINO PER INGRANDIRE</div>
         </div>
 
-        <!-- Utility bar discreta (visibile in Modo 1 Sim. Estrema) -->
-        <div class="vintage-extreme-utils" id="vintageExtremeUtils">
-          <button type="button" class="vintage-ext-util-btn" id="vintageExtremeHomeBtn" aria-label="Home">
+        <!-- Utility bar discreta integrata nella scocca (Modo Basic) -->
+        <div class="vintage-basic-utils" id="vintageBasicUtils">
+          <button type="button" class="vintage-ext-util-btn" id="vintageBasicHomeBtn" aria-label="Home">
             <svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
             <span>Home</span>
           </button>
-          <button type="button" class="vintage-ext-util-btn" id="vintageExtremeMuteBtn" data-mute-btn aria-label="Silenzia suoni">
+          <button type="button" class="vintage-ext-util-btn" id="vintageBasicMuteBtn" data-mute-btn aria-label="Silenzia suoni">
             <svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></svg>
           </button>
-          <button type="button" class="vintage-ext-util-btn vintage-ext-mode-btn" id="vintageExtremeModeBtn" aria-label="Passa a visuale completa con controlli">
+          <button type="button" class="vintage-ext-util-btn vintage-ext-mode-btn" id="vintageBasicModeBtn" aria-label="Passa a visuale Completa">
             <svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" /><line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" /><line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" /><line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" /></svg>
             <span>Completa</span>
           </button>
         </div>
 
-        <!-- Contatore meccanico (visibile in Modo 1 Sim. Estrema) -->
-        <div class="vintage-extreme-counter-wrap" id="vintageExtremeCounterWrap">
+        <!-- Contatore meccanico integrato nella scocca (Modo Basic) -->
+        <div class="vintage-basic-counter-wrap" id="vintageBasicCounterWrap">
           <div class="vintage-ext-counter-glass">
-            <span class="vintage-ext-counter-dot" id="vintageExtremeCockDot"></span>
-            <span class="vintage-ext-counter-num" id="vintageExtremeCounter">00/12</span>
-            <span class="vintage-ext-counter-rem" id="vintageExtremeRemaining">12 RIM</span>
+            <span class="vintage-ext-counter-dot" id="vintageBasicCockDot"></span>
+            <span class="vintage-ext-counter-num" id="vintageBasicCounter">00/12</span>
+            <span class="vintage-ext-counter-rem" id="vintageBasicRemaining">12 RIM</span>
           </div>
           <span class="vintage-ext-counter-lbl">POSE / RESIDUE</span>
         </div>
 
-        <!-- Plancia comandi condivisa (riorganizzata via CSS tra Modo 1 e Modo 2) -->
+        <!-- Plancia comandi condivisa (display:contents in Basic per posizionamento diretto sulla scocca) -->
         <div class="vintage-deck">
           <div class="vintage-toggles-row">
             <button type="button" class="vintage-chip" id="vintageRandomBtn">Difetti: OFF</button>
@@ -708,10 +708,7 @@
             </div>
             <div class="disp-wheel-assembly">
               <div class="disp-wheel-housing" id="vintageWheelControl" title="Trascina per caricare">
-                <div class="disp-wheel-disc" id="vintageWheelDisc">
-                  <div class="disp-wheel-knurls"></div>
-                  <div class="disp-wheel-marker"></div>
-                </div>
+                <div class="disp-wheel-disc" id="vintageWheelDisc"></div>
                 <div class="disp-wheel-progress">
                   <div class="disp-wheel-progress-fill" id="vintageWheelProgressFill"></div>
                 </div>

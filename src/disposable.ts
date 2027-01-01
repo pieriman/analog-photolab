@@ -348,13 +348,14 @@ let vintageHyperfocalHwLocked = false;
 let vintageNearFocusSim = false;
 
 const storedSimMode = localStorage.getItem("analog_photolab_vintage_sim_mode");
-let vintageSimMode: "extreme" | "full" = storedSimMode === "full" ? "full" : "extreme";
+let vintageSimMode: "basic" | "full" = storedSimMode === "full" ? "full" : "basic";
 let vintageVfExpanded = false;
 
 let vintageWheelArmed = false;
 let vintageWheelProgress = 0;
 let vintageWheelLastNotch = 0;
 let vintageWheelVisualOffset = 0;
+let vintageWheelAngleDeg = 0;
 
 let vintageCapturing = false;
 let vintageDeveloping = false;
@@ -579,12 +580,15 @@ function syncVintageWheelUI(): void {
   const shutterBtn = document.getElementById("vintageShutterBtn");
   const shutterLbl = document.getElementById("vintageShutterLabel");
   const dot = document.getElementById("vintageCockDot");
-  const extDot = document.getElementById("vintageExtremeCockDot");
+  const extDot = document.getElementById("vintageBasicCockDot");
   const badge = document.getElementById("vintageCockBadge");
   if (!housing || !fill || !hint || !shutterBtn || !shutterLbl || !dot || !badge) return;
 
   const isFull = !!currentVintageRoll && getEffectiveVintageCount() >= currentVintageRoll.capacity;
+  const eraId = currentVintageRoll?.decadeId ?? selectedVintageDecadeId;
+  const mechHint = getWheelMechanismMeta(eraId).hint;
   fill.style.width = `${Math.min(100, Math.round(vintageWheelProgress))}%`;
+  updateWheelMechanismVisual(eraId);
 
   if (isFull) {
     housing.classList.remove("needs-wind", "armed");
@@ -614,9 +618,9 @@ function syncVintageWheelUI(): void {
     dot.classList.remove("armed");
     extDot?.classList.remove("armed");
     badge.classList.remove("armed");
-    badge.textContent = "GIRA ROTELLA PER CARICARE";
+    badge.textContent = `${mechHint} PER CARICARE`;
     shutterLbl.textContent = "BLOCCATO";
-    hint.textContent = vintageWheelProgress > 0 ? `GIRA... ${Math.round(vintageWheelProgress)}%` : "TRASCINA ROTELLA";
+    hint.textContent = vintageWheelProgress > 0 ? `CARICA... ${Math.round(vintageWheelProgress)}%` : mechHint;
   }
 }
 
@@ -691,8 +695,226 @@ function escapeHtmlAttr(str: string): string {
   return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-function renderExtremeCameraDecal(d: VintageDecade): void {
-  const el = document.getElementById("vintageExtremeDecal");
+interface WheelMechanismMeta {
+  mech: string;
+  hint: string;
+  rotary: boolean;
+  html: string;
+}
+
+function getWheelMechanismMeta(eraId: VintageDecadeId): WheelMechanismMeta {
+  switch (eraId) {
+    case "1940s":
+      return {
+        mech: "cardboard-slot",
+        hint: "TIRA LINGUETTA",
+        rotary: false,
+        html: `
+          <svg viewBox="0 0 112 44" class="wheel-svg wheel-svg-40s" aria-hidden="true">
+            <rect x="2" y="4" width="108" height="36" rx="18" fill="#a87d41" stroke="#3c162e" stroke-width="2.5"/>
+            <rect x="10" y="13" width="92" height="18" rx="9" fill="#2d1322" stroke="#f3d79e" stroke-width="1.2"/>
+            <g class="wheel-track-strip">
+              <path d="M22 22 L30 16 V28 Z M38 22 L46 16 V28 Z M54 22 L62 16 V28 Z M70 22 L78 16 V28 Z M86 22 L94 16 V28 Z" fill="#f3d79e" opacity="0.88"/>
+            </g>
+            <rect class="wheel-slider-thumb" x="14" y="9" width="22" height="26" rx="6" fill="#d63626" stroke="#f3d79e" stroke-width="1.8"/>
+            <line class="wheel-slider-grip" x1="22" y1="14" x2="22" y2="30" stroke="#fff8e8" stroke-width="1.6" stroke-linecap="round"/>
+            <line class="wheel-slider-grip" x1="28" y1="14" x2="28" y2="30" stroke="#fff8e8" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        `
+      };
+    case "1950s":
+      return {
+        mech: "bakelite-knob",
+        hint: "RUOTA MANOPOLA",
+        rotary: true,
+        html: `
+          <svg viewBox="0 0 72 72" class="wheel-svg wheel-svg-50s" aria-hidden="true">
+            <circle cx="36" cy="36" r="33" fill="#241712" stroke="#d9c6af" stroke-width="2.2"/>
+            <g class="wheel-rotor">
+              <circle cx="36" cy="36" r="27" fill="#b49a7f" stroke="#3a2820" stroke-width="2"/>
+              <circle cx="36" cy="36" r="27" fill="none" stroke="#f2e4d3" stroke-width="6" stroke-dasharray="4 4.48"/>
+              <circle cx="36" cy="36" r="18" fill="#9c8065" stroke="#47332a" stroke-width="1.5"/>
+              <path d="M36 14 V26" stroke="#fff7ec" stroke-width="3.2" stroke-linecap="round"/>
+              <circle cx="36" cy="36" r="5" fill="#32221b"/>
+            </g>
+          </svg>
+        `
+      };
+    case "1960s":
+      return {
+        mech: "ratchet-lever",
+        hint: "AZIONA LEVA",
+        rotary: true,
+        html: `
+          <svg viewBox="0 0 112 52" class="wheel-svg wheel-svg-60s" aria-hidden="true">
+            <rect x="3" y="10" width="106" height="32" rx="16" fill="#181a1f" stroke="#d1d5db" stroke-width="2"/>
+            <g class="wheel-rotor">
+              <circle cx="32" cy="26" r="15" fill="#d1d5db" stroke="#111317" stroke-width="2"/>
+              <circle cx="32" cy="26" r="15" fill="none" stroke="#4b5563" stroke-width="4" stroke-dasharray="3.2 4.65"/>
+              <rect x="29" y="20" width="60" height="12" rx="6" fill="url(#metalGrad60)" stroke="#111317" stroke-width="1.8"/>
+              <circle cx="84" cy="26" r="7.5" fill="#c81e1e" stroke="#f9fafb" stroke-width="1.6"/>
+              <circle cx="32" cy="26" r="5" fill="#111317"/>
+            </g>
+            <defs>
+              <linearGradient id="metalGrad60" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f3f4f6"/>
+                <stop offset="55%" stop-color="#cbd5e1"/>
+                <stop offset="100%" stop-color="#6b7280"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        `
+      };
+    case "1970s":
+      return {
+        mech: "pocket-slide",
+        hint: "SCORRI 110",
+        rotary: false,
+        html: `
+          <svg viewBox="0 0 118 36" class="wheel-svg wheel-svg-70s" aria-hidden="true">
+            <rect x="2" y="4" width="114" height="28" rx="6" fill="#0d0e11" stroke="#c9c2b0" stroke-width="2"/>
+            <rect x="10" y="11" width="98" height="14" rx="3" fill="#27272a" stroke="#52525b" stroke-width="1"/>
+            <g class="wheel-track-strip">
+              <path d="M18 18 L24 13 M18 18 L24 23 M34 18 L40 13 M34 18 L40 23 M50 18 L56 13 M50 18 L56 23 M66 18 L72 13 M66 18 L72 23 M82 18 L88 13 M82 18 L88 23 M98 18 L104 13 M98 18 L104 23" stroke="#e4e4e7" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/>
+            </g>
+            <rect class="wheel-slider-thumb" x="12" y="6" width="30" height="24" rx="4" fill="#d8d2c2" stroke="#18181b" stroke-width="1.8"/>
+            <line class="wheel-slider-grip" x1="21" y1="10" x2="21" y2="26" stroke="#18181b" stroke-width="2"/>
+            <line class="wheel-slider-grip" x1="27" y1="10" x2="27" y2="26" stroke="#dc2626" stroke-width="2"/>
+            <line class="wheel-slider-grip" x1="33" y1="10" x2="33" y2="26" stroke="#18181b" stroke-width="2"/>
+          </svg>
+        `
+      };
+    case "1990s":
+      return {
+        mech: "kodak-wheel",
+        hint: "GIRA ROTELLA",
+        rotary: false,
+        html: `
+          <svg viewBox="0 0 116 42" class="wheel-svg wheel-svg-90s" aria-hidden="true">
+            <rect x="2" y="3" width="112" height="36" rx="10" fill="#18181b" stroke="#f6b800" stroke-width="3"/>
+            <clipPath id="clip90"><rect x="9" y="8" width="98" height="26" rx="5"/></clipPath>
+            <g clip-path="url(#clip90)">
+              <rect x="9" y="8" width="98" height="26" fill="#232329"/>
+              <g class="wheel-track-strip">
+                <rect x="-40" y="8" width="196" height="26" fill="url(#teeth90)"/>
+              </g>
+            </g>
+            <rect x="55" y="7" width="6" height="28" rx="2" fill="#d92b2b" stroke="#ffffff" stroke-width="1"/>
+            <defs>
+              <pattern id="teeth90" width="12" height="26" patternUnits="userSpaceOnUse">
+                <rect x="0" y="0" width="6" height="26" fill="#0d0d10"/>
+                <rect x="6" y="0" width="4" height="26" fill="#4b4b55"/>
+                <rect x="10" y="0" width="2" height="26" fill="#f6b800" opacity="0.45"/>
+              </pattern>
+            </defs>
+          </svg>
+        `
+      };
+    case "1999":
+      return {
+        mech: "y2k-ratchet",
+        hint: "CARICA Y2K",
+        rotary: false,
+        html: `
+          <svg viewBox="0 0 118 44" class="wheel-svg wheel-svg-99" aria-hidden="true">
+            <rect x="2" y="3" width="114" height="38" rx="19" fill="#0d7a3f" stroke="#eef0f9" stroke-width="2.6"/>
+            <clipPath id="clip99"><rect x="11" y="9" width="96" height="26" rx="13"/></clipPath>
+            <g clip-path="url(#clip99)">
+              <rect x="11" y="9" width="96" height="26" fill="#1e293b"/>
+              <g class="wheel-track-strip">
+                <rect x="-40" y="9" width="196" height="26" fill="url(#teeth99)"/>
+              </g>
+            </g>
+            <circle cx="59" cy="22" r="5" fill="#facc15" stroke="#0b1120" stroke-width="1.6"/>
+            <defs>
+              <pattern id="teeth99" width="10" height="26" patternUnits="userSpaceOnUse">
+                <rect x="0" y="0" width="4.5" height="26" fill="#cbd5e1"/>
+                <rect x="4.5" y="0" width="3" height="26" fill="#475569"/>
+                <rect x="7.5" y="0" width="2.5" height="26" fill="#94a3b8"/>
+              </pattern>
+            </defs>
+          </svg>
+        `
+      };
+    case "1980s":
+    default:
+      return {
+        mech: "fuji-gear",
+        hint: "GIRA ROTELLA",
+        rotary: false,
+        html: `
+          <svg viewBox="0 0 112 40" class="wheel-svg wheel-svg-80s" aria-hidden="true">
+            <rect x="2" y="3" width="108" height="34" rx="7" fill="#0e0f12" stroke="#ec3b2b" stroke-width="2.2"/>
+            <clipPath id="clip80"><rect x="8" y="8" width="96" height="24" rx="4"/></clipPath>
+            <g clip-path="url(#clip80)">
+              <rect x="8" y="8" width="96" height="24" fill="#18181b"/>
+              <g class="wheel-track-strip">
+                <rect x="-40" y="8" width="192" height="24" fill="url(#teeth80)"/>
+              </g>
+            </g>
+            <rect x="54" y="6" width="4" height="28" rx="1.5" fill="#ff7e47"/>
+            <defs>
+              <pattern id="teeth80" width="9" height="24" patternUnits="userSpaceOnUse">
+                <rect x="0" y="0" width="4" height="24" fill="#050507"/>
+                <rect x="4" y="0" width="3.5" height="24" fill="#3f3f46"/>
+                <rect x="7.5" y="0" width="1.5" height="24" fill="#1f1f23"/>
+              </pattern>
+            </defs>
+          </svg>
+        `
+      };
+  }
+}
+
+let renderedWheelEraId: VintageDecadeId | null = null;
+
+function renderWheelMechanism(d: VintageDecade): void {
+  const housing = document.getElementById("vintageWheelControl");
+  const disc = document.getElementById("vintageWheelDisc");
+  if (!housing || !disc) return;
+  const meta = getWheelMechanismMeta(d.id);
+  housing.setAttribute("data-mech", meta.mech);
+  if (renderedWheelEraId !== d.id) {
+    renderedWheelEraId = d.id;
+    disc.innerHTML = meta.html;
+    updateWheelMechanismVisual(d.id);
+  }
+}
+
+function updateWheelMechanismVisual(eraId: VintageDecadeId): void {
+  const disc = document.getElementById("vintageWheelDisc");
+  if (!disc) return;
+  const pct = Math.max(0, Math.min(100, vintageWheelProgress)) / 100;
+
+  if (eraId === "1950s") {
+    const rotor = disc.querySelector<SVGGElement>(".wheel-rotor");
+    if (rotor) rotor.setAttribute("transform", `rotate(${Math.round(vintageWheelAngleDeg)} 36 36)`);
+    return;
+  }
+  if (eraId === "1960s") {
+    const rotor = disc.querySelector<SVGGElement>(".wheel-rotor");
+    const swing = vintageWheelArmed ? 28 : Math.round(pct * 28 - 10);
+    if (rotor) rotor.setAttribute("transform", `rotate(${swing} 32 26)`);
+    return;
+  }
+  if (eraId === "1940s" || eraId === "1970s") {
+    const maxShift = eraId === "1940s" ? 62 : 64;
+    const tx = Math.round(pct * maxShift);
+    const thumb = disc.querySelector<SVGElement>(".wheel-slider-thumb");
+    if (thumb) thumb.setAttribute("transform", `translate(${tx}, 0)`);
+    disc.querySelectorAll<SVGElement>(".wheel-slider-grip").forEach((g) => {
+      g.setAttribute("transform", `translate(${tx}, 0)`);
+    });
+    return;
+  }
+  const track = disc.querySelector<SVGGElement>(".wheel-track-strip");
+  if (track) {
+    track.setAttribute("transform", `translate(${Math.round(vintageWheelVisualOffset)}, 0)`);
+  }
+}
+
+function renderBasicCameraDecal(d: VintageDecade): void {
+  const el = document.getElementById("vintageBasicDecal");
   if (!el) return;
   const spec = escapeHtmlAttr(d.bodySpecLine || "");
   const instr = escapeHtmlAttr(d.bodyInstructions || "");
@@ -863,20 +1085,20 @@ function syncVintageSimModeUI(): void {
   const vfFrame = document.getElementById("vintageVfFrame");
   const scrim = document.getElementById("vintageVfScrim");
   const modeLabel = document.getElementById("vintageSimModeLabel");
-  const caption = document.getElementById("vintageExtremeVfCaption");
+  const caption = document.getElementById("vintageBasicVfCaption");
   if (!view) return;
   view.setAttribute("data-sim-mode", vintageSimMode);
-  document.body.classList.toggle("vintage-extreme-active", view.classList.contains("active") && vintageSimMode === "extreme");
-  if (vintageSimMode !== "extreme") vintageVfExpanded = false;
-  vfFrame?.classList.toggle("vf-expanded", vintageSimMode === "extreme" && vintageVfExpanded);
-  scrim?.classList.toggle("open", vintageSimMode === "extreme" && vintageVfExpanded);
-  if (modeLabel) modeLabel.textContent = "Estrema";
+  document.body.classList.toggle("vintage-basic-active", view.classList.contains("active") && vintageSimMode === "basic");
+  if (vintageSimMode !== "basic") vintageVfExpanded = false;
+  vfFrame?.classList.toggle("vf-expanded", vintageSimMode === "basic" && vintageVfExpanded);
+  scrim?.classList.toggle("open", vintageSimMode === "basic" && vintageVfExpanded);
+  if (modeLabel) modeLabel.textContent = "Basic";
   if (caption) {
     caption.textContent = vintageVfExpanded ? "TOCCA × PER RIDURRE" : "TOCCA IL MIRINO";
   }
 }
 
-function setVintageSimMode(mode: "extreme" | "full"): void {
+function setVintageSimMode(mode: "basic" | "full"): void {
   vintageSimMode = mode;
   vintageVfExpanded = false;
   localStorage.setItem("analog_photolab_vintage_sim_mode", mode);
@@ -910,11 +1132,11 @@ function updateVintageCameraHUD(): void {
   if (counter) {
     counter.textContent = `${String(taken).padStart(2, "0")} / ${String(currentVintageRoll.capacity).padStart(2, "0")}`;
   }
-  const extCounter = document.getElementById("vintageExtremeCounter");
+  const extCounter = document.getElementById("vintageBasicCounter");
   if (extCounter) {
     extCounter.textContent = `${String(taken).padStart(2, "0")}/${String(currentVintageRoll.capacity).padStart(2, "0")}`;
   }
-  const extRem = document.getElementById("vintageExtremeRemaining");
+  const extRem = document.getElementById("vintageBasicRemaining");
   if (extRem) {
     extRem.textContent = `${String(remaining).padStart(2, "0")} RIM`;
   }
@@ -938,7 +1160,8 @@ function updateVintageCameraHUD(): void {
     dateBtn.textContent = vintageDateMode === "era" ? `Data: ${d.yearStamp}` : vintageDateMode === "today" ? "Data: Oggi" : "Data: OFF";
   }
 
-  renderExtremeCameraDecal(d);
+  renderBasicCameraDecal(d);
+  renderWheelMechanism(d);
   syncVintageSimModeUI();
   updateVintageFlashButtonUI();
   updateVintageFocusUI();
@@ -968,7 +1191,7 @@ function updateVintageCameraHUD(): void {
   }
 
   const isFull = getEffectiveVintageCount() >= currentVintageRoll.capacity;
-  if (vintageSimMode === "extreme" && (isFull || vintageDeveloping) && !vintageVfExpanded) {
+  if (vintageSimMode === "basic" && (isFull || vintageDeveloping) && !vintageVfExpanded) {
     vintageVfExpanded = true;
     syncVintageSimModeUI();
   }
@@ -1858,10 +2081,10 @@ export function initDisposableModule(callbacks: DisposableHost): void {
 
   vOn("vintageFinishRewindBtn", "click", () => { executeVintageDevelopSequence().catch(() => {}); });
   vOn("vintageSimModeBtn", "click", () => {
-    setVintageSimMode(vintageSimMode === "extreme" ? "full" : "extreme");
+    setVintageSimMode(vintageSimMode === "basic" ? "full" : "basic");
   });
-  vOn("vintageExtremeModeBtn", "click", () => setVintageSimMode("full"));
-  vOn("vintageExtremeHomeBtn", "click", () => {
+  vOn("vintageBasicModeBtn", "click", () => setVintageSimMode("full"));
+  vOn("vintageBasicHomeBtn", "click", () => {
     document.getElementById("vintageExitBtn")?.click();
   });
   vOn("vintageVfCollapseBtn", "click", (e) => {
@@ -1877,14 +2100,14 @@ export function initDisposableModule(callbacks: DisposableHost): void {
   const vfFrameEl = document.getElementById("vintageVfFrame");
   if (vfFrameEl) {
     vfFrameEl.addEventListener("click", (e) => {
-      if (vintageSimMode !== "extreme") return;
+      if (vintageSimMode !== "basic") return;
       const target = e.target as HTMLElement | null;
       if (target && target.closest("button, .vf-modal-overlay")) return;
       vintageVfExpanded = !vintageVfExpanded;
       syncVintageSimModeUI();
     });
     vfFrameEl.addEventListener("keydown", (e) => {
-      if (vintageSimMode !== "extreme") return;
+      if (vintageSimMode !== "basic") return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         vintageVfExpanded = !vintageVfExpanded;
@@ -1923,25 +2146,26 @@ export function initDisposableModule(callbacks: DisposableHost): void {
   });
 
   const wheelHousing = document.getElementById("vintageWheelControl");
-  const wheelDisc = document.getElementById("vintageWheelDisc");
   const wheelDrag = { active: false, lastX: 0, lastY: 0 };
 
   const advanceWheelByDelta = (delta: number) => {
     if (vintageDeveloping || vintageWheelArmed) return;
     if (currentVintageRoll && getEffectiveVintageCount() >= currentVintageRoll.capacity) return;
 
+    const eraId = currentVintageRoll?.decadeId ?? selectedVintageDecadeId;
     vintageWheelProgress = Math.min(100, vintageWheelProgress + delta);
-    vintageWheelVisualOffset = (vintageWheelVisualOffset + delta * 1.4) % 18;
-    if (wheelDisc) wheelDisc.style.backgroundPosition = `${Math.round(vintageWheelVisualOffset)}px 0px`;
+    vintageWheelVisualOffset = (vintageWheelVisualOffset + delta * 0.55) % 24;
+    vintageWheelAngleDeg = (vintageWheelAngleDeg + delta * 1.9) % 360;
+    updateWheelMechanismVisual(eraId);
 
     const currentNotch = Math.floor(vintageWheelProgress / 16);
     if (currentNotch > vintageWheelLastNotch) {
       vintageWheelLastNotch = currentNotch;
-      playPlasticWheelClick(currentNotch, vintageWheelProgress);
+      playPlasticWheelClick(currentNotch, vintageWheelProgress, eraId);
       vibrateLight(8);
     }
     if (vintageWheelProgress >= 100) {
-      playPlasticWheelLock();
+      playPlasticWheelLock(eraId);
       vibrateLight(18);
       setVintageWheelArmedState(true);
     } else {
