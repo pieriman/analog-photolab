@@ -97,16 +97,37 @@ const SEVEN_SEG_MAP: Record<string, number[]> = {
   "9": [1, 1, 1, 1, 0, 1, 1]
 };
 
+const DOT_MATRIX_5X7: Record<string, string[]> = {
+  "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
+  "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
+  "2": ["01110", "10001", "00001", "00110", "01000", "10000", "11111"],
+  "3": ["11110", "00001", "00001", "01110", "00001", "00001", "11110"],
+  "4": ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
+  "5": ["11111", "10000", "10000", "11110", "00001", "00001", "11110"],
+  "6": ["01110", "10000", "10000", "11110", "10001", "10001", "01110"],
+  "7": ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
+  "8": ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
+  "9": ["01110", "10001", "10001", "01111", "00001", "00001", "01110"],
+  "'": ["00100", "00100", "01000", "00000", "00000", "00000", "00000"],
+  " ": ["00000", "00000", "00000", "00000", "00000", "00000", "00000"],
+  ".": ["00000", "00000", "00000", "00000", "00000", "01100", "01100"]
+};
+
 let vintageStampFontsLoaded = false;
 async function ensureVintageStampFontsLoaded(): Promise<void> {
   if (vintageStampFontsLoaded || !document.fonts?.load) return;
   try {
     await Promise.race([
       Promise.all([
+        document.fonts.load('400 32px "Special Elite"'),
+        document.fonts.load('italic 700 32px "Playfair Display"'),
+        document.fonts.load('800 32px "Montserrat"'),
         document.fonts.load('400 32px "Righteous"'),
-        document.fonts.load('800 32px "Plus Jakarta Sans"')
+        document.fonts.load('700 32px "Orbitron"'),
+        document.fonts.load('400 32px "VT323"'),
+        document.fonts.load('400 32px "Share Tech Mono"')
       ]),
-      new Promise<void>((r) => setTimeout(r, 900))
+      new Promise<void>((r) => setTimeout(r, 1100))
     ]);
     vintageStampFontsLoaded = true;
   } catch { /* ignore */ }
@@ -254,6 +275,122 @@ function drawCompactLcdDateStamp(ctx: CanvasRenderingContext2D, canvasW: number,
   renderPass("rgba(255, 224, 175, 0.90)", glowColor, Math.round(digitH * 0.12));
 }
 
+function drawDotMatrixDateStamp(ctx: CanvasRenderingContext2D, canvasW: number, canvasH: number, text: string, glowColor = "#ff6a22"): void {
+  const minSide = Math.min(canvasW, canvasH);
+  const digitH = Math.max(16, Math.round(minSide * 0.030));
+  const dotPitch = digitH / 7;
+  const dotR = Math.max(0.95, dotPitch * 0.42);
+  const charGap = dotPitch * 1.9;
+  const spaceGap = dotPitch * 2.8;
+
+  const glyphWidth = (ch: string): number => {
+    if (ch === " ") return spaceGap;
+    if (ch === "'") return dotPitch * 2.4;
+    if (ch === ".") return dotPitch * 2.4;
+    return dotPitch * 5;
+  };
+
+  let totalW = 0;
+  for (let i = 0; i < text.length; i++) {
+    totalW += glyphWidth(text[i]);
+    if (i < text.length - 1 && text[i] !== " " && text[i + 1] !== " ") totalW += charGap;
+  }
+
+  const startX = canvasW - Math.round(canvasW * 0.044) - totalW;
+  const startY = canvasH - Math.round(canvasH * 0.038) - digitH;
+
+  const renderDots = (fillStyle: string, shadowCol: string, shadowBlur: number, rMul = 1.0) => {
+    ctx.save();
+    ctx.translate(startX, startY);
+    ctx.fillStyle = fillStyle;
+    ctx.shadowColor = shadowCol;
+    ctx.shadowBlur = shadowBlur;
+    let cx = 0;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === " ") { cx += spaceGap; continue; }
+      const grid = DOT_MATRIX_5X7[ch];
+      if (grid) {
+        const colOffset = ch === "'" || ch === "." ? -dotPitch * 1.0 : 0;
+        for (let r = 0; r < 7; r++) {
+          const row = grid[r];
+          for (let c = 0; c < 5; c++) {
+            if (row[c] === "1") {
+              ctx.beginPath();
+              ctx.arc(cx + colOffset + (c + 0.5) * dotPitch, (r + 0.5) * dotPitch, dotR * rMul, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+      cx += glyphWidth(ch) + (i < text.length - 1 && text[i + 1] !== " " ? charGap : 0);
+    }
+    ctx.restore();
+  };
+
+  renderDots(glowColor, glowColor, Math.round(digitH * 0.48), 1.05);
+  renderDots("rgba(255, 224, 168, 0.92)", glowColor, Math.round(digitH * 0.12), 0.72);
+}
+
+function drawY2kQuartzDateStamp(ctx: CanvasRenderingContext2D, canvasW: number, canvasH: number, text: string, glowColor = "#ffcb3d"): void {
+  const minSide = Math.min(canvasW, canvasH);
+  const digitH = Math.max(17, Math.round(minSide * 0.029));
+  const digitW = digitH * 0.44;
+  const thick = Math.max(1.35, digitH * 0.078);
+  const gap = digitH * 0.36;
+  const spaceGap = digitH * 0.52;
+  const aposW = digitH * 0.22;
+
+  let totalW = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === " ") totalW += spaceGap;
+    else if (ch === "'") totalW += aposW + gap * 0.3;
+    else totalW += digitW + (i < text.length - 1 && text[i + 1] !== " " ? gap : 0);
+  }
+
+  const startX = canvasW - Math.round(canvasW * 0.044) - totalW;
+  const startY = canvasH - Math.round(canvasH * 0.036) - digitH;
+
+  const renderPass = (fillStyle: string, shadowCol: string, shadowBlur: number) => {
+    ctx.save();
+    ctx.translate(startX, startY);
+    ctx.fillStyle = fillStyle;
+    ctx.shadowColor = shadowCol;
+    ctx.shadowBlur = shadowBlur;
+    let cx = 0;
+    const halfH = digitH * 0.5;
+    const g = thick * 0.65;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === " ") { cx += spaceGap; continue; }
+      if (ch === "'") {
+        ctx.fillRect(cx + aposW * 0.32, 0, thick * 1.05, digitH * 0.24);
+        cx += aposW + gap * 0.3;
+        continue;
+      }
+      const segs = SEVEN_SEG_MAP[ch];
+      if (segs) {
+        const hLen = digitW - thick * 1.5;
+        const vLen = halfH - thick * 1.15;
+        if (segs[0]) ctx.fillRect(cx + thick * 0.75, 0, hLen, thick);
+        if (segs[1]) ctx.fillRect(cx + digitW - thick, g, thick, vLen);
+        if (segs[2]) ctx.fillRect(cx + digitW - thick, halfH + g * 0.45, thick, vLen);
+        if (segs[3]) ctx.fillRect(cx + thick * 0.75, digitH - thick, hLen, thick);
+        if (segs[4]) ctx.fillRect(cx, halfH + g * 0.45, thick, vLen);
+        if (segs[5]) ctx.fillRect(cx, g, thick, vLen);
+        if (segs[6]) ctx.fillRect(cx + thick * 0.75, halfH - thick * 0.5, hLen, thick);
+      }
+      cx += digitW + (i < text.length - 1 && text[i + 1] !== " " ? gap : 0);
+    }
+    ctx.restore();
+  };
+
+  renderPass("#ff7a18", "#ff6200", Math.round(digitH * 0.72));
+  renderPass(glowColor, "#ff9924", Math.round(digitH * 0.32));
+  renderPass("rgba(255, 245, 198, 0.96)", glowColor, Math.round(digitH * 0.08));
+}
+
 function drawSpacedTextRight(ctx: CanvasRenderingContext2D, text: string, rightX: number, baseY: number, trackingPx: number): void {
   const chars = Array.from(text);
   const widths = chars.map((ch) => ctx.measureText(ch).width);
@@ -270,10 +407,9 @@ function drawEraDateStamp(ctx: CanvasRenderingContext2D, canvasW: number, canvas
   if (!text) return;
   const glowColor = decade.stampColor || "#ff5514";
   if (decade.stampStyle === "quartz") { drawQuartzDateStamp(ctx, canvasW, canvasH, text, glowColor); return; }
-  if (decade.stampStyle === "compact-lcd" || decade.stampStyle === "y2k-quartz") {
-    drawCompactLcdDateStamp(ctx, canvasW, canvasH, text, glowColor);
-    return;
-  }
+  if (decade.stampStyle === "dot-matrix") { drawDotMatrixDateStamp(ctx, canvasW, canvasH, text, glowColor); return; }
+  if (decade.stampStyle === "y2k-quartz") { drawY2kQuartzDateStamp(ctx, canvasW, canvasH, text, glowColor); return; }
+  if (decade.stampStyle === "compact-lcd") { drawCompactLcdDateStamp(ctx, canvasW, canvasH, text, glowColor); return; }
 
   const minSide = Math.min(canvasW, canvasH);
   const fontSize = Math.max(18, Math.round(minSide * 0.03));
@@ -284,8 +420,8 @@ function drawEraDateStamp(ctx: CanvasRenderingContext2D, canvasW: number, canvas
   ctx.textBaseline = "bottom";
 
   if (decade.stampStyle === "archival-stamp") {
-    const fSz = Math.round(fontSize * 0.88);
-    ctx.font = `800 ${fSz}px "Courier New", monospace`;
+    const fSz = Math.round(fontSize * 0.9);
+    ctx.font = `400 ${fSz}px "Special Elite", "Courier New", monospace`;
     const tw = ctx.measureText(text).width;
     const boxPadX = Math.round(fSz * 0.36);
     const boxPadY = Math.round(fSz * 0.22);
@@ -293,33 +429,33 @@ function drawEraDateStamp(ctx: CanvasRenderingContext2D, canvasW: number, canvas
     const bh = fSz + boxPadY * 1.5;
     ctx.translate(canvasW - padX - tw - boxPadX + bw / 2, canvasH - padY - fSz - boxPadY + bh / 2);
     ctx.rotate(-0.028);
-    ctx.fillStyle = "rgba(18, 14, 10, 0.42)";
+    ctx.fillStyle = "rgba(18, 14, 10, 0.44)";
     ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
     ctx.strokeStyle = glowColor;
-    ctx.globalAlpha = 0.84;
-    ctx.lineWidth = Math.max(1.5, fSz * 0.075);
+    ctx.globalAlpha = 0.86;
+    ctx.lineWidth = Math.max(1.5, fSz * 0.07);
     ctx.strokeRect(-bw / 2, -bh / 2, bw, bh);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = glowColor;
     ctx.fillText(text, 0, 1);
   } else if (decade.stampStyle === "kodachrome-serif") {
-    ctx.font = `italic 700 ${Math.round(fontSize * 1.02)}px Georgia, "Times New Roman", serif`;
+    ctx.font = `italic 700 ${Math.round(fontSize * 1.05)}px "Playfair Display", Georgia, serif`;
     ctx.textAlign = "right";
     ctx.fillStyle = "rgba(18, 10, 4, 0.72)";
     ctx.fillText(text, canvasW - padX + 2, canvasH - padY + 2);
     ctx.fillStyle = glowColor;
-    ctx.globalAlpha = 0.92;
+    ctx.globalAlpha = 0.94;
     ctx.fillText(text, canvasW - padX, canvasH - padY);
   } else if (decade.stampStyle === "mod-geometric") {
-    const fSz = Math.round(fontSize * 0.9);
-    ctx.font = `800 ${fSz}px "Plus Jakarta Sans", "Futura", sans-serif`;
+    const fSz = Math.round(fontSize * 0.88);
+    ctx.font = `800 ${fSz}px "Montserrat", "Futura", sans-serif`;
     ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
     ctx.shadowBlur = Math.round(fSz * 0.28);
     ctx.fillStyle = glowColor;
-    drawSpacedTextRight(ctx, text, canvasW - padX, canvasH - padY, fSz * 0.18);
+    drawSpacedTextRight(ctx, text, canvasW - padX, canvasH - padY, fSz * 0.22);
   } else if (decade.stampStyle === "retro-groovy") {
-    const fSz = Math.round(fontSize * 1.04);
+    const fSz = Math.round(fontSize * 1.06);
     ctx.font = `400 ${fSz}px "Righteous", "Trebuchet MS", sans-serif`;
     ctx.textAlign = "right";
     ctx.lineJoin = "round";
@@ -346,6 +482,13 @@ let vintageFlashChargeTimer: ReturnType<typeof setTimeout> | undefined;
 
 let vintageHyperfocalHwLocked = false;
 let vintageNearFocusSim = false;
+let vintageMeasuredSceneEV100 = 11.5;
+let vintageComputedOffsetEV = 0.0;
+let vintageMeterTimer: ReturnType<typeof setInterval> | undefined;
+const vintageMeterCanvas = document.createElement("canvas");
+vintageMeterCanvas.width = 32;
+vintageMeterCanvas.height = 24;
+const vintageMeterCtx = vintageMeterCanvas.getContext("2d", { willReadFrequently: true });
 
 const storedSimMode = localStorage.getItem("analog_photolab_vintage_sim_mode");
 let vintageSimMode: "basic" | "full" = storedSimMode === "full" ? "full" : "basic";
@@ -409,6 +552,8 @@ function formatDateForDecade(yy: string, mm: string, dd: string, decade: Vintage
     case "kodachrome-serif": return `${yy}·${mm}·${dd}`;
     case "mod-geometric": return `${yy}/${mm}/${dd}`;
     case "retro-groovy": return `${yy}-${mm}-${dd}`;
+    case "dot-matrix": return `${yy.replace(/^'/, "")}.${mm}.${dd}`;
+    case "y2k-quartz": return `${yy} ${mm} ${dd}`;
     default: return `${yy} ${mm} ${dd}`;
   }
 }
@@ -913,12 +1058,83 @@ function updateWheelMechanismVisual(eraId: VintageDecadeId): void {
   }
 }
 
+function computeCameraEffectiveEV100(d: VintageDecade, flashOn: boolean): number {
+  const ap = d.aperture || 11;
+  const shutter = (flashOn && d.flashShutterSec) ? d.flashShutterSec : (d.shutterSec || 1 / 100);
+  const iso = d.iso || 100;
+  return Math.log2((ap * ap) / shutter) - Math.log2(iso / 100);
+}
+
+function updateVintageExposureMeterUI(): void {
+  const d = getActiveVintageDecade(currentVintageRoll?.decadeId ?? selectedVintageDecadeId);
+  const flashOn = vintageFlashState === "ready";
+  const camEV100 = computeCameraEffectiveEV100(d, flashOn);
+  const rawDelta = vintageMeasuredSceneEV100 - camEV100;
+  // La pellicola negativa ha ampia latitudine: comprimiamo il delta per simulare il comportamento
+  // reale tra ISO 25 (serve luce!) e ISO 800 (regge interni) senza rendere tutto nero sugli smartphone AE.
+  const flashFill = flashOn ? 2.4 : 0.0;
+  vintageComputedOffsetEV = Math.max(-1.35, Math.min(0.85, +((rawDelta + flashFill) * 0.22).toFixed(2)));
+
+  const vfEra = document.getElementById("vintageVfEraLabel");
+  if (vfEra) {
+    const lensStr = d.lensLabel || "";
+    const shutStr = flashOn && d.flashShutterSec ? `1/${Math.round(1 / d.flashShutterSec)}s` : (d.shutterLabel || "");
+    const isoStr = `ISO ${d.iso || 100}`;
+    const warn = rawDelta < -3.0 && !flashOn ? " • POCO LUCE" : rawDelta > 3.2 ? " • +LUCE" : "";
+    vfEra.textContent = `${lensStr} • ${shutStr} • ${isoStr}${warn}`;
+  }
+}
+
+function sampleVintageSceneLight(): void {
+  const view = document.getElementById("view-vintage-camera");
+  if (!view || !view.classList.contains("active")) return;
+  const video = document.getElementById("vintageVideo") as HTMLVideoElement | null;
+  if (!video || !vintageMeterCtx || video.readyState < 2 || video.videoWidth === 0) return;
+  try {
+    vintageMeterCtx.drawImage(video, 0, 0, 32, 24);
+    const data = vintageMeterCtx.getImageData(0, 0, 32, 24).data;
+    let sumLin = 0;
+    const count = data.length / 4;
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i] / 255;
+      const g = data[i + 1] / 255;
+      const b = data[i + 2] / 255;
+      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      sumLin += Math.pow(lum, 2.2);
+    }
+    const avgLin = Math.max(0.004, sumLin / Math.max(1, count));
+    // Allineato alla scala Sunny-16 di film35mm.ts (avgLin=0.18 -> ~11.2 EV100 giorno/interni luminosi)
+    vintageMeasuredSceneEV100 = 11.2 + Math.log2(avgLin / 0.18) * 1.9;
+    updateVintageExposureMeterUI();
+  } catch { /* ignore */ }
+}
+
+function startVintageMeterLoop(): void {
+  stopVintageMeterLoop();
+  vintageMeterTimer = setInterval(sampleVintageSceneLight, 800);
+}
+
+function stopVintageMeterLoop(): void {
+  if (vintageMeterTimer !== undefined) {
+    clearInterval(vintageMeterTimer);
+    vintageMeterTimer = undefined;
+  }
+}
+
+function applyVintageLensZoomToVideo(d: VintageDecade): void {
+  const video = document.getElementById("vintageVideo");
+  if (video) {
+    video.style.setProperty("--lens-zoom", String(d.fovZoom ?? 1.0));
+  }
+}
+
 function renderBasicCameraDecal(d: VintageDecade): void {
   const el = document.getElementById("vintageBasicDecal");
   if (!el) return;
   const spec = escapeHtmlAttr(d.bodySpecLine || "");
   const instr = escapeHtmlAttr(d.bodyInstructions || "");
   const film = escapeHtmlAttr(d.filmStock || d.subtitle);
+  const lensTag = escapeHtmlAttr(`${d.lensLabel || ""} • ${d.shutterLabel || ""} • ISO ${d.iso || 100}`);
 
   switch (d.id) {
     case "1940s":
@@ -935,7 +1151,7 @@ function renderBasicCameraDecal(d: VintageDecade): void {
             <div class="decal-40s-info">
               <strong>8 EXPOSURES</strong>
               <span>PRINTED 3¼×4½&quot;</span>
-              <small>DALLAS 6, TEXAS</small>
+              <small>${lensTag}</small>
             </div>
           </div>
           <div class="decal-40s-footer">SNAP AND MAIL • ${film}</div>
@@ -958,7 +1174,7 @@ function renderBasicCameraDecal(d: VintageDecade): void {
             </div>
             <div class="decal-50s-titles">
               <strong>BROWNIE <em>Holiday</em></strong>
-              <span>KODET LENS • FIXED FOCUS • 127 FILM</span>
+              <span>${spec}</span>
               <small>${instr}</small>
             </div>
           </div>
@@ -984,7 +1200,7 @@ function renderBasicCameraDecal(d: VintageDecade): void {
               <circle cx="50" cy="50" r="4" fill="rgba(255,255,255,0.45)" />
             </svg>
             <div class="decal-60s-copy">
-              <strong>DROP-IN 126 CARTRIDGE</strong>
+              <strong>${lensTag}</strong>
               <span>${instr}</span>
             </div>
           </div>
@@ -1024,7 +1240,7 @@ function renderBasicCameraDecal(d: VintageDecade): void {
               <strong>100</strong>
             </div>
             <div class="decal-80s-foot">
-              <strong>FILM WITH LENS</strong>
+              <strong>${lensTag}</strong>
               <span>${instr}</span>
             </div>
           </div>
@@ -1036,7 +1252,7 @@ function renderBasicCameraDecal(d: VintageDecade): void {
         <div class="cam-decal decal-1990s">
           <div class="decal-90s-yellow-top">
             <span class="decal-90s-kodak">Kodak</span>
-            <span class="decal-90s-sub">GOLD 200 • 35mm</span>
+            <span class="decal-90s-sub">${lensTag}</span>
           </div>
           <div class="decal-90s-white-band">
             <svg viewBox="0 0 360 72" class="decal-90s-skyline" preserveAspectRatio="none" aria-hidden="true">
@@ -1046,7 +1262,7 @@ function renderBasicCameraDecal(d: VintageDecade): void {
             <div class="decal-90s-wordmark">Stretch <span>35</span></div>
           </div>
           <div class="decal-90s-yellow-bot">
-            <strong>3½ × 10&quot; PANORAMIC PRINT</strong>
+            <strong>${spec}</strong>
             <span>${instr}</span>
           </div>
         </div>
@@ -1066,12 +1282,12 @@ function renderBasicCameraDecal(d: VintageDecade): void {
             <div class="decal-99-fujilogo">FUJIFILM</div>
             <div class="decal-99-model">SuperEye <span>800</span></div>
             <div class="decal-99-switch-note">
-              <span class="decal-99-bolt">FLASH</span>
-              <span>ON / OFF</span>
+              <span class="decal-99-bolt">${lensTag}</span>
+              <span>1m–∞ • FLASH</span>
             </div>
           </div>
           <div class="decal-99-footer">
-            <strong>${escapeHtmlAttr(d.cameraModel || "Fujifilm SuperEye 800")}</strong>
+            <strong>${escapeHtmlAttr(d.cameraModel || "Fujifilm SuperEye 800")} • ${escapeHtmlAttr(d.lensLabel || "32mm f/10")}</strong>
             <span>${instr}</span>
           </div>
         </div>
@@ -1160,11 +1376,13 @@ function updateVintageCameraHUD(): void {
     dateBtn.textContent = vintageDateMode === "era" ? `Data: ${d.yearStamp}` : vintageDateMode === "today" ? "Data: Oggi" : "Data: OFF";
   }
 
+  applyVintageLensZoomToVideo(d);
   renderBasicCameraDecal(d);
   renderWheelMechanism(d);
   syncVintageSimModeUI();
   updateVintageFlashButtonUI();
   updateVintageFocusUI();
+  updateVintageExposureMeterUI();
   syncVintageWheelUI();
 
   const strip = document.getElementById("vintageQuickDecadeStrip");
@@ -1252,9 +1470,14 @@ export function enterVintageCameraMode(): void {
   updateVintageCameraHUD();
   host.switchView("view-vintage-camera");
   startVintageCameraStream().catch(() => {});
+  startVintageMeterLoop();
 }
 
-function enqueueVintageLatentFrame(sourceCanvas: HTMLCanvasElement, hardwareFlashFired: boolean): Promise<void> {
+function enqueueVintageLatentFrame(
+  sourceCanvas: HTMLCanvasElement,
+  hardwareFlashFired: boolean,
+  measuredEvOverride: number | null = null
+): Promise<void> {
   if (!currentVintageRoll || getEffectiveVintageCount() >= currentVintageRoll.capacity) {
     sourceCanvas.width = 0;
     sourceCanvas.height = 0;
@@ -1263,12 +1486,16 @@ function enqueueVintageLatentFrame(sourceCanvas: HTMLCanvasElement, hardwareFlas
 
   const rollRef = currentVintageRoll;
   const decadeId = rollRef.decadeId;
+  const decadeObj = getActiveVintageDecade(decadeId);
   const dateModeAtShot = vintageDateMode;
   const randomAtShot = vintageRandomEnabled;
   const nearFocusAtShot = vintageNearFocusSim ? 0.58 : 0.0;
+  const shotExposureEV = typeof measuredEvOverride === "number"
+    ? +(decadeObj.evBase + measuredEvOverride).toFixed(2)
+    : decadeObj.evBase;
   const shotSeed = Math.random();
   const { mm, dd, todayYY } = getVintageDateParts();
-  const stamp = getVintageDateStampString(getActiveVintageDecade(decadeId));
+  const stamp = getVintageDateStampString(decadeObj);
 
   vintagePendingCount++;
   setVintageWheelArmedState(false);
@@ -1302,6 +1529,7 @@ function enqueueVintageLatentFrame(sourceCanvas: HTMLCanvasElement, hardwareFlas
         hardwareFlashFired,
         randomAtShot,
         nearFocusSoftness: nearFocusAtShot,
+        exposureEV: shotExposureEV,
         shotSeed,
         starred: false,
         savedLocally: false,
@@ -1333,7 +1561,8 @@ function buildInitialVintageEdit(
   showStamp = true,
   forceVisibleRandom = false,
   seedOverride: number | null = null,
-  focusSoftness = 0.0
+  focusSoftness = 0.0,
+  evOverride: number | null = null
 ): VintageEdit {
   const ag = decade.aging;
   const rollVal = (prob: number) =>
@@ -1376,7 +1605,7 @@ function buildInitialVintageEdit(
     bloom: +Math.max(0, Math.min(1, decade.optics.bloom + optJitter)).toFixed(2),
     ca: +Math.max(0, Math.min(1, decade.optics.ca + optJitter)).toFixed(2),
     vignette: +Math.max(0, Math.min(1, decade.optics.vignette + optJitter)).toFixed(2),
-    ev: decade.evBase || 0.0
+    ev: typeof evOverride === "number" ? +evOverride.toFixed(2) : (decade.evBase || 0.0)
   };
 }
 
@@ -1384,7 +1613,15 @@ function ensureFrameVintageEdit(frame: VintageFrameRecord): VintageEdit {
   if (!frame.vintageEdit) {
     const dec = getActiveVintageDecade(frame.decadeId || currentVintageRoll?.decadeId);
     const showStamp = frame.dateModeAtShot ? frame.dateModeAtShot !== "off" : !!frame.stamp;
-    frame.vintageEdit = buildInitialVintageEdit(dec, false, showStamp, false, frame.shotSeed, frame.nearFocusSoftness || 0.0);
+    frame.vintageEdit = buildInitialVintageEdit(
+      dec,
+      false,
+      showStamp,
+      false,
+      frame.shotSeed,
+      frame.nearFocusSoftness || 0.0,
+      typeof frame.exposureEV === "number" ? frame.exposureEV : null
+    );
   }
   const edit = frame.vintageEdit;
   const dec = getActiveVintageDecade(edit.decadeId || frame.decadeId);
@@ -1434,7 +1671,7 @@ async function renderVintageShotWithEdit(
     orthoBW: em.orthoBW,
     matrix: em.matrix,
     saturation: em.saturation,
-    vibrance: decade.id === "1999" ? 0.16 : 0.08,
+    vibrance: decade.id === "1999" ? 0.14 : 0.08,
     shadowTint: [1, 1, 1],
     highlightTint: [1, 1, 1],
     shadowLift: lg.shadowLift,
@@ -1445,7 +1682,7 @@ async function renderVintageShotWithEdit(
     halation: edit.enabled ? em.halation : 0.0,
     halThreshold: em.halThreshold,
     bloom: edit.enabled ? edit.bloom : 0.0,
-    bloomWarmth: decade.id === "1999" ? 0.52 : 0.45,
+    bloomWarmth: decade.id === "1999" ? 0.0 : 0.45,
 
     paperEnabled: false,
     negativeMode: 0,
@@ -1504,7 +1741,15 @@ async function executeVintageDevelopSequence(): Promise<void> {
     if (!frame.rawBlob) continue;
     const decade = getActiveVintageDecade(frame.decadeId || currentVintageRoll.decadeId);
     const showStamp = frame.dateModeAtShot ? frame.dateModeAtShot !== "off" : !!frame.stamp;
-    frame.vintageEdit = buildInitialVintageEdit(decade, frame.randomAtShot, showStamp, false, frame.shotSeed, frame.nearFocusSoftness || 0.0);
+    frame.vintageEdit = buildInitialVintageEdit(
+      decade,
+      frame.randomAtShot,
+      showStamp,
+      false,
+      frame.shotSeed,
+      frame.nearFocusSoftness || 0.0,
+      typeof frame.exposureEV === "number" ? frame.exposureEV : null
+    );
 
     // Sviluppo non distruttivo: generiamo SOLO la miniatura leggera (veloce e -60% spazio!)
     const srcImg = await loadImageFromSource(frame.rawBlob);
@@ -2041,6 +2286,7 @@ export function initDisposableModule(callbacks: DisposableHost): void {
 
   vOn("vintageExitBtn", "click", async () => {
     if (vintageDeveloping) return;
+    stopVintageMeterLoop();
     await stopCamera();
     vintageCapturing = false;
     await waitVintageSaveQueue();
@@ -2059,6 +2305,7 @@ export function initDisposableModule(callbacks: DisposableHost): void {
         danger: true
       });
       if (ok) {
+        stopVintageMeterLoop();
         await waitVintageSaveQueue();
         await deleteVintageRollFull(currentVintageRoll.id);
         currentVintageRoll = null;
@@ -2214,8 +2461,11 @@ export function initDisposableModule(callbacks: DisposableHost): void {
       return;
     }
 
+    const activeDec = getActiveVintageDecade(currentVintageRoll.decadeId);
     const useFlash = vintageFlashState === "ready" && getActiveFlashCapability().available;
     const targetRatio = video.videoWidth > video.videoHeight ? 4 / 3 : 3 / 4;
+    const shotShutter = (useFlash && activeDec.flashShutterSec) ? activeDec.flashShutterSec : (activeDec.shutterSec || 1 / 125);
+    const shotEvOffset = vintageComputedOffsetEV;
     vintageCapturing = true;
     const curtain = document.getElementById("vintageCurtain");
 
@@ -2223,14 +2473,15 @@ export function initDisposableModule(callbacks: DisposableHost): void {
       const { canvas: capCanvas, hardwareFlashFired } = await captureFrameWithSyncedFlash(video, targetRatio, {
         useFlash,
         maxLongSide: 2400,
+        fovZoom: activeDec.fovZoom ?? 1.0,
         curtainEl: curtain,
         curtainMinMs: 110,
         restartStreamFn: startVintageCameraStream,
-        onShutterFire: () => playShutterSound(1 / 125, useFlash)
+        onShutterFire: () => playShutterSound(shotShutter, useFlash)
       });
       if (!capCanvas) return;
       setVintageWheelArmedState(false);
-      await enqueueVintageLatentFrame(capCanvas, hardwareFlashFired);
+      await enqueueVintageLatentFrame(capCanvas, hardwareFlashFired, shotEvOffset);
     } finally {
       vintageCapturing = false;
     }
@@ -2252,8 +2503,10 @@ export function initDisposableModule(callbacks: DisposableHost): void {
         c.width = img.naturalWidth;
         c.height = img.naturalHeight;
         c.getContext("2d")!.drawImage(img, 0, 0);
-        playShutterSound(1 / 125, false);
-        await enqueueVintageLatentFrame(c, false);
+        const activeDec = getActiveVintageDecade(currentVintageRoll.decadeId);
+        playShutterSound(activeDec.shutterSec || 1 / 125, false);
+        // Foto caricata da galleria: mantiene inquadratura originale ed esposizione base calibrata
+        await enqueueVintageLatentFrame(c, false, null);
       } catch {
         showToast("Impossibile leggere una delle immagini.", { tone: "error" });
       }

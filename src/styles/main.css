@@ -937,10 +937,18 @@ header {
 }
 
 /* Anteprima selfie specchiata (coerente con la foto salvata NON specchiata) */
+#vintageVideo {
+  transform: scale(var(--lens-zoom, 1));
+  transition: filter 0.12s, transform 0.2s ease-out;
+}
+
 #camVideo.is-front-cam,
-#vintageVideo.is-front-cam,
 #polaroidVideo.is-front-cam {
   transform: scaleX(-1);
+}
+
+#vintageVideo.is-front-cam {
+  transform: scaleX(-1) scale(var(--lens-zoom, 1));
 }
 
 #vfOpticalVignette {
@@ -2391,13 +2399,13 @@ header {
   pointer-events: none;
 }
 
-#view-vintage-camera[data-era="1940s"] .vintage-date-preview { font-family: "Courier New", monospace; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; padding: 2px 5px; border: 1px solid rgba(240, 211, 153, 0.75); border-radius: 2px; background-color: rgba(30, 14, 22, 0.52); transform: rotate(-1.6deg); }
-#view-vintage-camera[data-era="1950s"] .vintage-date-preview { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 12.5px; font-weight: 700; letter-spacing: 1.3px; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9); }
-#view-vintage-camera[data-era="1960s"] .vintage-date-preview { font-family: "Plus Jakarta Sans", sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 2px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.82); }
-#view-vintage-camera[data-era="1970s"] .vintage-date-preview { font-family: "Righteous", "Trebuchet MS", sans-serif; font-size: 13px; letter-spacing: 1px; text-shadow: 1px 1px 0 #2b180b, 0 0 8px rgba(255, 120, 36, 0.85); }
-#view-vintage-camera[data-era="1980s"] .vintage-date-preview { font-family: "Share Tech Mono", "Courier New", monospace; font-size: 13px; font-weight: 700; font-style: italic; letter-spacing: 1px; text-shadow: 0 0 9px rgba(255, 98, 31, 0.95), 0 0 2px #000; }
-#view-vintage-camera[data-era="1990s"] .vintage-date-preview { font-family: "Share Tech Mono", "Courier New", monospace; font-size: 12.5px; font-weight: 700; letter-spacing: 2px; text-shadow: 0 0 7px rgba(255, 85, 20, 0.95), 0 0 2px #000; }
-#view-vintage-camera[data-era="1999"] .vintage-date-preview { font-family: "Share Tech Mono", "Courier New", monospace; font-size: 13px; font-weight: 700; letter-spacing: 2.2px; text-shadow: 0 0 8px rgba(255, 92, 26, 0.95), 0 0 18px rgba(255, 190, 40, 0.45), 0 0 2px #000; }
+#view-vintage-camera[data-era="1940s"] .vintage-date-preview { font-family: "Special Elite", "Courier New", monospace; font-size: 11px; font-weight: 400; letter-spacing: 1.4px; padding: 2px 6px; border: 1px solid rgba(240, 211, 153, 0.78); border-radius: 2px; background-color: rgba(30, 14, 22, 0.56); transform: rotate(-1.6deg); }
+#view-vintage-camera[data-era="1950s"] .vintage-date-preview { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 13px; font-weight: 700; letter-spacing: 1.2px; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92); }
+#view-vintage-camera[data-era="1960s"] .vintage-date-preview { font-family: "Montserrat", "Plus Jakarta Sans", sans-serif; font-size: 10.5px; font-weight: 800; letter-spacing: 2.2px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.86); }
+#view-vintage-camera[data-era="1970s"] .vintage-date-preview { font-family: "Righteous", "Trebuchet MS", sans-serif; font-size: 13.5px; letter-spacing: 1px; text-shadow: 1px 1px 0 #2b180b, 0 0 8px rgba(255, 120, 36, 0.85); }
+#view-vintage-camera[data-era="1980s"] .vintage-date-preview { font-family: "Orbitron", monospace; font-size: 11.5px; font-weight: 700; font-style: italic; letter-spacing: 1.1px; text-shadow: 0 0 9px rgba(255, 98, 31, 0.95), 0 0 2px #000; }
+#view-vintage-camera[data-era="1990s"] .vintage-date-preview { font-family: "VT323", monospace; font-size: 16.5px; font-weight: 400; letter-spacing: 1.8px; text-shadow: 0 0 7px rgba(255, 85, 20, 0.95), 0 0 2px #000; }
+#view-vintage-camera[data-era="1999"] .vintage-date-preview { font-family: "Share Tech Mono", monospace; font-size: 13px; font-weight: 400; letter-spacing: 2.2px; color: #ffcb3d; text-shadow: 0 0 7px rgba(255, 122, 24, 0.95), 0 0 15px rgba(255, 190, 40, 0.5), 0 0 2px rgba(0, 0, 0, 0.8); }
 
 .vintage-deck {
   background-color: #141418;
@@ -2793,6 +2801,20 @@ header {
   border: 1.5px solid rgba(255, 255, 255, 0.48);
   z-index: 15;
   cursor: pointer;
+}
+
+#view-vintage-camera[data-sim-mode="basic"] .vintage-vf-frame.vf-expanded .vf-thirds-btn {
+  top: 8px;
+  left: 8px;
+  right: auto;
+  z-index: 14;
+}
+
+#view-vintage-camera[data-sim-mode="basic"] .vintage-vf-frame.vf-expanded .vf-cock-badge {
+  top: auto;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 #view-vintage-camera[data-sim-mode="basic"] .vintage-basic-vf-caption {

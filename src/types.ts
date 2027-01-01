@@ -22,6 +22,7 @@ export type StampStyle =
   | "mod-geometric"
   | "retro-groovy"
   | "quartz"
+  | "dot-matrix"
   | "compact-lcd"
   | "y2k-quartz";
 
@@ -339,6 +340,16 @@ export interface VintageDecade {
   bodyInstructions?: string;
   bodySpecLine?: string;
   isDisposable?: boolean;
+  lensLabel?: string;
+  focalLengthMm?: number;
+  eqFocalLengthMm?: number;
+  fovZoom?: number;
+  aperture?: number;
+  shutterSec?: number;
+  shutterLabel?: string;
+  flashShutterSec?: number;
+  iso?: number;
+  ev100?: number;
   evBase: number;
   optics: {
     ca: number;
@@ -407,6 +418,7 @@ export interface VintageFrameRecord {
   hardwareFlashFired: boolean;
   randomAtShot: boolean;
   nearFocusSoftness: number;
+  exposureEV?: number;
   shotSeed: number;
   starred: boolean;
   savedLocally: boolean;

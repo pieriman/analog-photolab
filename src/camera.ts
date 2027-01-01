@@ -513,7 +513,8 @@ export function drawCroppedToCanvas(
   srcH: number,
   targetRatio: number,
   mirror = false,
-  maxLongSide = 2400
+  maxLongSide = 2400,
+  zoomFactor = 1.0
 ): HTMLCanvasElement {
   let sx = 0;
   let sy = 0;
@@ -525,6 +526,15 @@ export function drawCroppedToCanvas(
   } else {
     sh = Math.round(srcW / targetRatio);
     sy = Math.round((srcH - sh) / 2);
+  }
+  const safeZoom = Math.max(1.0, Math.min(3.0, zoomFactor || 1.0));
+  if (safeZoom > 1.001) {
+    const zsw = Math.max(1, Math.round(sw / safeZoom));
+    const zsh = Math.max(1, Math.round(sh / safeZoom));
+    sx += Math.round((sw - zsw) / 2);
+    sy += Math.round((sh - zsh) / 2);
+    sw = zsw;
+    sh = zsh;
   }
   let dw = sw;
   let dh = sh;
@@ -584,6 +594,7 @@ function waitForLitVideoFrames(
 export interface CaptureFlashOptions {
   useFlash?: boolean;
   maxLongSide?: number;
+  fovZoom?: number;
   curtainEl?: HTMLElement | null;
   curtainMinMs?: number;
   restartStreamFn?: (() => Promise<void>) | null;
@@ -598,6 +609,7 @@ export async function captureFrameWithSyncedFlash(
   const {
     useFlash = false,
     maxLongSide = 2400,
+    fovZoom = 1.0,
     curtainEl = null,
     curtainMinMs = 110,
     restartStreamFn = null,
@@ -622,7 +634,7 @@ export async function captureFrameWithSyncedFlash(
   // salviamo quindi mirror = false così le scritte restano sempre leggibili!
   if (!useFlash) {
     fireShutterOnce();
-    const c = drawCroppedToCanvas(video, video.videoWidth, video.videoHeight, targetRatio, false, maxLongSide);
+    const c = drawCroppedToCanvas(video, video.videoWidth, video.videoHeight, targetRatio, false, maxLongSide, fovZoom);
     return { canvas: c, hardwareFlashFired: false };
   }
 
@@ -633,7 +645,7 @@ export async function captureFrameWithSyncedFlash(
       await waitForLitVideoFrames(video, 240, 2, 420);
       if (mySession !== cameraSessionSeq) return { canvas: null, hardwareFlashFired: false };
       fireShutterOnce();
-      const c = drawCroppedToCanvas(video, video.videoWidth, video.videoHeight, targetRatio, false, maxLongSide);
+      const c = drawCroppedToCanvas(video, video.videoWidth, video.videoHeight, targetRatio, false, maxLongSide, fovZoom);
       return { canvas: c, hardwareFlashFired: true };
     } finally {
       if (frontFlash) frontFlash.classList.remove("lit");
@@ -667,7 +679,7 @@ export async function captureFrameWithSyncedFlash(
               : await loadImageFromSource(photoBlob);
             const pw = bmp instanceof HTMLImageElement ? bmp.naturalWidth : bmp.width;
             const ph = bmp instanceof HTMLImageElement ? bmp.naturalHeight : bmp.height;
-            const c = drawCroppedToCanvas(bmp, pw, ph, targetRatio, false, maxLongSide);
+            const c = drawCroppedToCanvas(bmp, pw, ph, targetRatio, false, maxLongSide, fovZoom);
             if (!(bmp instanceof HTMLImageElement) && typeof bmp.close === "function") bmp.close();
             return { canvas: c, hardwareFlashFired: true };
           }
@@ -706,7 +718,7 @@ export async function captureFrameWithSyncedFlash(
             return { canvas: null, hardwareFlashFired: false };
           }
           fireShutterOnce();
-          const captured = drawCroppedToCanvas(video, video.videoWidth, video.videoHeight, targetRatio, false, maxLongSide);
+          const captured = drawCroppedToCanvas(video, video.videoWidth, video.videoHeight, targetRatio, false, maxLongSide, fovZoom);
           await new Promise((r) => setTimeout(r, 35));
           return { canvas: captured, hardwareFlashFired: true };
         }
@@ -736,7 +748,7 @@ export async function captureFrameWithSyncedFlash(
 
     if (mySession !== cameraSessionSeq) return { canvas: null, hardwareFlashFired: false };
     fireShutterOnce();
-    const c = drawCroppedToCanvas(video, video.videoWidth, video.videoHeight, targetRatio, false, maxLongSide);
+    const c = drawCroppedToCanvas(video, video.videoWidth, video.videoHeight, targetRatio, false, maxLongSide, fovZoom);
     return { canvas: c, hardwareFlashFired: false };
   });
 }
