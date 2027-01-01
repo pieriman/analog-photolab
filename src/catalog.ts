@@ -660,20 +660,20 @@ export const VINTAGE_DECADES: VintageDecade[] = [
     shutterLabel: "1/125s",
     iso: 800,
     ev100: 10.61,
-    stampStyle: "y2k-quartz", color: "#2255d4", textColor: "#ffffff", stampColor: "#ffcb3d", leakMode: 2, evBase: -0.04,
-    optics: { ca: 0.42, barrel: 0.006, softness: 0.14, vignette: 0.06, bloom: 0.24 },
+    stampStyle: "y2k-quartz", color: "#2255d4", textColor: "#ffffff", stampColor: "#ffcb3d", leakMode: 2, evBase: -0.22,
+    optics: { ca: 0.36, barrel: 0.010, softness: 0.16, vignette: 0.16, bloom: 0.18 },
     emulsion: {
       isBW: false, orthoBW: false,
-      toe: 0.012, contrast: 0.22, shoulder: 0.316, saturation: 1.045,
-      temp: -0.064, tint: 0.107,
-      // GLSL column-major matrix fittata pixel-per-pixel sul riferimento reale 1999
-      matrix: [1.04, 0.04, -0.04, -0.02, 0.90, -0.04, -0.02, 0.04, 1.12],
-      halation: 0.06, halThreshold: 0.88, grain: 0.032, grainSize: 1.06
+      toe: 0.005, contrast: 0.42, shoulder: 0.34, saturation: 1.06,
+      temp: -0.022, tint: 0.036,
+      // GLSL column-major: leggera dominante malva-fredda da vera usa & getta 1999 (zero fucsia neon)
+      matrix: [1.02, 0.0, -0.01, -0.01, 0.98, 0.0, -0.01, 0.01, 1.03],
+      halation: 0.07, halThreshold: 0.88, grain: 0.030, grainSize: 1.06
     },
     labGrade: {
-      shadowLift: [0.006, 0.004, 0.072],
-      midGain: [1.08, 0.82, 1.20],
-      highGain: [1.164, 0.841, 1.176]
+      shadowLift: [0.004, 0.0, 0.022],
+      midGain: [1.03, 0.95, 1.05],
+      highGain: [1.02, 0.97, 1.02]
     },
     aging: { leakProb: 0.18, chemProb: 0.0, agedProb: 0.0, scratchProb: 0.0 }
   }

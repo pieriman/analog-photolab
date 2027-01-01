@@ -1073,14 +1073,16 @@ function updateVintageExposureMeterUI(): void {
   // La pellicola negativa ha ampia latitudine: comprimiamo il delta per simulare il comportamento
   // reale tra ISO 25 (serve luce!) e ISO 800 (regge interni) senza rendere tutto nero sugli smartphone AE.
   const flashFill = flashOn ? 2.4 : 0.0;
-  vintageComputedOffsetEV = Math.max(-1.35, Math.min(0.85, +((rawDelta + flashFill) * 0.22).toFixed(2)));
+  const baseEV = d.evBase || 0.0;
+  const meterDelta = Math.max(-1.15, Math.min(0.30, (rawDelta + flashFill) * 0.14));
+  vintageComputedOffsetEV = Math.max(-1.35, Math.min(0.35, +(baseEV + meterDelta).toFixed(2)));
 
   const vfEra = document.getElementById("vintageVfEraLabel");
   if (vfEra) {
     const lensStr = d.lensLabel || "";
     const shutStr = flashOn && d.flashShutterSec ? `1/${Math.round(1 / d.flashShutterSec)}s` : (d.shutterLabel || "");
     const isoStr = `ISO ${d.iso || 100}`;
-    const warn = rawDelta < -3.0 && !flashOn ? " • POCO LUCE" : rawDelta > 3.2 ? " • +LUCE" : "";
+    const warn = rawDelta < -3.0 && !flashOn ? " • POCA LUCE" : rawDelta > 3.2 ? " • +LUCE" : "";
     vfEra.textContent = `${lensStr} • ${shutStr} • ${isoStr}${warn}`;
   }
 }
@@ -1671,7 +1673,7 @@ async function renderVintageShotWithEdit(
     orthoBW: em.orthoBW,
     matrix: em.matrix,
     saturation: em.saturation,
-    vibrance: decade.id === "1999" ? 0.14 : 0.08,
+    vibrance: decade.id === "1999" ? 0.05 : 0.08,
     shadowTint: [1, 1, 1],
     highlightTint: [1, 1, 1],
     shadowLift: lg.shadowLift,
@@ -1682,7 +1684,7 @@ async function renderVintageShotWithEdit(
     halation: edit.enabled ? em.halation : 0.0,
     halThreshold: em.halThreshold,
     bloom: edit.enabled ? edit.bloom : 0.0,
-    bloomWarmth: decade.id === "1999" ? 0.0 : 0.45,
+    bloomWarmth: decade.id === "1999" ? 0.12 : 0.45,
 
     paperEnabled: false,
     negativeMode: 0,
