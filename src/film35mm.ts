@@ -1112,7 +1112,7 @@ async function exportAuthenticContactSheet(): Promise<void> {
 
     ctx.fillStyle = "#e0a13c";
     ctx.font = 'bold 28px "Courier New", monospace';
-    ctx.fillText(`ANALOG LAB • ${currentRoll.film.name.toUpperCase()}`, padX, 50);
+    ctx.fillText(`GRANA • ${currentRoll.film.name.toUpperCase()}`, padX, 50);
     ctx.fillStyle = "#a49e93";
     ctx.font = 'bold 18px "Courier New", monospace';
     const pushStr = currentRoll.pushStops === 0 ? "DEV: STD" : currentRoll.pushStops > 0 ? `PUSH +${currentRoll.pushStops}` : `PULL ${currentRoll.pushStops}`;

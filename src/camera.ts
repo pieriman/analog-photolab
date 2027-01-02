@@ -139,7 +139,7 @@ function enqueueCameraTask<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 function clearAllVideoSrcObjects(): void {
-  ["camVideo", "vintageVideo", "polaroidVideo"].forEach((id) => {
+  ["camVideo", "vintageVideo", "polaroidVideo", "proSimVideo"].forEach((id) => {
     const v = document.getElementById(id) as HTMLVideoElement | null;
     if (v && v.srcObject) {
       try { v.pause(); } catch { /* ignore */ }

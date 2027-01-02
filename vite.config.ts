@@ -17,11 +17,12 @@ export default defineConfig({
     VitePWA({
       registerType: "prompt",
       manifest: {
-        name: "Analog Lab",
-        short_name: "Analog Lab",
+        id: "/analog-photolab/",
+        name: "GRANA",
+        short_name: "GRANA",
         description: "Polaroid, Usa & Getta ('40–'90) e Pellicole 35mm con motore WebGL, Camera Oscura e Ingranditore.",
-        theme_color: "#f4efe6",
-        background_color: "#0b0b0d",
+        theme_color: "#f3ece0",
+        background_color: "#151829",
         display: "standalone",
         orientation: "portrait",
         scope: "/analog-photolab/",
@@ -29,10 +30,22 @@ export default defineConfig({
         lang: "it",
         icons: [
           {
-            src: "icons/icon.svg",
-            sizes: "any",
-            type: "image/svg+xml",
-            purpose: "any maskable"
+            src: "icons/icon-192.png",
+            sizes: "192x192",
+            type: "image/png",
+            purpose: "any"
+          },
+          {
+            src: "icons/icon-512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "any"
+          },
+          {
+            src: "icons/icon-maskable-512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable"
           }
         ]
       },

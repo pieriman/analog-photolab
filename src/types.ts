@@ -9,7 +9,8 @@ export type ViewId =
   | "view-vintage-camera"
   | "view-vintage-lab"
   | "view-darkroom"
-  | "view-contact";
+  | "view-contact"
+  | "view-pro-simulator";
 
 export type CameraMode35mm = "AUTO" | "AV" | "TV" | "M";
 export type FacingMode = "environment" | "user";

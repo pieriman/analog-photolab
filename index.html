@@ -6,22 +6,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="dark light" />
-  <meta name="theme-color" content="#f4efe6" />
+  <meta name="theme-color" content="#f3ece0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Analog Lab" />
+  <meta name="apple-mobile-web-app-title" content="GRANA" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob: data: https://cdn.jsdelivr.net; media-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com;"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' blob: data: https://cdn.jsdelivr.net; media-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net;"
   />
   <title>GRANA — Simulatore di Fotografia Analogica: Polaroid, Usa &amp; Getta &amp; Pellicole 35mm</title>
-  <link rel="icon" type="image/svg+xml" href="%BASE_URL%icons/icon.svg" />
-  <link rel="apple-touch-icon" href="%BASE_URL%icons/icon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Gloria+Hallelujah&family=Homemade+Apple&family=Indie+Flower&family=Kalam:wght@400;700&family=Montserrat:wght@800&family=Nothing+You+Could+Do&family=Orbitron:wght@700&family=Patrick+Hand&family=Permanent+Marker&family=Playfair+Display:ital,wght@1,700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Reenie+Beanie&family=Righteous&family=Shadows+Into+Light&family=Share+Tech+Mono&family=Special+Elite&family=VT323&display=swap"
-    rel="stylesheet" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
 </head>
 
 <body>
@@ -34,13 +30,12 @@
     <div id="view-home" class="view active">
       <header class="home-pop-header">
         <div class="home-brand-wrap">
-          <div class="home-brand-dots">
-            <span style="background:#e63946;"></span>
-            <span style="background:#f4b400;"></span>
-            <span style="background:#2a9d8f;"></span>
-          </div>
+          <img class="home-brand-sticker" src="/icons/grana-sticker.png" alt="Logo adesivo GRANA" />
           <div>
-            <h1>Analog Lab</h1>
+            <h1>GRANA</h1>
+            <div class="grana-tri-bar" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
             <span>Scegli la tua fotocamera</span>
           </div>
         </div>
@@ -59,20 +54,18 @@
             <div class="shelf-card-main">
               <div class="shelf-cam-svg-box" aria-hidden="true">
                 <svg viewBox="0 0 88 76" class="shelf-cam-svg">
-                  <rect x="6" y="6" width="76" height="44" rx="10" fill="#ede7da" stroke="#cfc6b4" stroke-width="2" />
-                  <rect x="38" y="6" width="3" height="44" fill="#e63946" />
-                  <rect x="41" y="6" width="3" height="44" fill="#f4a261" />
-                  <rect x="44" y="6" width="3" height="44" fill="#e9c46a" />
-                  <rect x="47" y="6" width="3" height="44" fill="#2a9d8f" />
-                  <rect x="50" y="6" width="3" height="44" fill="#457b9d" />
-                  <rect x="13" y="13" width="16" height="12" rx="3" fill="#18181b" />
-                  <circle cx="44" cy="29" r="13" fill="#18181b" />
-                  <circle cx="44" cy="29" r="6" fill="#3a6b8c" />
-                  <circle cx="41" cy="26" r="2.2" fill="#ffffff" opacity="0.65" />
-                  <circle cx="70" cy="36" r="6.5" fill="#e63946" stroke="#ffffff" stroke-width="1.8" />
-                  <rect x="12" y="50" width="64" height="7" rx="3.5" fill="#18181b" />
-                  <rect x="22" y="54" width="44" height="18" rx="2" fill="#ffffff" stroke="#d9d1c2" stroke-width="1.5" />
-                  <rect x="27" y="57" width="34" height="10" fill="#4f6d6a" opacity="0.7" />
+                  <rect x="6" y="6" width="76" height="44" rx="10" fill="#ebe1cd" stroke="#1e3b9b" stroke-opacity="0.32" stroke-width="2" />
+                  <rect x="39.5" y="6" width="3" height="44" fill="#1e3b9b" />
+                  <rect x="42.5" y="6" width="3" height="44" fill="#6f2088" />
+                  <rect x="45.5" y="6" width="3" height="44" fill="#d81f79" />
+                  <rect x="13" y="13" width="16" height="12" rx="3" fill="#161c36" />
+                  <circle cx="44" cy="29" r="13" fill="#161c36" />
+                  <circle cx="44" cy="29" r="6" fill="#1e3b9b" />
+                  <circle cx="41" cy="26" r="2.2" fill="#fbf7ef" opacity="0.72" />
+                  <circle cx="70" cy="36" r="6.5" fill="#d81f79" stroke="#fbf7ef" stroke-width="1.8" />
+                  <rect x="12" y="50" width="64" height="7" rx="3.5" fill="#161c36" />
+                  <rect x="22" y="54" width="44" height="18" rx="2" fill="#fbf7ef" stroke="#d9ccb2" stroke-width="1.5" />
+                  <rect x="27" y="57" width="34" height="10" fill="#6f2088" opacity="0.6" />
                 </svg>
                 <div class="shelf-mini-shot" id="homePolaroidMiniShot">
                   <img id="homePolaroidMiniImg" alt="" />
@@ -97,18 +90,18 @@
             <div class="shelf-card-main">
               <div class="shelf-cam-svg-box" aria-hidden="true">
                 <svg viewBox="0 0 96 66" class="shelf-cam-svg">
-                  <rect id="homeDispShutterBtn" x="65" y="4" width="19" height="6" rx="2" fill="#ff6a2b" />
-                  <rect x="5" y="9" width="86" height="48" rx="10" fill="#144d31" stroke="rgba(255,255,255,0.22)" stroke-width="1.8" />
-                  <rect x="68" y="9" width="23" height="48" rx="8" fill="#0e3723" />
-                  <line x1="74" y1="16" x2="74" y2="50" stroke="rgba(255,255,255,0.16)" stroke-width="2" stroke-linecap="round" />
-                  <line x1="80" y1="16" x2="80" y2="50" stroke="rgba(255,255,255,0.16)" stroke-width="2" stroke-linecap="round" />
-                  <rect x="13" y="16" width="21" height="12" rx="3" fill="#ffd166" stroke="#ff9f43" stroke-width="1.5" />
-                  <rect x="40" y="15" width="13" height="10" rx="2.5" fill="#0a1610" stroke="rgba(255,255,255,0.25)" stroke-width="1.2" />
-                  <rect x="55" y="5" width="9" height="5" rx="2" fill="#ffd166" />
-                  <circle id="homeDispLensRing" cx="46" cy="39" r="13" fill="#0a1610" stroke="#ff6a2b" stroke-width="3" />
-                  <circle cx="46" cy="39" r="6" fill="#1b3a2b" />
-                  <circle cx="44" cy="37" r="2" fill="#ffffff" opacity="0.55" />
-                  <rect id="homeDispIsoTag" x="13" y="34" width="16" height="15" rx="3" fill="#ff6a2b" />
+                  <rect id="homeDispShutterBtn" x="65" y="4" width="19" height="6" rx="2" fill="#d81f79" />
+                  <rect x="5" y="9" width="86" height="48" rx="10" fill="#5b2272" stroke="rgba(243,236,224,0.28)" stroke-width="1.8" />
+                  <rect x="68" y="9" width="23" height="48" rx="8" fill="#371147" />
+                  <line x1="74" y1="16" x2="74" y2="50" stroke="rgba(243,236,224,0.18)" stroke-width="2" stroke-linecap="round" />
+                  <line x1="80" y1="16" x2="80" y2="50" stroke="rgba(243,236,224,0.18)" stroke-width="2" stroke-linecap="round" />
+                  <rect x="13" y="16" width="21" height="12" rx="3" fill="#f3ece0" stroke="#e3a8c8" stroke-width="1.5" />
+                  <rect x="40" y="15" width="13" height="10" rx="2.5" fill="#151829" stroke="rgba(243,236,224,0.3)" stroke-width="1.2" />
+                  <rect x="55" y="5" width="9" height="5" rx="2" fill="#f3ece0" />
+                  <circle id="homeDispLensRing" cx="46" cy="39" r="13" fill="#151829" stroke="#ec4ba0" stroke-width="3" />
+                  <circle cx="46" cy="39" r="6" fill="#2d1742" />
+                  <circle cx="44" cy="37" r="2" fill="#f3ece0" opacity="0.6" />
+                  <rect id="homeDispIsoTag" x="13" y="34" width="16" height="15" rx="3" fill="#d81f79" />
                   <text id="homeDispIsoText" x="21" y="44.2" text-anchor="middle" font-family="monospace" font-weight="900" font-size="6.8" fill="#ffffff">800</text>
                 </svg>
               </div>
@@ -132,20 +125,20 @@
             <div class="shelf-card-main">
               <div class="shelf-cam-svg-box" aria-hidden="true">
                 <svg viewBox="0 0 98 68" class="shelf-cam-svg">
-                  <rect x="10" y="9" width="11" height="5" rx="2" fill="#d8d3c8" />
-                  <path d="M31 14 L37 5 L55 5 L61 14 Z" fill="#d8d3c8" />
-                  <rect id="homeSlrAccentKnob" x="67" y="9" width="12" height="5" rx="1.5" fill="#e0a13c" />
-                  <rect x="6" y="13" width="80" height="12" rx="4" fill="#d8d3c8" />
-                  <rect x="6" y="23" width="80" height="36" rx="6" fill="#2c2c34" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" />
-                  <circle id="homeSlrAccentDot" cx="20" cy="30" r="3" fill="#e0a13c" />
-                  <circle cx="46" cy="39" r="16.5" fill="#121216" stroke="#d8d3c8" stroke-width="3.2" />
-                  <circle cx="46" cy="39" r="11" fill="#1b1b22" stroke="#5c5c68" stroke-width="1.4" />
-                  <circle cx="46" cy="39" r="5.5" fill="#e0a13c" opacity="0.28" />
-                  <circle cx="43.5" cy="36.5" r="2.2" fill="#ffffff" opacity="0.6" />
-                  <rect id="homeSlrCanisterBody" x="74" y="28" width="18" height="27" rx="3" fill="#f4b400" stroke="#14120e" stroke-width="1.5" />
-                  <rect x="74" y="28" width="18" height="6" rx="1.5" fill="#18181b" />
-                  <rect x="79" y="24" width="8" height="4" rx="1" fill="#18181b" />
-                  <text id="homeSlrCanisterText" x="83" y="46" text-anchor="middle" font-family="monospace" font-weight="900" font-size="6.8" fill="#14120e">35mm</text>
+                  <rect x="10" y="9" width="11" height="5" rx="2" fill="#e9e0cc" />
+                  <path d="M31 14 L37 5 L55 5 L61 14 Z" fill="#e9e0cc" />
+                  <rect id="homeSlrAccentKnob" x="67" y="9" width="12" height="5" rx="1.5" fill="#d81f79" />
+                  <rect x="6" y="13" width="80" height="12" rx="4" fill="#e9e0cc" />
+                  <rect x="6" y="23" width="80" height="36" rx="6" fill="#232844" stroke="rgba(233,224,204,0.22)" stroke-width="1.5" />
+                  <circle id="homeSlrAccentDot" cx="20" cy="30" r="3" fill="#d81f79" />
+                  <circle cx="46" cy="39" r="16.5" fill="#0f1220" stroke="#e9e0cc" stroke-width="3.2" />
+                  <circle cx="46" cy="39" r="11" fill="#18203c" stroke="#1e3b9b" stroke-width="1.6" />
+                  <circle cx="46" cy="39" r="5.5" fill="#6f2088" opacity="0.52" />
+                  <circle cx="43.5" cy="36.5" r="2.2" fill="#f3ece0" opacity="0.65" />
+                  <rect id="homeSlrCanisterBody" x="74" y="28" width="18" height="27" rx="3" fill="#1e3b9b" stroke="#0d101c" stroke-width="1.5" />
+                  <rect x="74" y="28" width="18" height="6" rx="1.5" fill="#d81f79" />
+                  <rect x="79" y="24" width="8" height="4" rx="1" fill="#151829" />
+                  <text id="homeSlrCanisterText" x="83" y="46" text-anchor="middle" font-family="monospace" font-weight="900" font-size="6.8" fill="#f3ece0">35mm</text>
                 </svg>
               </div>
               <div class="shelf-info">
@@ -162,6 +155,27 @@
             </div>
           </div>
         </div>
+
+        <button type="button" class="home-pro-strip" id="homeProSimBtn">
+          <div class="home-pro-strip-ico" aria-hidden="true">
+            <svg viewBox="0 0 44 36" fill="none">
+              <rect x="4" y="10" width="36" height="22" rx="4" fill="#111216" stroke="#1e3b9b" stroke-width="1.8" />
+              <path d="M14 10 L17 4 H27 L30 10 Z" fill="#111216" stroke="#1e3b9b" stroke-width="1.5" />
+              <circle cx="22" cy="21" r="7.5" fill="#1d2233" stroke="#d81f79" stroke-width="2" />
+              <circle cx="22" cy="21" r="3.4" fill="#1e3b9b" />
+              <circle cx="33" cy="14" r="1.8" fill="#f3ece0" />
+              <rect x="8" y="6.5" width="4.5" height="3.5" rx="1" fill="#d81f79" />
+            </svg>
+          </div>
+          <div class="home-pro-strip-info">
+            <div class="home-pro-strip-title">
+              <strong>Pro Simulator</strong>
+              <span class="home-pro-badge">35mm FF</span>
+            </div>
+            <small>Reflex manuale M/A/S/P, ghiere grandi, scatto digitale &amp; simulatore ottico</small>
+          </div>
+          <span class="home-pro-arrow" aria-hidden="true">→</span>
+        </button>
 
         <button type="button" class="home-storage-strip" id="homeStorageQuickBtn">
           <span class="al-inline-ico"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg><span>Memoria &amp; Backup</span></span>
@@ -421,9 +435,7 @@
           <div class="pol-stock-pill-mini" id="polaroidVfStockTag">600 CLASSIC</div>
         </div>
         <div class="pol-head-rainbow" aria-hidden="true">
-          <span style="background:#e63946;"></span><span style="background:#f4a261;"></span>
-          <span style="background:#e9c46a;"></span><span style="background:#2a9d8f;"></span>
-          <span style="background:#457b9d;"></span>
+          <span style="background:#1e3b9b;"></span><span style="background:#6f2088;"></span><span style="background:#d81f79;"></span>
         </div>
         <div class="pol-head-right">
           <div class="pol-counter-mech" id="polaroidCounterDigit">00</div>
@@ -484,8 +496,8 @@
       <div class="pol-onestep-deck">
         <button type="button" class="pol-pack-trigger" id="polaroidPackBtn" aria-label="Scegli pellicola e cornice">
           <div class="pol-4dots">
-            <span style="background:#e63946;"></span><span style="background:#f4b400;"></span>
-            <span style="background:#2a9d8f;"></span><span style="background:#18181b;"></span>
+            <span style="background:#1e3b9b;"></span><span style="background:#6f2088;"></span>
+            <span style="background:#d81f79;"></span><span style="background:#161c36;"></span>
           </div>
           <small>Modelli</small>
         </button>
@@ -837,6 +849,512 @@
             <span id="csDevEdge">DEV: STD</span>
           </div>
           <div class="contact-grid" id="contactGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         VIEW 5: PRO SIMULATOR (REFLEX 35mm FF — LIVE & DIDATTICA)
+         ========================================================= -->
+    <div id="view-pro-simulator" class="view" data-pro-tab="live">
+      <header class="pro-top-bar">
+        <button type="button" class="pro-back-btn" id="proSimBackHomeBtn" aria-label="Torna alla Home">
+          <svg class="al-icon al-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
+          <span>Home</span>
+        </button>
+        <div class="pro-tab-switcher" role="tablist" aria-label="Modalità Pro Simulator">
+          <button type="button" class="pro-tab-btn active" data-pro-tab-btn="live" role="tab">LIVE</button>
+          <button type="button" class="pro-tab-btn" data-pro-tab-btn="didactic" role="tab">DIDATTICA</button>
+        </div>
+        <div class="pro-top-actions">
+          <button type="button" class="pro-icon-btn pro-guide-icon-btn" id="proOpenGuideBtn" aria-label="Istruzioni e teoria" title="Istruzioni">
+            <span aria-hidden="true">?</span>
+          </button>
+          <button type="button" class="pro-icon-btn" data-mute-btn aria-label="Silenzia suoni fotocamera">
+            <svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ================= LIVE CAMERA (SOLO POSTERIORE, GRAFITE SCURO) ================= -->
+      <div id="proLivePanel" class="pro-live-panel">
+        <div class="pro-vf-stage">
+          <div class="pro-vf-frame" id="proSimVfFrame">
+            <video id="proSimVideo" autoplay playsinline muted></video>
+            <div class="pro-noise-overlay" id="proSimNoiseOverlay" aria-hidden="true"></div>
+            <canvas id="proSimPeakingCanvas" class="pro-peaking-canvas" aria-hidden="true"></canvas>
+            <div id="proSimShutterCurtain" class="pro-shutter-curtain" aria-hidden="true"></div>
+
+            <!-- HUD superiore mirino -->
+            <div class="pro-vf-hud-top">
+              <button type="button" class="pro-hw-badge" id="proHwSimBadgeBtn">HW / SIM</button>
+              <span class="pro-shake-warn" id="proSimShakeWarn">⚠ Rischio mosso</span>
+              <div class="pro-vf-mini-actions">
+                <button type="button" class="pro-mini-pill" id="proPeakingBtn">Peaking OFF</button>
+                <button type="button" class="pro-mini-pill active" id="proHistToggleBtn">IST</button>
+              </div>
+            </div>
+
+            <!-- Mini istogramma -->
+            <canvas id="proSimHistogram" class="pro-histogram" width="96" height="36" aria-label="Istogramma luminanza"></canvas>
+
+            <!-- Barra esposimetro -3 .. +3 -->
+            <div class="pro-meter-wrap" aria-label="Esposimetro EV">
+              <div class="pro-meter-scale">
+                <span>-3</span><span>-2</span><span>-1</span><span class="zero">0</span><span>+1</span><span>+2</span><span>+3</span>
+              </div>
+              <div class="pro-meter-track">
+                <div class="pro-meter-needle" id="proSimMeterNeedle"></div>
+              </div>
+              <div class="pro-meter-ev" id="proSimMeterEvVal">0.0 EV</div>
+            </div>
+
+            <!-- Popover HW / SIM (4 righe chiare) -->
+            <div class="pro-hw-popover" id="proHwSimPopover" role="dialog" aria-label="Hardware vs Simulazione">
+              <strong>Hardware reale vs Simulazione</strong>
+              <ul>
+                <li><b>Sensore:</b> camera posteriore live, esposizione letta in spazio lineare.</li>
+                <li><b>Diaframma:</b> fisso sull'ottica del telefono; <i>f/</i> simulato in luminosità.</li>
+                <li><b>Tempo &amp; ISO:</b> luminosità EV, mosso (≥1/15s) e grana digitale simulati.</li>
+                <li><b>Fuoco MF:</b> usa driver manuale se supportato + Focus Peaking visivo.</li>
+              </ul>
+              <button type="button" class="pro-mini-pill active" id="proHwSimCloseBtn">Chiudi</button>
+            </div>
+
+            <!-- Fallback permesso camera -->
+            <div id="proSimFallbackMsg" class="pro-vf-fallback">
+              <strong>Camera posteriore non attiva</strong>
+              <span>Concedi il permesso fotocamera (solo posteriore) oppure passa al tab <b>DIDATTICA</b> per usare il simulatore ottico completo.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Corpo Reflex Scuro (#111216) -->
+        <div class="pro-body-deck">
+          <div class="pro-mode-strip">
+            <div class="pro-mode-group" role="group" aria-label="Modalità esposizione">
+              <button type="button" class="pro-mode-btn" data-pro-mode="M">M</button>
+              <button type="button" class="pro-mode-btn active" data-pro-mode="A">A</button>
+              <button type="button" class="pro-mode-btn" data-pro-mode="S">S</button>
+              <button type="button" class="pro-mode-btn" data-pro-mode="P">P</button>
+            </div>
+            <span class="pro-avtv-note">A/S = Av/Tv</span>
+            <div class="pro-focus-switch" role="group" aria-label="Autofocus o Fuoco Manuale">
+              <button type="button" class="pro-focus-btn active" data-pro-focus-mode="AF">AF</button>
+              <button type="button" class="pro-focus-btn" data-pro-focus-mode="MF">MF</button>
+            </div>
+          </div>
+
+          <!-- 4 Display grandi tappabili -->
+          <div class="pro-readouts-grid">
+            <button type="button" class="pro-readout-btn active" data-pro-dial="aperture">
+              <small>DIAF.</small>
+              <strong id="proValAperture">f/2.8</strong>
+            </button>
+            <button type="button" class="pro-readout-btn" data-pro-dial="shutter">
+              <small>TEMPO</small>
+              <strong id="proValShutter">1/125s</strong>
+            </button>
+            <button type="button" class="pro-readout-btn" data-pro-dial="iso">
+              <small>ISO</small>
+              <strong id="proValIso">400</strong>
+            </button>
+            <button type="button" class="pro-readout-btn" data-pro-dial="aux">
+              <small id="proLblAux">EV</small>
+              <strong id="proValAux">0.0</strong>
+            </button>
+          </div>
+
+          <!-- Dock pollice: ghièra XL + pulsante scatto -->
+          <div class="pro-thumb-dock">
+            <div class="pro-dial-wrap">
+              <button type="button" class="pro-step-btn" id="proDialMinusBtn" aria-label="Diminuisci">−</button>
+              <div class="pro-dial-pad" id="proThumbDialPad" role="slider" aria-label="Ghiera di regolazione principale">
+                <div class="pro-dial-knurl" id="proDialRingKnurl"></div>
+                <div class="pro-dial-center">
+                  <span id="proDialActiveLabel">DIAFRAMMA</span>
+                  <strong id="proDialActiveValue">f/2.8</strong>
+                </div>
+              </div>
+              <button type="button" class="pro-step-btn" id="proDialPlusBtn" aria-label="Aumenta">+</button>
+            </div>
+
+            <div class="pro-shutter-col">
+              <button type="button" class="pro-shutter-btn" id="proShutterBtn" aria-label="Scatta foto digitale pulita"></button>
+              <small id="proDialActiveHint">Controlla luce e sfondo</small>
+            </div>
+          </div>
+
+          <!-- Ghiere rapide affiancate visibili su landscape/desktop -->
+          <div class="pro-desk-strip">
+            <div class="pro-desk-cell">
+              <span>f/</span>
+              <div><button type="button" id="proDeskApMinus">−</button><strong id="proDeskApVal">f/2.8</strong><button type="button" id="proDeskApPlus">+</button></div>
+            </div>
+            <div class="pro-desk-cell">
+              <span>Tempo</span>
+              <div><button type="button" id="proDeskShMinus">−</button><strong id="proDeskShVal">1/125s</strong><button type="button" id="proDeskShPlus">+</button></div>
+            </div>
+            <div class="pro-desk-cell">
+              <span>ISO</span>
+              <div><button type="button" id="proDeskIsoMinus">−</button><strong id="proDeskIsoVal">400</strong><button type="button" id="proDeskIsoPlus">+</button></div>
+            </div>
+            <div class="pro-desk-cell">
+              <span>EV</span>
+              <div><button type="button" id="proDeskEvMinus">−</button><strong id="proDeskEvVal">0.0</strong><button type="button" id="proDeskEvPlus">+</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modale anteprima post-scatto (non salva in IndexedDB) -->
+        <div id="proPreviewModal" class="pro-preview-modal" role="dialog" aria-label="Anteprima scatto digitale">
+          <div class="pro-preview-sheet">
+            <div class="pro-preview-head">
+              <strong>Scatto Digitale Pulito</strong>
+              <span id="proPreviewMeta">A · f/2.8 · 1/125s · ISO 400</span>
+            </div>
+            <div class="pro-preview-img-wrap">
+              <img id="proPreviewImg" alt="Anteprima foto Pro Simulator" />
+            </div>
+            <div class="pro-preview-actions">
+              <button type="button" class="pro-action-btn primary" id="proPreviewSaveBtn">Salva JPG</button>
+              <button type="button" class="pro-action-btn accent" id="proPreviewShareBtn">Condividi / Salva in Foto</button>
+              <button type="button" class="pro-action-btn ghost" id="proPreviewCloseBtn">Continua</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= DIDATTICA (PALETTE CHIARA GRANA, SVG/CSS OFFLINE) ================= -->
+      <div id="proDidacticPanel" class="pro-didactic-panel scroll-body" style="display:none;">
+        <!-- Barra rapida Istruzioni -->
+        <div class="pro-did-intro-bar">
+          <div class="pro-did-intro-text">
+            <strong>Simulatore Reflex 35mm</strong>
+            <span>Tocca i <b>?</b> per spiegazioni rapide</span>
+          </div>
+          <button type="button" class="pro-guide-cta-btn" id="proOpenGuideInlineBtn">Istruzioni</button>
+        </div>
+
+        <!-- Mirino live SVG/CSS -->
+        <section class="pro-did-card pro-did-scene-card">
+          <div class="pro-did-card-head">
+            <div class="pro-head-title-wrap">
+              <span>Nel mirino (35mm Full Frame)</span>
+              <button type="button" class="pro-help-btn" data-pro-help="mirino" aria-label="Spiegazione mirino">?</button>
+            </div>
+            <button type="button" class="pro-did-mini-btn" id="proDidCenterBtn">Centra</button>
+          </div>
+          <div class="pro-scene-frame" id="proDidSceneFrame">
+            <svg id="proDidSceneSvg" viewBox="0 0 360 220" class="pro-scene-svg" aria-label="Simulazione ottica nel mirino"></svg>
+            <div class="pro-wb-tint" id="proDidWbTint" aria-hidden="true"></div>
+            <div class="pro-disco-layer" id="proDidDiscoLayer" aria-hidden="true"></div>
+            <div class="pro-did-noise" id="proDidNoiseLayer" aria-hidden="true"></div>
+            <div class="pro-did-hud" id="proDidHudStrip">1/125s · f/2.8 · ISO 400 · 50mm · AF 2.20 m · +0.0 EV</div>
+          </div>
+          <div class="pro-did-badges">
+            <span class="pro-badge-info" id="proReadReciprocal">50mm → 1/60 min</span>
+            <span class="pro-badge-warn" id="proTeleShakeBadge" style="display:none;">⚠ Mosso teleobiettivo</span>
+            <span class="pro-badge-warn" id="proDiffBadge" style="display:none;">⚠ Diffrazione (f/22)</span>
+          </div>
+          <p class="pro-did-ev-summary" id="proDidEvSummary">Luce scena: EV 14.0 · Camera: EV 10.0 · Esposizione: +4.0 EV</p>
+          <button type="button" class="pro-apply-live-btn" id="proDidApplyToLiveBtn">Usa impostazioni in Live Camera →</button>
+        </section>
+
+        <!-- 4 Readout Zona Nitida -->
+        <section class="pro-dof-grid">
+          <button type="button" class="pro-dof-box" data-pro-help="vicino" aria-label="Spiegazione Inizio nitido">
+            <small>Inizio nitido</small>
+            <strong id="proReadNear">1.95 m</strong>
+          </button>
+          <button type="button" class="pro-dof-box" data-pro-help="lontano" aria-label="Spiegazione Fine nitido">
+            <small>Fine nitido</small>
+            <strong id="proReadFar">2.52 m</strong>
+          </button>
+          <button type="button" class="pro-dof-box" data-pro-help="dof" aria-label="Spiegazione Zona nitida totale">
+            <small>Zona nitida</small>
+            <strong id="proReadDof">0.57 m</strong>
+          </button>
+          <button type="button" class="pro-dof-box" data-pro-help="iperfocale" aria-label="Spiegazione Distanza iperfocale">
+            <small>Iperfocale</small>
+            <strong id="proReadHyp">29.8 m</strong>
+          </button>
+        </section>
+
+        <!-- Schema laterale SVG interattivo -->
+        <section class="pro-did-card">
+          <div class="pro-did-card-head-stack">
+            <div class="pro-did-card-head-row">
+              <div class="pro-head-title-wrap">
+                <span>Schema laterale</span>
+                <button type="button" class="pro-help-btn" data-pro-help="schema" aria-label="Spiegazione schema laterale">?</button>
+              </div>
+              <small class="pro-head-sub">Trascina Soggetto o Sfondo</small>
+            </div>
+            <div class="pro-btn-row-2">
+              <button type="button" class="pro-did-mini-btn active" id="proDidFocusAfBtn">Fuoco su Soggetto</button>
+              <button type="button" class="pro-did-mini-btn accent" id="proDidHyperfocalBtn">Aggancia Iperfocale</button>
+            </div>
+          </div>
+          <svg id="proDidSideDiagram" viewBox="0 0 360 164" class="pro-side-diagram" aria-label="Schema laterale profondità di campo"></svg>
+          <p class="pro-did-note" id="proDidDiagramStatus" style="color:#1e3b9b;">Fuoco su Soggetto · Iperfocale = distanza minima per avere nitido fino a ∞</p>
+        </section>
+
+        <!-- Obiettivo & Zoom 14-600mm -->
+        <section class="pro-did-card">
+          <div class="pro-did-card-head">
+            <div class="pro-head-title-wrap">
+              <span>Obiettivo &amp; Zoom</span>
+              <button type="button" class="pro-help-btn" data-pro-help="zoom" aria-label="Spiegazione obiettivo e zoom">?</button>
+            </div>
+            <strong id="proDidFocalVal" class="pro-val-cobalt">50 mm</strong>
+          </div>
+          <div class="pro-btn-row-3">
+            <button type="button" class="pro-chip" id="proPresetFisheyeBtn">14 mm</button>
+            <button type="button" class="pro-chip" id="proPreset24600Btn">24–600</button>
+            <button type="button" class="pro-chip" id="proPreset100400Btn">100–400</button>
+          </div>
+          <input type="range" id="proDidFocalSlider" class="pro-range" min="14" max="600" step="1" value="50" />
+          <div class="pro-chip-wrap" id="proDidFocalPresets"></div>
+          <label class="pro-check-row">
+            <input type="checkbox" id="proDidVarZoomToggle" />
+            <span>Zoom con apertura variabile (f/2.8 → f/6.3 oltre 50mm)</span>
+          </label>
+          <p class="pro-did-note" id="proDidVarZoomNote">A pari f/ entra la stessa luce; cambiano l’inquadratura, lo sfocato e il tempo minimo anti-mosso (1/focale).</p>
+        </section>
+
+        <!-- Triangolo esposizione sincronizzato -->
+        <section class="pro-did-card">
+          <div class="pro-did-card-head-stack">
+            <div class="pro-did-card-head-row">
+              <div class="pro-head-title-wrap">
+                <span>Esposizione</span>
+                <button type="button" class="pro-help-btn" data-pro-help="esposizione" aria-label="Spiegazione esposizione">?</button>
+              </div>
+              <small class="pro-head-sub">Sincronizzata con Live</small>
+            </div>
+            <div class="pro-btn-row-4">
+              <button type="button" class="pro-chip" data-pro-mode="M">M</button>
+              <button type="button" class="pro-chip active" data-pro-mode="A">A (Av)</button>
+              <button type="button" class="pro-chip" data-pro-mode="S">S (Tv)</button>
+              <button type="button" class="pro-chip" data-pro-mode="P">P</button>
+            </div>
+          </div>
+          <div class="pro-sub-head">
+            <span>Diaframma (f/)</span>
+            <button type="button" class="pro-help-btn sm" data-pro-help="diaframma" aria-label="Spiegazione diaframma">?</button>
+          </div>
+          <div class="pro-chip-wrap" id="proDidApRow"></div>
+          <div class="pro-form-grid">
+            <label class="pro-field">
+              <span class="pro-label-help">Tempo <button type="button" class="pro-help-btn sm" data-pro-help="tempo" aria-label="Spiegazione tempo di scatto">?</button></span>
+              <select id="proDidShutterSelect"></select>
+            </label>
+            <label class="pro-field">
+              <span class="pro-label-help">ISO <button type="button" class="pro-help-btn sm" data-pro-help="iso" aria-label="Spiegazione ISO">?</button></span>
+              <select id="proDidIsoSelect"></select>
+            </label>
+          </div>
+          <div class="pro-slider-row">
+            <span class="pro-label-help">Comp. EV <button type="button" class="pro-help-btn sm" data-pro-help="ev" aria-label="Spiegazione compensazione EV">?</button></span>
+            <input type="range" id="proDidEvSlider" class="pro-range" min="0" max="18" step="1" value="9" />
+            <strong id="proDidEvVal">0.0 EV</strong>
+          </div>
+        </section>
+
+        <!-- Distanza, Altezza, Soggetto -->
+        <section class="pro-did-card">
+          <div class="pro-did-card-head">
+            <div class="pro-head-title-wrap">
+              <span>Soggetto &amp; Distanze</span>
+              <button type="button" class="pro-help-btn" data-pro-help="distanze" aria-label="Spiegazione distanze">?</button>
+            </div>
+            <div class="pro-seg-pair">
+              <button type="button" class="pro-chip active" data-pro-units="metric">m/cm</button>
+              <button type="button" class="pro-chip" data-pro-units="imperial">ft/in</button>
+            </div>
+          </div>
+          <div class="pro-form-grid">
+            <label class="pro-field"><span>Tipo soggetto</span><select id="proDidSubjectSelect"></select></label>
+            <div class="pro-check-stack">
+              <label class="pro-check-row"><input type="checkbox" id="proDidMacroToggle" /><span>Macro / Oggetto</span></label>
+              <label class="pro-check-row"><input type="checkbox" id="proDidMotionToggle" /><span>Soggetto in moto</span></label>
+            </div>
+          </div>
+          <div class="pro-slider-row">
+            <span>Soggetto</span>
+            <input type="range" id="proDidDistSlider" class="pro-range" min="0.3" max="35" step="0.1" value="2.2" />
+            <strong id="proDidDistVal">2.20 m</strong>
+          </div>
+          <div class="pro-slider-row">
+            <span>Sfondo</span>
+            <input type="range" id="proDidBgDistSlider" class="pro-range" min="0.8" max="30" step="0.1" value="4.5" />
+            <strong id="proDidBgDistVal">4.50 m</strong>
+          </div>
+          <div class="pro-slider-row">
+            <span>Altezza</span>
+            <input type="range" id="proDidHeightSlider" class="pro-range" min="0.3" max="2.2" step="0.05" value="1.5" />
+            <strong id="proDidHeightVal">1.50 m</strong>
+          </div>
+          <div class="pro-slider-row">
+            <span class="pro-label-help">Sposta <button type="button" class="pro-help-btn sm" data-pro-help="sposta" aria-label="Spiegazione sposta fotocamera">?</button></span>
+            <input type="range" id="proDidCamMoveSlider" class="pro-range" min="-15" max="15" step="0.2" value="0" />
+            <strong id="proDidCamMoveVal">0.0 m</strong>
+          </div>
+          <p class="pro-did-note" id="proDidTotalDistNote">Camera → Soggetto: 2.20 m · Camera → Sfondo: 6.70 m</p>
+        </section>
+
+        <!-- Luce, Bilanciamento Bianco & Picture Profile -->
+        <section class="pro-did-card">
+          <div class="pro-did-card-head-stack">
+            <div class="pro-did-card-head-row">
+              <div class="pro-head-title-wrap">
+                <span>Luce &amp; Colore</span>
+                <button type="button" class="pro-help-btn" data-pro-help="luce" aria-label="Spiegazione luce e bilanciamento del bianco">?</button>
+              </div>
+              <small class="pro-head-sub">Profilo immagine</small>
+            </div>
+            <div class="pro-btn-row-2">
+              <button type="button" class="pro-chip active" data-pro-profile="standard">Standard (Rec.709)</button>
+              <button type="button" class="pro-chip" data-pro-profile="log">Log (piatto)</button>
+            </div>
+          </div>
+          <label class="pro-field"><span>Condizione di luce</span><select id="proDidLightSelect"></select></label>
+          <div class="pro-slider-row">
+            <span>Intensità</span>
+            <input type="range" id="proDidLightIntSlider" class="pro-range" min="-3" max="3" step="0.5" value="0" />
+            <strong id="proDidLightIntVal">0.0 EV</strong>
+          </div>
+          <div class="pro-slider-row">
+            <span>Calore luce</span>
+            <input type="range" id="proDidLightKSlider" class="pro-range" min="2000" max="10000" step="100" value="5600" />
+            <strong id="proDidLightKVal">5600 K</strong>
+          </div>
+          <label class="pro-field">
+            <span class="pro-label-help">Bilanciamento bianco (WB) <button type="button" class="pro-help-btn sm" data-pro-help="wb" aria-label="Spiegazione bilanciamento del bianco">?</button></span>
+            <select id="proDidWbSelect">
+              <option value="auto">Auto</option>
+              <option value="daylight">Sole (5500K)</option>
+              <option value="cloudy">Nuvoloso (6500K)</option>
+              <option value="tungsten">Lampadina calda (3200K)</option>
+              <option value="manual">Manuale Kelvin</option>
+            </select>
+          </label>
+          <div class="pro-slider-row" id="proDidWbKWrap" style="display:none;">
+            <span>WB Kelvin</span>
+            <input type="range" id="proDidWbKSlider" class="pro-range" min="2000" max="10000" step="100" value="5500" />
+            <strong id="proDidWbKVal">5500 K</strong>
+          </div>
+        </section>
+
+        <!-- Filtri Ottici ND / CPL / UV -->
+        <section class="pro-did-card">
+          <div class="pro-did-card-head">
+            <div class="pro-head-title-wrap">
+              <span>Filtri Ottici</span>
+              <button type="button" class="pro-help-btn" data-pro-help="filtri" aria-label="Spiegazione filtri ottici">?</button>
+            </div>
+            <small class="pro-head-sub">ND · CPL · UV</small>
+          </div>
+          <label class="pro-field"><span>Filtro ND (scurisce la luce)</span><select id="proDidNdSelect"></select></label>
+          <div class="pro-slider-row" id="proDidVndWrap" style="display:none;">
+            <span>ND variabile</span>
+            <input type="range" id="proDidVndSlider" class="pro-range" min="1" max="8" step="0.5" value="3" />
+            <strong id="proDidVndVal">3.0 stop</strong>
+          </div>
+          <div class="pro-check-stack">
+            <label class="pro-check-row"><input type="checkbox" id="proDidCplToggle" /><span>Polarizzatore CPL (−1.5 stop, meno riflessi e cielo più blu)</span></label>
+            <label class="pro-check-row"><input type="checkbox" id="proDidUvToggle" /><span>Filtro UV (riduce leggermente la foschia blu)</span></label>
+          </div>
+        </section>
+      </div>
+
+      <!-- Popover / Sheet rapido spiegazione parametro ("?") -->
+      <div id="proHelpModal" class="pro-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="proHelpTitle">
+        <div class="pro-help-sheet">
+          <div class="pro-help-sheet-head">
+            <strong id="proHelpTitle">Spiegazione</strong>
+            <button type="button" class="pro-sheet-close-btn" id="proHelpCloseBtn" aria-label="Chiudi">×</button>
+          </div>
+          <p id="proHelpBody" class="pro-help-body"></p>
+          <p id="proHelpTip" class="pro-help-tip"></p>
+          <button type="button" class="pro-sheet-ok-btn" id="proHelpOkBtn">Ho capito</button>
+        </div>
+      </div>
+
+      <!-- Modale Istruzioni & Teoria strutturato per Capitoli -->
+      <div id="proGuideModal" class="pro-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="proGuideTitle">
+        <div class="pro-guide-sheet">
+          <div class="pro-help-sheet-head">
+            <strong id="proGuideTitle">Istruzioni e teoria</strong>
+            <button type="button" class="pro-sheet-close-btn" id="proGuideCloseBtn" aria-label="Chiudi">×</button>
+          </div>
+          <p class="pro-guide-intro">Guida breve a capitoli. Apri un capitolo per leggere i passaggi essenziali.</p>
+          <div class="pro-guide-chapters">
+            <details class="pro-chapter" open>
+              <summary><span>1</span> Come leggere il simulatore</summary>
+              <ol>
+                <li>In alto vedi il <b>mirino</b>: mostra l’inquadratura, la luce e lo sfocato.</li>
+                <li>I 4 riquadri sotto indicano <b>Inizio nitido</b>, <b>Fine nitido</b>, <b>Zona nitida</b> e <b>Iperfocale</b>.</li>
+                <li>Nello <b>schema laterale</b> guardi la scena di lato: fotocamera a sinistra, <b>Sogg.</b> (persona o casa) e <b>Sfondo</b> (albero).</li>
+                <li>Il rettangolo viola è la fascia in cui la foto risulta nitida. Tutto ciò che è fuori sfoca.</li>
+              </ol>
+            </details>
+
+            <details class="pro-chapter">
+              <summary><span>2</span> Il triangolo della luce</summary>
+              <ol>
+                <li><b>Diaframma (f/)</b>: numero basso (f/1.4) = tanta luce e sfondo molto sfocato. Numero alto (f/11) = meno luce e quasi tutto nitido.</li>
+                <li><b>Tempo</b>: rapido (1/1000s) congela chi si muove. Lento (1/15s) lascia entrare più luce ma rischia il mosso.</li>
+                <li><b>ISO</b>: alza la sensibilità al buio. Oltre ISO 3200 compare grana digitale.</li>
+                <li><b>Comp. EV</b>: sposta il risultato finale più chiaro (+) o più scuro (−).</li>
+              </ol>
+            </details>
+
+            <details class="pro-chapter">
+              <summary><span>3</span> Modalità M, A, S, P</summary>
+              <ol>
+                <li><b>A (Av)</b>: scegli tu il diaframma (f/); la camera calcola il tempo. Ottima per ritratti e paesaggi.</li>
+                <li><b>S (Tv)</b>: scegli tu il tempo; la camera calcola il diaframma. Ottima per sport e movimento.</li>
+                <li><b>M</b>: regoli tutto a mano (diaframma, tempo e ISO).</li>
+                <li><b>P</b>: la camera sceglie tempo e diaframma insieme; tu gestisci inquadratura ed EV.</li>
+              </ol>
+            </details>
+
+            <details class="pro-chapter">
+              <summary><span>4</span> Profondità di campo e Iperfocale</summary>
+              <ol>
+                <li>La <b>Zona nitida</b> (rettangolo viola) dipende da 4 cose: <b>zoom</b>, <b>diaframma</b>, <b>distanza di fuoco</b> e formato sensore (qui 35mm Full Frame).</li>
+                <li>La linea tratteggiata magenta <b>Fuoco</b> è il punto di nitidezza massima dove la lente sta mettendo a fuoco.</li>
+                <li>L’<b>Iperfocale</b> è la distanza minima di fuoco che ti fa avere nitido fino all’infinito (∞). Dipende solo da zoom e diaframma.</li>
+                <li>Quando premi <b>Aggancia Iperfocale</b>, la linea <b>Fuoco</b> si lega all’<b>Iperfocale</b>: ottieni la massima profondità di campo possibile, da <b>metà dell’Iperfocale</b> fino a <b>∞</b>.</li>
+                <li>Quando premi <b>Fuoco su Soggetto</b>, il fuoco torna automaticamente sul soggetto.</li>
+              </ol>
+            </details>
+
+            <details class="pro-chapter">
+              <summary><span>5</span> Come usarlo passo passo</summary>
+              <ol>
+                <li>Scegli il <b>soggetto</b> (persona o casa) e la <b>condizione di luce</b>.</li>
+                <li>Trascina <b>Sogg.</b> e <b>Sfondo</b> nello schema laterale (o usa gli slider). Per avvicinarti o allontanarti da entrambi insieme usa <b>Sposta</b>.</li>
+                <li>Muovi lo <b>Zoom</b>: vedi come cambiano l’inquadratura e il tempo minimo anti-mosso (regola 1/focale).</li>
+                <li>Apri il diaframma (f/1.4–2.8) per staccare lo sfondo, oppure chiudilo (f/8–11) e tocca <b>Aggancia Iperfocale</b> per un paesaggio nitido ovunque.</li>
+                <li>Quando la prova ti convince, tocca <b>Usa impostazioni in Live Camera →</b> per portarle nella fotocamera reale.</li>
+              </ol>
+            </details>
+
+            <details class="pro-chapter">
+              <summary><span>6</span> Luce, colore e filtri</summary>
+              <ol>
+                <li><b>Calore luce</b> (Kelvin): valori bassi (~3200K) = luce calda/arancione. Valori alti (~7500K) = luce fredda/blu.</li>
+                <li><b>Bilanciamento bianco (WB)</b>: compensa il colore della luce per tenere bianchi naturali.</li>
+                <li><b>Profilo Log</b>: immagine più piatta e morbida, pensata per essere corretta dopo in post-produzione.</li>
+                <li><b>Filtro ND</b>: occhiali da sole per l’obiettivo. Serve per usare tempi lenti o f/ aperti in pieno sole.</li>
+                <li><b>CPL</b>: riduce riflessi e scurisce il cielo. <b>UV</b>: attenua una leggera foschia blu.</li>
+              </ol>
+            </details>
+          </div>
+          <button type="button" class="pro-sheet-ok-btn" id="proGuideOkBtn">Chiudi istruzioni</button>
         </div>
       </div>
     </div>
@@ -1285,7 +1803,14 @@
     </header>
     <div class="scroll-body pop-modal-body">
       <div class="pop-card">
-        <div class="pop-card-title"><span class="al-inline-ico"><svg class="al-icon al-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" /><circle cx="12" cy="13" r="4" /></svg><span>Analog Lab v5.0 — Le 3 Fotocamere</span></span></div>
+        <div class="info-brand-hero">
+          <img class="info-brand-sticker" src="/icons/grana-sticker.png" alt="Logo adesivo GRANA" />
+          <div class="info-brand-meta">
+            <strong>GRANA</strong>
+            <div class="grana-tri-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+            <small>Le 3 Fotocamere Analogiche</small>
+          </div>
+        </div>
         <div class="diag-modes-list">
           <div><b>Polaroid:</b> sviluppo 3D accelerabile sventolando o scuotendo il telefono, sticker pinch/ruota a 2 dita, dedica con 10 font e PDF WhatsApp non compresso.</div>
           <div><b>Usa &amp; Getta:</b> 6 decadi ('40–'90) con corpo macchina e datario storici, rotella progressiva e salvataggio non distruttivo.</div>

@@ -7,6 +7,34 @@
    - Prompt discreto aggiornamento PWA offline-first
    ========================================================= */
 
+// UI font locale (100% offline)
+import "@fontsource/plus-jakarta-sans/latin-500.css";
+import "@fontsource/plus-jakarta-sans/latin-600.css";
+import "@fontsource/plus-jakarta-sans/latin-700.css";
+import "@fontsource/plus-jakarta-sans/latin-800.css";
+
+// 10 font Polaroid locali (100% offline)
+import "@fontsource/caveat/latin-600.css";
+import "@fontsource/permanent-marker/latin-400.css";
+import "@fontsource/shadows-into-light/latin-400.css";
+import "@fontsource/indie-flower/latin-400.css";
+import "@fontsource/patrick-hand/latin-400.css";
+import "@fontsource/kalam/latin-400.css";
+import "@fontsource/kalam/latin-700.css";
+import "@fontsource/homemade-apple/latin-400.css";
+import "@fontsource/reenie-beanie/latin-400.css";
+import "@fontsource/gloria-hallelujah/latin-400.css";
+import "@fontsource/nothing-you-could-do/latin-400.css";
+
+// 7 font datari storici Usa & Getta locali (inclusi Righteous e Share Tech Mono)
+import "@fontsource/special-elite/latin-400.css";
+import "@fontsource/playfair-display/latin-700-italic.css";
+import "@fontsource/montserrat/latin-800.css";
+import "@fontsource/righteous/latin-400.css";
+import "@fontsource/orbitron/latin-700.css";
+import "@fontsource/vt323/latin-400.css";
+import "@fontsource/share-tech-mono/latin-400.css";
+
 import "./styles/main.css";
 import { registerSW } from "virtual:pwa-register";
 import type { ViewId } from "./types";
@@ -82,6 +110,12 @@ import {
   stop35mmMeter,
   wait35mmSaveQueue
 } from "./film35mm";
+import {
+  closeProSimulator,
+  initProSimulator,
+  isProSimCapturing,
+  openProSimulator
+} from "./pro-simulator";
 import { hideBusy, makeAccessibleButton, showBusy, showConfirm, showToast, updateBusy } from "./ui";
 import { downloadSingleBlob, onId, withTimeout } from "./utils";
 
@@ -97,7 +131,8 @@ function isAtAppRoot(): boolean {
     "settingsModal",
     "vintageDetailModal",
     "labModal",
-    "diagModal"
+    "diagModal",
+    "proPreviewModal"
   ];
   if (modalIds.some((id) => document.getElementById(id)?.classList.contains("open"))) return false;
   if (document.getElementById("polaroidDevTray")?.classList.contains("open")) return false;
@@ -140,7 +175,12 @@ function switchView(viewId: ViewId): void {
   } else if (viewId === "view-contact") {
     triggerViewFx(target, "lamp-warmup");
   }
-  if (viewId !== "view-camera" && viewId !== "view-vintage-camera" && viewId !== "view-polaroid") {
+  if (
+    viewId !== "view-camera" &&
+    viewId !== "view-vintage-camera" &&
+    viewId !== "view-polaroid" &&
+    viewId !== "view-pro-simulator"
+  ) {
     stopCamera().catch(() => {});
     stop35mmMeter();
   }
@@ -205,10 +245,10 @@ async function refreshHomeStatus(): Promise<void> {
       rCard.style.removeProperty("--slr-accent");
       rCard.style.removeProperty("--slr-accent-text");
       rCard.style.removeProperty("--slr-accent-ring");
-      if (canBody) canBody.setAttribute("fill", "#f4b400");
-      if (canText) canText.setAttribute("fill", "#14120e");
-      if (slrDot) slrDot.setAttribute("fill", "#e0a13c");
-      if (slrKnob) slrKnob.setAttribute("fill", "#e0a13c");
+      if (canBody) canBody.setAttribute("fill", "#1e3b9b");
+      if (canText) canText.setAttribute("fill", "#f3ece0");
+      if (slrDot) slrDot.setAttribute("fill", "#d81f79");
+      if (slrKnob) slrKnob.setAttribute("fill", "#d81f79");
       rBadge.classList.remove("live");
       rBadge.textContent = "Pronto";
       rCta.textContent = "Apri 35mm →";
@@ -254,9 +294,9 @@ async function refreshHomeStatus(): Promise<void> {
       dCard.style.removeProperty("--disp-accent");
       dCard.style.removeProperty("--disp-accent-text");
       dCard.style.removeProperty("--disp-accent-ring");
-      if (dispLensRing) dispLensRing.setAttribute("stroke", "#ff6a2b");
-      if (dispIsoTag) dispIsoTag.setAttribute("fill", "#ff6a2b");
-      if (dispShutter) dispShutter.setAttribute("fill", "#ff6a2b");
+      if (dispLensRing) dispLensRing.setAttribute("stroke", "#ec4ba0");
+      if (dispIsoTag) dispIsoTag.setAttribute("fill", "#d81f79");
+      if (dispShutter) dispShutter.setAttribute("fill", "#d81f79");
       if (dispYearText) {
         dispYearText.setAttribute("fill", "#ffffff");
         dispYearText.textContent = "800";
@@ -323,6 +363,13 @@ async function navigateBackOneStep(): Promise<void> {
   if (isOpen("labModal")) { closeLabModalCancel(); return; }
   if (isOpen("diagModal")) { document.getElementById("diagModal")?.classList.remove("open"); return; }
   if (isOpen("settingsModal")) { document.getElementById("settingsModal")?.classList.remove("open"); return; }
+  if (isOpen("proPreviewModal")) { document.getElementById("proPreviewModal")?.classList.remove("open"); return; }
+
+  if (isAct("view-pro-simulator")) {
+    if (isProSimCapturing()) return;
+    await closeProSimulator();
+    return;
+  }
 
   if (isAct("view-camera")) {
     if (is35mmRewinding()) return;
@@ -412,6 +459,7 @@ function initCoreUI(): void {
   if (pCard) makeAccessibleButton(pCard, () => { getAudioCtx(); enterPolaroidMode(); });
   if (dCard) makeAccessibleButton(dCard, () => { getAudioCtx(); enterDisposableSection().catch(() => {}); });
   if (rCard) makeAccessibleButton(rCard, () => { getAudioCtx(); enterRollsSection().catch(() => {}); });
+  onId("homeProSimBtn", "click", () => { getAudioCtx(); openProSimulator("live").catch(() => {}); });
 
   onId("homePolaroidGalleryBtn", "click", (e) => { e.stopPropagation(); openPolaroidGallery("view-home").catch(() => {}); });
   onId("homeDisposableArchiveBtn", "click", async (e) => {
@@ -633,6 +681,7 @@ async function bootAnalogLab(): Promise<void> {
   initFilm35mmModule(host);
   initPolaroidModule(host);
   initDisposableModule(host);
+  initProSimulator(host);
 
   await initStorageDB();
   await Promise.all([
@@ -646,7 +695,7 @@ async function bootAnalogLab(): Promise<void> {
   // Avviso aggiornamento PWA non intrusivo (mai reload improvvisi mentre scatti!)
   const updateSW = registerSW({
     onNeedRefresh() {
-      showToast("Nuova versione di Analog Lab disponibile!", {
+      showToast("Nuova versione di GRANA disponibile!", {
         tone: "info",
         durationMs: 0,
         actionLabel: "Aggiorna",
