@@ -1050,6 +1050,26 @@
             <div class="pro-wb-tint" id="proDidWbTint" aria-hidden="true"></div>
             <div class="pro-disco-layer" id="proDidDiscoLayer" aria-hidden="true"></div>
             <div class="pro-did-noise" id="proDidNoiseLayer" aria-hidden="true"></div>
+
+            <!-- Esposimetro in alto nell'anteprima -->
+            <button type="button" class="pro-did-meter-bar" id="proDidMeterBtn" data-pro-help="esposimetro" aria-label="Esposimetro EV: tocca per spiegazione">
+              <div class="pro-did-meter-track-wrap">
+                <div class="pro-did-meter-scale">
+                  <span>−3</span><span>−2</span><span>−1</span><span class="zero">0</span><span>+1</span><span>+2</span><span>+3</span>
+                </div>
+                <div class="pro-did-meter-track">
+                  <div class="pro-did-meter-zero"></div>
+                  <div class="pro-did-meter-needle" id="proDidMeterNeedle"></div>
+                </div>
+              </div>
+              <span class="pro-did-meter-val ok" id="proDidMeterVal">0.0 EV · OK</span>
+            </button>
+
+            <button type="button" class="pro-did-shot-badge" id="proDidShotBadge" data-pro-help="inquadratura" aria-label="Tipo di inquadratura: tocca per spiegazione">
+              <small>Inquadratura</small>
+              <strong id="proDidShotLabel">Piano medio</strong>
+            </button>
+
             <div class="pro-did-hud" id="proDidHudStrip">1/125s · f/2.8 · ISO 400 · 50mm · AF 2.20 m · +0.0 EV</div>
           </div>
           <div class="pro-did-badges">
@@ -1089,7 +1109,7 @@
                 <span>Schema laterale</span>
                 <button type="button" class="pro-help-btn" data-pro-help="schema" aria-label="Spiegazione schema laterale">?</button>
               </div>
-              <small class="pro-head-sub">Trascina Soggetto o Sfondo</small>
+              <small class="pro-head-sub">Trascina Cam ↕, Sogg. o Sfondo</small>
             </div>
             <div class="pro-btn-row-2">
               <button type="button" class="pro-did-mini-btn active" id="proDidFocusAfBtn">Fuoco su Soggetto</button>
@@ -1226,25 +1246,21 @@
             <strong id="proDidLightIntVal">0.0 EV</strong>
           </div>
           <div class="pro-slider-row">
-            <span>Calore luce</span>
-            <input type="range" id="proDidLightKSlider" class="pro-range" min="2000" max="10000" step="100" value="5600" />
+            <span class="pro-label-help">Calore luce <button type="button" class="pro-help-btn sm" data-pro-help="calore" aria-label="Spiegazione calore della luce">?</button></span>
+            <div class="pro-kelvin-slider-wrap">
+              <input type="range" id="proDidLightKSlider" class="pro-range" min="2000" max="10000" step="100" value="5600" />
+              <div class="pro-kelvin-bar" aria-hidden="true"><span>Calda</span><span>Neutra</span><span>Fredda</span></div>
+            </div>
             <strong id="proDidLightKVal">5600 K</strong>
           </div>
-          <label class="pro-field">
-            <span class="pro-label-help">Bilanciamento bianco (WB) <button type="button" class="pro-help-btn sm" data-pro-help="wb" aria-label="Spiegazione bilanciamento del bianco">?</button></span>
-            <select id="proDidWbSelect">
-              <option value="auto">Auto</option>
-              <option value="daylight">Sole (5500K)</option>
-              <option value="cloudy">Nuvoloso (6500K)</option>
-              <option value="tungsten">Lampadina calda (3200K)</option>
-              <option value="manual">Manuale Kelvin</option>
-            </select>
-          </label>
-          <div class="pro-slider-row" id="proDidWbKWrap" style="display:none;">
-            <span>WB Kelvin</span>
-            <input type="range" id="proDidWbKSlider" class="pro-range" min="2000" max="10000" step="100" value="5500" />
-            <strong id="proDidWbKVal">5500 K</strong>
+          <div class="pro-wb-toggle-row">
+            <span class="pro-label-help">WB Auto <button type="button" class="pro-help-btn sm" data-pro-help="wb" aria-label="Spiegazione bilanciamento automatico del bianco">?</button></span>
+            <div class="pro-seg-pair">
+              <button type="button" class="pro-chip active" id="proDidWbAutoYesBtn" data-pro-wb-auto="yes">SÌ</button>
+              <button type="button" class="pro-chip" id="proDidWbAutoNoBtn" data-pro-wb-auto="no">NO</button>
+            </div>
           </div>
+          <p class="pro-did-note" id="proDidWbStatusNote">WB Auto SÌ: si autoregola su 5600 K e mantiene bianchi e colori neutri. Imposta NO per vedere l’effetto del calore della luce.</p>
         </section>
 
         <!-- Filtri Ottici ND / CPL / UV -->
@@ -1276,8 +1292,14 @@
             <strong id="proHelpTitle">Spiegazione</strong>
             <button type="button" class="pro-sheet-close-btn" id="proHelpCloseBtn" aria-label="Chiudi">×</button>
           </div>
-          <p id="proHelpBody" class="pro-help-body"></p>
-          <p id="proHelpTip" class="pro-help-tip"></p>
+          <div class="pro-help-scroll">
+            <p id="proHelpBody" class="pro-help-body"></p>
+            <p id="proHelpTip" class="pro-help-tip"></p>
+            <details class="pro-help-deep" id="proHelpDeepDetails">
+              <summary>Approfondimento teorico</summary>
+              <p id="proHelpDeepBody" class="pro-help-deep-body"></p>
+            </details>
+          </div>
           <button type="button" class="pro-sheet-ok-btn" id="proHelpOkBtn">Ho capito</button>
         </div>
       </div>
@@ -1346,8 +1368,9 @@
             <details class="pro-chapter">
               <summary><span>6</span> Luce, colore e filtri</summary>
               <ol>
-                <li><b>Calore luce</b> (Kelvin): valori bassi (~3200K) = luce calda/arancione. Valori alti (~7500K) = luce fredda/blu.</li>
-                <li><b>Bilanciamento bianco (WB)</b>: compensa il colore della luce per tenere bianchi naturali.</li>
+                <li><b>Calore luce</b> (Kelvin): valori bassi (~2500–3200K) = luce calda/arancione. Valori alti (~7500–9500K) = luce fredda/blu.</li>
+                <li><b>WB Auto = SÌ</b>: la camera si autoregola sui Kelvin della luce, annulla la dominante e riporta bianchi e colori neutri.</li>
+                <li><b>WB Auto = NO</b>: la camera resta fissa sul riferimento neutro (5500K), quindi sulla scena e sulla <b>scala colori</b> nel mirino vedi la vera tinta calda o fredda della luce.</li>
                 <li><b>Profilo Log</b>: immagine più piatta e morbida, pensata per essere corretta dopo in post-produzione.</li>
                 <li><b>Filtro ND</b>: occhiali da sole per l’obiettivo. Serve per usare tempi lenti o f/ aperti in pieno sole.</li>
                 <li><b>CPL</b>: riduce riflessi e scurisce il cielo. <b>UV</b>: attenua una leggera foschia blu.</li>

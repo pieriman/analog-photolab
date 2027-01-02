@@ -6637,6 +6637,230 @@ button.pro-dof-box:active {
   color: #1e3b9b;
 }
 
+/* Esposimetro in alto nell'anteprima Didattica */
+.pro-did-meter-bar {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(243, 236, 224, 0.22);
+  background: rgba(17, 18, 22, 0.78);
+  color: #f3ece0;
+  cursor: pointer;
+  z-index: 4;
+}
+
+.pro-did-meter-track-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pro-did-meter-scale {
+  display: flex;
+  justify-content: space-between;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 8.5px;
+  color: rgba(243, 236, 224, 0.72);
+  line-height: 1;
+}
+
+.pro-did-meter-scale .zero {
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.pro-did-meter-track {
+  position: relative;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(84, 134, 255, 0.5), rgba(243, 236, 224, 0.28) 50%, rgba(255, 110, 175, 0.55));
+}
+
+.pro-did-meter-zero {
+  position: absolute;
+  left: 50%;
+  top: -1px;
+  bottom: -1px;
+  width: 1.5px;
+  transform: translateX(-50%);
+  background: #f3ece0;
+}
+
+.pro-did-meter-needle {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 4px;
+  height: 11px;
+  border-radius: 2px;
+  transform: translateX(-50%);
+  background: #72e59a;
+  box-shadow: 0 0 0 1px rgba(17, 18, 22, 0.85);
+  transition: left 0.14s ease, background 0.14s ease;
+}
+
+.pro-did-meter-val {
+  flex-shrink: 0;
+  font-family: "Share Tech Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.pro-did-meter-val.ok {
+  background: rgba(58, 178, 102, 0.28);
+  color: #9df3bc;
+}
+
+.pro-did-meter-val.under {
+  background: rgba(74, 128, 245, 0.34);
+  color: #bfd5ff;
+}
+
+.pro-did-meter-val.over {
+  background: rgba(216, 31, 121, 0.38);
+  color: #ffc1df;
+}
+
+/* Badge tipo di inquadratura nell'anteprima Didattica */
+.pro-did-shot-badge {
+  position: absolute;
+  right: 6px;
+  bottom: 31px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(243, 236, 224, 0.35);
+  background: rgba(17, 18, 22, 0.80);
+  color: #f3ece0;
+  cursor: pointer;
+  z-index: 4;
+  text-align: right;
+  line-height: 1.1;
+}
+
+.pro-did-shot-badge small {
+  font-size: 7.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(243, 236, 224, 0.72);
+}
+
+.pro-did-shot-badge strong {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #ffd6e9;
+  white-space: nowrap;
+}
+
+/* Barra gradiente calore luce Kelvin & toggle WB Auto */
+.pro-kelvin-slider-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.pro-kelvin-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff8f3a 0%, #ffd59a 28%, #fbf7ef 46%, #c8ddff 74%, #5f9cff 100%);
+  border: 1px solid rgba(22, 28, 54, 0.22);
+  font-size: 8px;
+  font-weight: 800;
+  color: #161c36;
+  line-height: 1.3;
+}
+
+.pro-wb-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #161c36;
+}
+
+/* Approfondimento teorico espandibile nei "?" */
+.pro-help-sheet {
+  max-height: 82vh;
+}
+
+.pro-help-scroll {
+  overflow-y: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-right: 2px;
+}
+
+.pro-help-deep {
+  border: 1.5px solid #d9ccb2;
+  border-radius: 10px;
+  background: #f3ece0;
+  overflow: hidden;
+}
+
+.pro-help-deep[open] {
+  border-color: #6f2088;
+  background: #fffdf8;
+}
+
+.pro-help-deep summary {
+  list-style: none;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #6f2088;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pro-help-deep summary::-webkit-details-marker {
+  display: none;
+}
+
+.pro-help-deep summary::after {
+  content: "+";
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.pro-help-deep[open] summary::after {
+  content: "−";
+}
+
+.pro-help-deep-body {
+  margin: 0;
+  padding: 0 10px 10px;
+  font-size: 11.5px;
+  line-height: 1.48;
+  color: #161c36;
+  font-weight: 600;
+}
+
 @media (max-width: 390px) {
   .pro-dof-box strong {
     font-size: 11px;

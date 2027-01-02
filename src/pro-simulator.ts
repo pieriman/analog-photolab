@@ -42,7 +42,7 @@ type ActiveDial = "aperture" | "shutter" | "iso" | "ev" | "focus";
 type UnitSystem = "metric" | "imperial";
 type SubjectType = "person" | "desk" | "house";
 type PictureProfile = "standard" | "log";
-type WbMode = "auto" | "daylight" | "cloudy" | "tungsten" | "manual";
+type WbMode = "auto" | "fixed";
 
 interface LightingPreset {
   id: string;
@@ -171,11 +171,7 @@ const SUBJECT_LABELS: Record<SubjectType, string> = {
   house: "Casa (~5 m)"
 };
 
-const WB_KELVIN_MAP: Record<Exclude<WbMode, "auto" | "manual">, number> = {
-  daylight: 5500,
-  cloudy: 6500,
-  tungsten: 3200
-};
+const WB_FIXED_REF_KELVIN = 5500;
 
 let hostRef: ProSimHost | null = null;
 let initialized = false;
@@ -424,19 +420,27 @@ function computeDof35mm(
 }
 
 function kelvinToTintFilter(lightK: number, wbK: number): { r: number; g: number; b: number } {
-  // Differenza percettiva tra temperatura sorgente e bilanciamento del bianco
-  const delta = clamp((wbK - lightK) / 4500, -1, 1);
-  // Se WB > luce → immagine più calda (ambra); se WB < luce → più fredda (blu)
-  const r = clamp(1 + delta * 0.28, 0.72, 1.32);
-  const g = clamp(1 + delta * 0.04, 0.90, 1.08);
-  const b = clamp(1 - delta * 0.30, 0.68, 1.36);
-  return { r, g, b };
+  // Differenza tra punto di bianco della camera (wbK) e colore reale della luce (lightK).
+  // Luce calda (3000K) con camera fissa a 5500K -> delta > 0 -> dominante ambra/arancione.
+  // Luce fredda (8500K) con camera fissa a 5500K -> delta < 0 -> dominante blu.
+  const delta = clamp((wbK - lightK) / 3600, -1, 1);
+  if (delta >= 0) {
+    return {
+      r: clamp(1 + delta * 0.14, 1, 1.14),
+      g: clamp(1 - delta * 0.20, 0.78, 1),
+      b: clamp(1 - delta * 0.56, 0.42, 1)
+    };
+  }
+  const cool = -delta;
+  return {
+    r: clamp(1 - cool * 0.46, 0.52, 1),
+    g: clamp(1 - cool * 0.18, 0.80, 1),
+    b: clamp(1 + cool * 0.18, 1, 1.18)
+  };
 }
 
 function getEffectiveWbKelvin(): number {
-  if (didactic.wbMode === "auto") return didactic.lightKelvin;
-  if (didactic.wbMode === "manual") return didactic.wbKelvin;
-  return WB_KELVIN_MAP[didactic.wbMode];
+  return didactic.wbMode === "auto" ? didactic.lightKelvin : WB_FIXED_REF_KELVIN;
 }
 
 function tickFeedback(): void {
@@ -1383,14 +1387,27 @@ function renderDidacticAll(): void {
   if (kSlider) kSlider.value = String(didactic.lightKelvin);
   if (kVal) kVal.textContent = `${didactic.lightKelvin} K`;
 
-  const wbSel = document.getElementById("proDidWbSelect") as HTMLSelectElement | null;
-  const wbKWrap = document.getElementById("proDidWbKWrap");
-  const wbKSlider = document.getElementById("proDidWbKSlider") as HTMLInputElement | null;
-  const wbKVal = document.getElementById("proDidWbKVal");
-  if (wbSel) wbSel.value = didactic.wbMode;
-  if (wbKWrap) wbKWrap.style.display = didactic.wbMode === "manual" ? "flex" : "none";
-  if (wbKSlider) wbKSlider.value = String(didactic.wbKelvin);
-  if (wbKVal) wbKVal.textContent = `${didactic.wbKelvin} K`;
+  const wbAutoYes = document.getElementById("proDidWbAutoYesBtn");
+  const wbAutoNo = document.getElementById("proDidWbAutoNoBtn");
+  const wbNote = document.getElementById("proDidWbStatusNote");
+  const isWbAuto = didactic.wbMode === "auto";
+  if (wbAutoYes) wbAutoYes.classList.toggle("active", isWbAuto);
+  if (wbAutoNo) wbAutoNo.classList.toggle("active", !isWbAuto);
+  if (wbNote) {
+    if (isWbAuto) {
+      wbNote.textContent = `WB Auto SÌ: si autoregola su ${didactic.lightKelvin} K e riporta bianchi e colori neutri. Metti NO per vedere l’effetto del calore della luce.`;
+      wbNote.style.color = "#1e3b9b";
+    } else {
+      const diff = WB_FIXED_REF_KELVIN - didactic.lightKelvin;
+      const cast = Math.abs(diff) <= 350
+        ? "luce quasi neutra (vicino a 5500 K)"
+        : diff > 0
+          ? "dominante calda (giallo-arancione)"
+          : "dominante fredda (azzurro-blu)";
+      wbNote.textContent = `WB Auto NO (fisso 5500 K): con luce a ${didactic.lightKelvin} K vedi ${cast}.`;
+      wbNote.style.color = diff > 350 ? "#a64500" : diff < -350 ? "#1e3b9b" : "#5a586e";
+    }
+  }
 
   document.querySelectorAll<HTMLElement>("[data-pro-profile]").forEach((btn) => {
     btn.classList.toggle("active", btn.getAttribute("data-pro-profile") === didactic.profile);
@@ -1472,14 +1489,38 @@ function renderDidacticScene(
   const con = (isLog ? 0.78 : 1.04) * cplBoost;
   frame.style.filter = `brightness(${brightness.toFixed(3)}) contrast(${con.toFixed(2)}) saturate(${sat.toFixed(2)})`;
 
-  // Tint WB overlay tramite blend
-  const tintEl = document.getElementById("proDidWbTint");
-  if (tintEl) {
-    const r = Math.round(clamp(tint.r * 255, 0, 255));
-    const g = Math.round(clamp(tint.g * 255, 0, 255));
-    const b = Math.round(clamp(tint.b * uvReduceBlue * 255, 0, 255));
-    tintEl.style.background = `rgba(${r},${g},${b},0.16)`;
+  // Esposimetro superiore nell'anteprima Didattica
+  const meterNeedle = document.getElementById("proDidMeterNeedle");
+  const meterVal = document.getElementById("proDidMeterVal");
+  if (meterNeedle) {
+    const pct = ((clamp(evDelta, -3, 3) + 3) / 6) * 100;
+    meterNeedle.style.left = `${pct.toFixed(1)}%`;
+    meterNeedle.style.background = Math.abs(evDelta) <= 0.35
+      ? "#72e59a"
+      : evDelta < 0
+        ? "#6da3ff"
+        : "#ff66ae";
   }
+  if (meterVal) {
+    if (Math.abs(evDelta) <= 0.35) {
+      meterVal.textContent = `${formatEv(evDelta)} EV · OK`;
+      meterVal.className = "pro-did-meter-val ok";
+    } else if (evDelta < 0) {
+      meterVal.textContent = `${formatEv(evDelta)} EV · Scuro`;
+      meterVal.className = "pro-did-meter-val under";
+    } else {
+      meterVal.textContent = `${formatEv(evDelta)} EV · Chiaro`;
+      meterVal.className = "pro-did-meter-val over";
+    }
+  }
+
+  // Disattiva vecchio overlay CSS debole: ora la tinta passa da feColorMatrix fisico dentro l'SVG
+  const tintEl = document.getElementById("proDidWbTint");
+  if (tintEl) tintEl.style.background = "transparent";
+
+  const wbR = clamp(tint.r, 0.45, 1.2).toFixed(3);
+  const wbG = clamp(tint.g, 0.45, 1.2).toFixed(3);
+  const wbB = clamp(tint.b * uvReduceBlue, 0.40, 1.25).toFixed(3);
 
   // ISO noise
   if (noiseLayer) {
@@ -1501,6 +1542,13 @@ function renderDidacticScene(
   const subjectSvgPxH = (realH / Math.max(0.08, frameHeightAtSubjectM)) * 220;
   const baseRefH = didactic.subjectType === "house" ? 142 : 120;
   const subjBaseScale = clamp(subjectSvgPxH / baseRefH, 0.14, 3.0);
+
+  // Etichetta ufficiale di inquadratura (Piani per persona, Campi/Totale per casa)
+  const shotCoverage = subjectSvgPxH / 220;
+  const shotLabelEl = document.getElementById("proDidShotLabel");
+  if (shotLabelEl) {
+    shotLabelEl.textContent = classifyShotType(didactic.subjectType, didactic.macroMode, shotCoverage);
+  }
 
   // Alberi reali alti ~7m: avvicinare o allontanare lo sfondo cambia scala prospettica reale!
   const frameHeightAtBgM = 2 * bgAbsM * tanHalfV;
@@ -1544,6 +1592,9 @@ function renderDidacticScene(
         <stop offset="0%" stop-color="${skyTop}"/>
         <stop offset="100%" stop-color="${preset.skyBottom}"/>
       </linearGradient>
+      <filter id="proWbFilter" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="${wbR} 0 0 0 0  0 ${wbG} 0 0 0  0 0 ${wbB} 0 0  0 0 0 1 0"/>
+      </filter>
       <filter id="proBlurTree" x="-30%" y="-30%" width="160%" height="160%">
         <feGaussianBlur stdDeviation="${treeBlur.toFixed(2)}"/>
       </filter>
@@ -1561,51 +1612,70 @@ function renderDidacticScene(
       </filter>
     </defs>
 
-    <g ${isTeleShake ? 'filter="url(#proShakeBlur)"' : ""}>
-      <!-- Cielo e suolo -->
-      <rect x="0" y="0" width="360" height="220" fill="url(#proSkyGrad)"/>
-      <rect x="0" y="${horizonY}" width="360" height="${220 - horizonY}" fill="${groundCol}"/>
+    <g filter="url(#proWbFilter)">
+      <g ${isTeleShake ? 'filter="url(#proShakeBlur)"' : ""}>
+        <!-- Cielo e suolo -->
+        <rect x="0" y="0" width="360" height="220" fill="url(#proSkyGrad)"/>
+        <rect x="0" y="${horizonY}" width="360" height="${220 - horizonY}" fill="${groundCol}"/>
 
-      <!-- Montagne/alberi sullo sfondo (s + 4.5m) -->
-      <g transform="translate(${180 + panX * 0.35}, ${horizonY + panY * 0.25}) scale(${bgTreeScale.toFixed(2)})" filter="url(#proBlurTree)">
-        <rect x="-122" y="-34" width="12" height="36" fill="#4f3728"/>
-        <circle cx="-116" cy="-54" r="24" fill="#2e5c3e"/>
-        <circle cx="-102" cy="-42" r="16" fill="#3b734e"/>
+        <!-- Montagne/alberi sullo sfondo -->
+        <g transform="translate(${180 + panX * 0.35}, ${horizonY + panY * 0.25}) scale(${bgTreeScale.toFixed(2)})" filter="url(#proBlurTree)">
+          <rect x="-122" y="-34" width="12" height="36" fill="#4f3728"/>
+          <circle cx="-116" cy="-54" r="24" fill="#2e5c3e"/>
+          <circle cx="-102" cy="-42" r="16" fill="#3b734e"/>
 
-        <rect x="-56" y="-28" width="10" height="30" fill="#4a3325"/>
-        <polygon points="-51,-72 -73,-24 -29,-24" fill="#274f38"/>
+          <rect x="-56" y="-28" width="10" height="30" fill="#4a3325"/>
+          <polygon points="-51,-72 -73,-24 -29,-24" fill="#274f38"/>
 
-        <rect x="46" y="-34" width="12" height="36" fill="#4f3728"/>
-        <circle cx="52" cy="-56" r="25" fill="#2b553b"/>
-        <circle cx="67" cy="-43" r="17" fill="#3c754f"/>
+          <rect x="46" y="-34" width="12" height="36" fill="#4f3728"/>
+          <circle cx="52" cy="-56" r="25" fill="#2b553b"/>
+          <circle cx="67" cy="-43" r="17" fill="#3c754f"/>
 
-        <rect x="110" y="-28" width="10" height="30" fill="#4a3325"/>
-        <polygon points="115,-68 95,-24 135,-24" fill="#244a35"/>
-      </g>
+          <rect x="110" y="-28" width="10" height="30" fill="#4a3325"/>
+          <polygon points="115,-68 95,-24 135,-24" fill="#244a35"/>
+        </g>
 
-      <!-- Lucine bokeh (tra soggetto e sfondo) -->
-      <g transform="translate(${180 + panX * 0.6}, ${horizonY - 38 + panY * 0.5}) scale(${lightsScale.toFixed(2)})" filter="url(#proBlurLights)" opacity="${lightsOpacity}">
-        <path d="M-190,-18 Q0,20 190,-18" fill="none" stroke="rgba(255,245,220,0.35)" stroke-width="1"/>
-        <circle cx="-120" cy="-2" r="${bokehRadius}" fill="#ffcf6e" opacity="0.88"/>
-        <circle cx="-72" cy="6" r="${bokehRadius * 0.92}" fill="#ff9e6b" opacity="0.86"/>
-        <circle cx="-26" cy="10" r="${bokehRadius}" fill="#fff0b8" opacity="0.9"/>
-        <circle cx="26" cy="10" r="${bokehRadius * 0.95}" fill="#ff6ec4" opacity="0.84"/>
-        <circle cx="76" cy="5" r="${bokehRadius}" fill="#8ad8ff" opacity="0.86"/>
-        <circle cx="122" cy="-3" r="${bokehRadius * 0.9}" fill="#ffcf6e" opacity="0.88"/>
-      </g>
+        <!-- Lucine bokeh (tra soggetto e sfondo) -->
+        <g transform="translate(${180 + panX * 0.6}, ${horizonY - 38 + panY * 0.5}) scale(${lightsScale.toFixed(2)})" filter="url(#proBlurLights)" opacity="${lightsOpacity}">
+          <path d="M-190,-18 Q0,20 190,-18" fill="none" stroke="rgba(255,245,220,0.35)" stroke-width="1"/>
+          <circle cx="-120" cy="-2" r="${bokehRadius}" fill="#ffcf6e" opacity="0.88"/>
+          <circle cx="-72" cy="6" r="${bokehRadius * 0.92}" fill="#ff9e6b" opacity="0.86"/>
+          <circle cx="-26" cy="10" r="${bokehRadius}" fill="#fff0b8" opacity="0.9"/>
+          <circle cx="26" cy="10" r="${bokehRadius * 0.95}" fill="#ff6ec4" opacity="0.84"/>
+          <circle cx="76" cy="5" r="${bokehRadius}" fill="#8ad8ff" opacity="0.86"/>
+          <circle cx="122" cy="-3" r="${bokehRadius * 0.9}" fill="#ffcf6e" opacity="0.88"/>
+        </g>
 
-      <!-- Elemento in movimento (runner/ciclista/pallone) -->
-      ${didactic.showMotionSubject ? `
-        <g transform="translate(0, ${horizonY + 26 + panY * 0.7})" filter="url(#proRunnerBlur)">
-          <g class="pro-runner-anim">
-            <circle cx="0" cy="-12" r="9" fill="#d81f79" stroke="#fbf7ef" stroke-width="1.5"/>
-            <path d="M-6 -12 Q0 -18 6 -12 Q0 -6 -6 -12" fill="none" stroke="#fbf7ef" stroke-width="1.2"/>
-          </g>
-        </g>` : ""}
+        <!-- Elemento in movimento -->
+        ${didactic.showMotionSubject ? `
+          <g transform="translate(0, ${horizonY + 26 + panY * 0.7})" filter="url(#proRunnerBlur)">
+            <g class="pro-runner-anim">
+              <circle cx="0" cy="-12" r="9" fill="#d81f79" stroke="#fbf7ef" stroke-width="1.5"/>
+              <path d="M-6 -12 Q0 -18 6 -12 Q0 -6 -6 -12" fill="none" stroke="#fbf7ef" stroke-width="1.2"/>
+            </g>
+          </g>` : ""}
 
-      <!-- Soggetto principale (a distanza s) -->
-      <g transform="translate(${180 + panX}, ${horizonY + 34 + panY}) scale(${subjBaseScale.toFixed(2)})" filter="url(#proBlurSubj)">
-        ${buildSubjectSvg(didactic.subjectType, didactic.macroMode)}
+        <!-- Soggetto principale -->
+        <g transform="translate(${180 + panX}, ${horizonY + 34 + panY}) scale(${subjBaseScale.toFixed(2)})" filter="url(#proBlurSubj)">
+          ${buildSubjectSvg(didactic.subjectType, didactic.macroMode)}
+        </g>
+
+        <!-- Cartellino di riferimento colori (Scala Colori / Bianchi) -->
+        <g transform="translate(8, 150)">
+          <rect x="0" y="0" width="98" height="39" rx="4" fill="#1b1c22" stroke="#fbf7ef" stroke-width="1" opacity="0.92"/>
+          <text x="49" y="8" text-anchor="middle" font-size="6.1" font-weight="800" fill="#f3ece0" letter-spacing="0.3">BIANCO &amp; COLORI</text>
+          <!-- Riga neutri: Bianco, Grigio, Nero -->
+          <rect x="4" y="11" width="28" height="10" rx="1.5" fill="#ffffff" stroke="#666" stroke-width="0.4"/>
+          <rect x="35" y="11" width="28" height="10" rx="1.5" fill="#9a9a9a" stroke="#666" stroke-width="0.4"/>
+          <rect x="66" y="11" width="28" height="10" rx="1.5" fill="#181818" stroke="#666" stroke-width="0.4"/>
+          <!-- Riga 6 colori saturi -->
+          <rect x="4" y="24" width="14" height="11" rx="1.5" fill="#d93838"/>
+          <rect x="19.2" y="24" width="14" height="11" rx="1.5" fill="#f2c929"/>
+          <rect x="34.4" y="24" width="14" height="11" rx="1.5" fill="#2ea85d"/>
+          <rect x="49.6" y="24" width="14" height="11" rx="1.5" fill="#28a9c8"/>
+          <rect x="64.8" y="24" width="14" height="11" rx="1.5" fill="#2c60cc"/>
+          <rect x="80" y="24" width="14" height="11" rx="1.5" fill="#d81f79"/>
+        </g>
       </g>
     </g>
   `;
@@ -1716,13 +1786,18 @@ function renderDidacticSideDiagram(dof: DofResult, focusM: number): void {
       <text x="${clamp(bgX, 42, w - 28)}" y="${groundY - 56}" text-anchor="middle" font-size="8.5" font-weight="900" fill="#1f4d31" ${halo}>Sfondo</text>
     </g>
 
-    <!-- Fotocamera -->
-    <line x1="${camX}" y1="${camY}" x2="${camX}" y2="${groundY}" stroke="#161c36" stroke-width="2" stroke-dasharray="2 2"/>
-    <rect x="${camX - 16}" y="${camY - 9}" width="18" height="14" rx="3" fill="#161c36"/>
-    <rect x="${camX + 2}" y="${camY - 6}" width="8" height="8" rx="1.5" fill="#1e3b9b"/>
-    <circle cx="${camX - 7}" cy="${camY - 2}" r="2.5" fill="#d81f79"/>
+    <!-- Fotocamera trascinabile in alto/basso per regolare altezza -->
+    <g class="pro-diag-cam" data-drag-cam="1" style="cursor:ns-resize;">
+      <rect x="0" y="16" width="52" height="${groundY - 16}" fill="transparent"/>
+      <line x1="${camX}" y1="${camY}" x2="${camX}" y2="${groundY}" stroke="#161c36" stroke-width="2" stroke-dasharray="2 2"/>
+      <rect x="${camX - 16}" y="${camY - 9}" width="18" height="14" rx="3" fill="#161c36"/>
+      <rect x="${camX + 2}" y="${camY - 6}" width="8" height="8" rx="1.5" fill="#1e3b9b"/>
+      <circle cx="${camX - 7}" cy="${camY - 2}" r="2.5" fill="#d81f79"/>
+      <text x="${camX - 7}" y="${Math.max(24, camY - 14)}" text-anchor="middle" font-size="8.5" font-weight="900" fill="#1e3b9b" ${halo}>↕</text>
+      <text x="${camX - 7}" y="${groundY + 17}" text-anchor="middle" font-size="7.6" font-weight="800" fill="#1e3b9b">${didactic.cameraHeightM.toFixed(1)}m</text>
+    </g>
 
-    <!-- Soggetto trascinabile (s) -->
+    <!-- Soggetto trascinabile -->
     <g class="pro-diag-subject" data-drag-subj="1" style="cursor:ew-resize;">
       ${subjIcon}
     </g>
@@ -1835,24 +1910,72 @@ function wireKnurledDialDrag(): void {
   dial.addEventListener("pointercancel", end);
 }
 
+function classifyShotType(subject: SubjectType, macroMode: boolean, coverage: number): string {
+  if (macroMode) {
+    if (coverage >= 1.35) return "Macro / Dettaglio";
+    if (coverage >= 0.78) return "Primo piano";
+    if (coverage >= 0.45) return "Campo stretto";
+    if (coverage >= 0.24) return "Campo medio";
+    return "Campo largo";
+  }
+  if (subject === "house") {
+    if (coverage >= 1.55) return "Dettaglio";
+    if (coverage >= 1.02) return "Campo stretto";
+    if (coverage >= 0.70) return "Totale";
+    if (coverage >= 0.40) return "Campo medio";
+    if (coverage >= 0.22) return "Campo largo";
+    if (coverage >= 0.11) return "Campo lungo";
+    return "Campo lunghissimo";
+  }
+  if (subject === "desk") {
+    if (coverage >= 2.90) return "Dettaglio";
+    if (coverage >= 1.95) return "Primissimo piano";
+    if (coverage >= 1.35) return "Primo piano";
+    if (coverage >= 0.92) return "Piano medio";
+    if (coverage >= 0.58) return "Totale";
+    if (coverage >= 0.32) return "Campo medio";
+    if (coverage >= 0.15) return "Campo lungo";
+    return "Campo lunghissimo";
+  }
+  // Persona in piedi (1.72 m): scala ufficiale Piani / Campi
+  if (coverage >= 3.80) return "Dettaglio";
+  if (coverage >= 2.60) return "Primissimo piano";
+  if (coverage >= 1.85) return "Primo piano";
+  if (coverage >= 1.32) return "Piano medio";
+  if (coverage >= 1.02) return "Piano americano";
+  if (coverage >= 0.70) return "Figura intera";
+  if (coverage >= 0.36) return "Campo medio";
+  if (coverage >= 0.16) return "Campo lungo";
+  return "Campo lunghissimo";
+}
+
 function wireDiagramAndSceneDrag(): void {
-  // Drag soggetto 's' o sfondo 'sf' sul diagramma laterale
+  // Drag fotocamera (verticale -> altezza), soggetto (orizzontale) o sfondo (orizzontale)
   const diag = document.getElementById("proDidSideDiagram");
   if (diag) {
-    let dragMode: "subj" | "bg" | null = null;
+    let dragMode: "cam" | "subj" | "bg" | null = null;
     const distFromEvent = (ev: PointerEvent): number => {
       const rect = diag.getBoundingClientRect();
       const xSvg = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * 360;
       const maxDistM = Number(diag.dataset.maxDistM) || (didactic.macroMode ? 1.8 : 22);
       return ((xSvg - 32) / (360 - 32 - 24)) * maxDistM;
     };
+    const heightFromEvent = (ev: PointerEvent): number => {
+      const rect = diag.getBoundingClientRect();
+      const ySvg = ((ev.clientY - rect.top) / Math.max(1, rect.height)) * 164;
+      const rawH = ((136 - ySvg) / 86) * 2.4;
+      return clamp(Math.round(rawH * 20) / 20, 0.3, 2.2);
+    };
     const updateFromPointer = (ev: PointerEvent) => {
-      const d = distFromEvent(ev);
-      if (dragMode === "bg") {
+      if (dragMode === "cam") {
+        didactic.cameraHeightM = heightFromEvent(ev);
+      } else if (dragMode === "bg") {
+        const d = distFromEvent(ev);
         const minBg = didactic.macroMode ? 0.2 : 0.8;
         const maxBg = didactic.macroMode ? 6 : 30;
         didactic.bgDistanceM = clamp(Number((d - didactic.subjectDistanceM).toFixed(2)), minBg, maxBg);
       } else {
+        const d = distFromEvent(ev);
         const minD = didactic.macroMode ? 0.15 : 0.3;
         const maxD = didactic.macroMode ? 1.2 : 35;
         didactic.subjectDistanceM = clamp(Number(d.toFixed(2)), minD, maxD);
@@ -1862,10 +1985,12 @@ function wireDiagramAndSceneDrag(): void {
     };
     diag.addEventListener("pointerdown", (ev) => {
       const target = ev.target as Element | null;
-      if (target?.closest("[data-drag-bg]")) dragMode = "bg";
+      const rect = diag.getBoundingClientRect();
+      const xSvg = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * 360;
+      if (target?.closest("[data-drag-cam]") || xSvg < 48) dragMode = "cam";
+      else if (target?.closest("[data-drag-bg]")) dragMode = "bg";
       else if (target?.closest("[data-drag-subj]")) dragMode = "subj";
       else {
-        // Tocca più vicino a s o a sf
         const d = distFromEvent(ev);
         const bgAbs = didactic.subjectDistanceM + didactic.bgDistanceM;
         dragMode = Math.abs(d - bgAbs) < Math.abs(d - didactic.subjectDistanceM) ? "bg" : "subj";
@@ -2180,14 +2305,12 @@ export function initProSimulator(host: ProSimHost): void {
     renderDidacticAll();
   });
 
-  onId("proDidWbSelect", "change", (e) => {
-    didactic.wbMode = (e.target as HTMLSelectElement).value as WbMode;
-    renderDidacticAll();
-  });
-
-  onId("proDidWbKSlider", "input", (e) => {
-    didactic.wbKelvin = Number((e.target as HTMLInputElement).value);
-    renderDidacticAll();
+  document.querySelectorAll<HTMLElement>("[data-pro-wb-auto]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      didactic.wbMode = btn.getAttribute("data-pro-wb-auto") === "no" ? "fixed" : "auto";
+      tickFeedback();
+      renderDidacticAll();
+    });
   });
 
   document.querySelectorAll<HTMLElement>("[data-pro-profile]").forEach((btn) => {
@@ -2243,91 +2366,126 @@ export function initProSimulator(host: ProSimHost): void {
   renderDidacticAll();
 }
 
-const PRO_HELP_ITEMS: Record<string, { title: string; body: string; tip: string }> = {
+const PRO_HELP_ITEMS: Record<string, { title: string; body: string; tip: string; deep: string }> = {
   mirino: {
     title: "Mirino (35mm Full Frame)",
     body: "Mostra l’anteprima reale dell’inquadratura, della luminosità e dello sfocato sul formato standard 35mm Full Frame.",
-    tip: "Puoi trascinare il soggetto nel mirino per spostarlo; tocca «Centra» per rimetterlo in mezzo."
+    tip: "Trascina il soggetto per spostarlo; tocca «Centra» per rimetterlo in mezzo.",
+    deep: "Nel formato 35mm Full Frame il sensore misura 36 × 24 mm, esattamente come un fotogramma di pellicola storica. Tutti gli obiettivi (14mm, 50mm, 200mm) producono qui il loro angolo di campo reale senza fattore di crop. Il cartellino «Bianco & Colori» in basso a sinistra funge da riferimento fisso: quando il bilanciamento automatico del bianco (WB Auto) è su NO, vedi subito come la luce altera il bianco, il grigio e i sei colori primari/secondari."
+  },
+  inquadratura: {
+    title: "Tipo di inquadratura (Campi e Piani)",
+    body: "Indica la scala dell’inquadratura usando la terminologia fotografica e cinematografica italiana, calcolata in base a quanto spazio occupa il soggetto rispetto al fotogramma.",
+    tip: "Cambia zoom o distanza del soggetto per passare da Campo lungo a Figura intera, Piano americano o Primo piano.",
+    deep: "Nella tradizione italiana si distinguono «campi» (quando domina l’ambiente o un edificio come la casa: Campo lunghissimo, Campo lungo, Campo largo, Campo medio, Totale, Campo stretto) e «piani» (riferiti alla figura umana: Figura intera, Piano americano dalle ginocchia in su, Piano medio o mezzo busto, Primo piano, Primissimo piano e Dettaglio). Il risultato dipende sia dalla distanza dal soggetto sia dalla lunghezza focale usata."
+  },
+  esposimetro: {
+    title: "Esposimetro (−3 … 0 … +3 EV)",
+    body: "Indica se la foto sta uscendo troppo scura (−), corretta (0 · OK) oppure troppo chiara (+).",
+    tip: "In modalità M (Manuale) sposta diaframma, tempo o ISO finché la tacca si ferma vicino allo 0.",
+    deep: "L’esposimetro confronta due numeri: la luce reale presente nella scena (diminuita da eventuali filtri ND o CPL) e la luce che le impostazioni della fotocamera (f/, tempo, ISO) riescono a raccogliere. La differenza si misura in EV (stop): ogni +1 EV raddoppia la luce che arriva sul sensore, ogni −1 EV la dimezza. Tra −0.3 e +0.3 EV l’esposizione è bilanciata (verde). In A, S e P la fotocamera sposta automaticamente il parametro libero per restare allo 0 (o al valore scelto in Comp. EV)."
   },
   vicino: {
     title: "Inizio nitido",
     body: "È la distanza minima dalla fotocamera da cui gli oggetti cominciano a risultare nitidi.",
-    tip: "Tutto ciò che sta più vicino di questo valore appare sfocato."
+    tip: "Tutto ciò che sta più vicino di questo valore appare sfocato.",
+    deep: "In ottica una lente mette a fuoco perfettamente un solo piano sottile. Davanti a quel piano esiste comunque una fascia in cui i punti restano così piccoli (entro il «circolo di confusione», qui 0,030 mm) da sembrare nitidi all’occhio umano. Il limite anteriore di quella fascia è «Inizio nitido». Quando agganci l’Iperfocale, l’inizio nitido cade esattamente a metà della distanza iperfocale."
   },
   lontano: {
     title: "Fine nitido",
     body: "È la distanza massima fino alla quale gli oggetti restano nitidi. Se vedi ∞, resta nitido fino all’orizzonte.",
-    tip: "Oltre questo punto lo sfondo sfoca progressivamente."
+    tip: "Oltre questo punto lo sfondo sfoca progressivamente.",
+    deep: "Man mano che chiudi il diaframma (f/8, f/11), usi un grandangolo (14–28mm) o ti allontani dal soggetto, il limite posteriore arretra rapidamente fino a raggiungere l’infinito (∞). In media, a distanze normali, la zona nitida si estende circa 1/3 davanti al punto di fuoco e 2/3 dietro; più ti avvicini al soggetto (macro), più diventa simmetrica (quasi 50% / 50%)."
   },
   dof: {
     title: "Zona nitida (profondità di campo)",
     body: "È lo spessore totale della fascia a fuoco, calcolato come «Fine nitido» meno «Inizio nitido».",
-    tip: "Dipende da zoom, diaframma (f/) e distanza di messa a fuoco."
+    tip: "Dipende da zoom, diaframma (f/) e distanza di messa a fuoco.",
+    deep: "La profondità di campo (DoF) nasce dall’interazione di 4 fattori: lunghezza focale dell’obiettivo, apertura del diaframma, distanza di messa a fuoco e dimensione del sensore (qui fissa a 35mm Full Frame). Non esiste un valore «giusto» in assoluto: una DoF stretta (pochi centimetri) isola un ritratto; una DoF ampia (metri o infinita) racconta l’intero paesaggio."
   },
   iperfocale: {
     title: "Distanza Iperfocale",
     body: "È la distanza esatta a cui devi mettere a fuoco per avere nitidezza massima fino all’infinito (∞). Dipende solo da zoom e diaframma.",
-    tip: "Premi «Aggancia Iperfocale» nello schema: sarà nitido tutto da metà di questo valore fino a ∞."
+    tip: "Premi «Aggancia Iperfocale» nello schema: sarà nitido tutto da metà di questo valore fino a ∞.",
+    deep: "Se in un paesaggio metti a fuoco direttamente all’infinito (∞), sprechi metà della profondità di campo dietro l’orizzonte, dove non serve. Focheggiando invece esattamente sulla distanza iperfocale (formula ottica: H = f² / (N × CoC) + f), sposti il limite posteriore esattamente su ∞ e porti il limite anteriore più vicino possibile alla camera (esattamente a H/2). Cambiando zoom o diaframma l’Iperfocale cambia subito: per questo «Aggancia Iperfocale» la segue automaticamente."
   },
   schema: {
     title: "Schema laterale",
     body: "Vista di lato della scena: camera a sinistra, Sogg. (soggetto) e Sfondo (albero). Il rettangolo viola indica la fascia nitida; la linea magenta è il punto esatto di fuoco.",
-    tip: "Trascina Sogg. o Sfondo con il dito per cambiare subito le distanze."
+    tip: "Trascina Sogg. o Sfondo con il dito per cambiare subito le distanze.",
+    deep: "Il cono azzurro tratteggiato rappresenta l’angolo di campo verticale dell’obiettivo: si allarga col grandangolo e si stringe col teleobiettivo. La linea blu tratteggiata «Iperf.» indica sempre il valore teorico dell’iperfocale (se esce dal grafico compare come badge blu sul bordo destro). Quando il soggetto esce dal rettangolo viola risulta sfocato nel mirino."
   },
   zoom: {
     title: "Obiettivo & Zoom (focale)",
     body: "Valori bassi (14–28mm) allargano l’inquadratura e tengono molto nitido. Valori alti (85–600mm) avvicinano il soggetto e sfocano di più lo sfondo.",
-    tip: "Più zoomi, più il tempo di scatto deve essere rapido per evitare il mosso (regola 1/focale)."
+    tip: "Più zoomi, più il tempo di scatto deve essere rapido per evitare il mosso (regola 1/focale).",
+    deep: "La lunghezza focale (in mm) è la distanza ottica tra il centro della lente e il sensore quando si focheggia all’infinito. Più il numero cresce, più l’angolo di visione si restringe e i dettagli lontani vengono ingranditi — insieme a eventuali micro-tremori della mano. Per scattare a mano libera si usa la regola empirica del reciproco: il tempo non dovrebbe essere più lento di 1/focale (es. a 200mm almeno 1/250s)."
   },
   esposizione: {
     title: "Modalità M, A, S, P",
     body: "M: tutto manuale. A (Av): scegli diaframma f/, la camera calcola il tempo. S (Tv): scegli il tempo, la camera calcola f/. P: automatico programmato.",
-    tip: "Per iniziare usa A (Av) se controlli lo sfocato, oppure S (Tv) per fermare il movimento."
+    tip: "Per iniziare usa A (Av) se controlli lo sfocato, oppure S (Tv) per fermare il movimento.",
+    deep: "Tutte e quattro le modalità governano lo stesso triangolo della luce (diaframma, tempo, ISO). In A (priorità di apertura) controlli la profondità di campo lasciando all’esposimetro la scelta del tempo. In S (priorità di tempi) controlli la resa del movimento (congelato o mosso creativo). In P la macchina bilancia entrambi seguendo una curva standard. In M (manuale) nessuna impostazione si muove da sola: usi l’esposimetro in alto come bussola verso lo 0."
   },
   diaframma: {
     title: "Diaframma (f/)",
     body: "È l’apertura dell’obiettivo. Numero piccolo (f/1.4) = tanta luce e sfondo molto sfocato. Numero grande (f/11) = meno luce e scena molto nitida.",
-    tip: "A f/22 compare un avviso di diffrazione: l’immagine perde un po’ di micro-nitidezza."
+    tip: "A f/22 compare un avviso di diffrazione: l’immagine perde un po’ di micro-nitidezza.",
+    deep: "Il valore f/ è un rapporto (lunghezza focale diviso diametro del foro). Poiché è un denominatore, un numero più piccolo indica un foro fisicamente più grande. Ogni «stop» intero (f/1.4 → f/2 → f/2.8 → f/4 → f/5.6 → f/8 → f/11 → f/16 → f/22) dimezza l’area del foro e quindi dimezza la luce che entra. Chiudendo molto (f/16–f/22) le onde luminose deviano leggermente sui bordi delle lamelle (diffrazione), rendendo i dettagli fini un po’ più morbidi."
   },
   tempo: {
     title: "Tempo di scatto",
     body: "Indica quanto resta aperto l’otturatore. Tempi veloci (1/1000s) congelano il movimento; tempi lenti (1/15s) fanno entrare più luce ma rischiano foto mosse.",
-    tip: "Attiva «Soggetto in moto» per vedere subito l’effetto della velocità di scatto."
+    tip: "Attiva «Soggetto in moto» per vedere subito l’effetto della velocità di scatto.",
+    deep: "Il tempo agisce su due cose insieme: quantità di luce e resa del movimento. Raddoppiare il tempo (es. da 1/250s a 1/125s) vale esattamente +1 stop (+1 EV) di luce. Sotto 1/60s a mano libera aumentano le probabilità di micro-mosso; con un teleobiettivo servono tempi ancora più rapidi. Tempi lunghi (1/4s – 30s) su cavalletto creano l’effetto seta su acqua o scie luminose."
   },
   iso: {
     title: "ISO (sensibilità)",
     body: "Amplifica la luce letta dal sensore. ISO bassi (100–400) danno immagini pulite; ISO alti aiutano al buio ma introducono grana digitale.",
-    tip: "Tienilo basso di giorno; alzalo solo quando non puoi rallentare il tempo o aprire di più f/."
+    tip: "Tienilo basso di giorno; alzalo solo quando non puoi rallentare il tempo o aprire di più f/.",
+    deep: "In digitale l’ISO non cattura più fotoni dall’obiettivo: amplifica elettronicamente il segnale già arrivato sul sensore. Raddoppiare gli ISO (es. da 400 a 800) equivale a +1 stop di luminosità, ma amplifica insieme al segnale anche il rumore elettronico di fondo (grana colorata e perdita di dettaglio nelle ombre). La regola pratica è tenere ISO più bassi possibili finché diaframma e tempo restano gestibili."
   },
   ev: {
     title: "Compensazione EV",
     body: "Sposta l’esposizione automatica (A, S, P) verso foto più chiare (+) o più scure (−) a piccoli passi.",
-    tip: "Utile su neve o controluce: +1 EV evita che il soggetto esca troppo scuro."
+    tip: "Utile su neve o controluce: +1 EV evita che il soggetto esca troppo scuro.",
+    deep: "L’esposimetro cerca di rendere la media della scena equivalente a un grigio neutro al 18%. Se inquadri molta neve bianca, lo strumento pensa che ci sia troppa luce e sottoespone (neve grigia): impostando +1 o +1.5 EV la riporti bianca. Al contrario, su uno sfondo molto nero o notturno tende a schiarire troppo: con −1 EV proteggi atmosfera e ombre. In modalità M la compensazione viene ignorata perché decidi tu i singoli parametri."
   },
   distanze: {
     title: "Soggetto, Sfondo e Altezza",
     body: "«Soggetto» cambia la distanza camera→soggetto. «Sfondo» cambia lo spazio tra soggetto e albero dietro. «Altezza» alza o abbassa la fotocamera.",
-    tip: "Allontanando lo sfondo dal soggetto aumenti lo sfocato anche senza aprire di più f/."
+    tip: "Allontanando lo sfondo dal soggetto aumenti lo sfocato anche senza aprire di più f/.",
+    deep: "La separazione tra soggetto e sfondo dipende dal rapporto tra le due distanze. Se il soggetto è vicino alla camera e lo sfondo è molto lontano dietro di lui, l’albero esce rapidamente dalla zona nitida creando un bokeh morbido anche con obiettivi poco luminosi. L’altezza della fotocamera sposta invece la linea dell’orizzonte e cambia prospettiva e presenza psicologica del soggetto."
   },
   sposta: {
     title: "Sposta fotocamera",
     body: "Ti fa fare un passo avanti o indietro rispetto a tutta la scena: cambia insieme la distanza verso Soggetto e verso Sfondo, mantenendo fissa la distanza tra i due.",
-    tip: "Avvicinarti al soggetto riduce la profondità di campo e sfoca di più lo sfondo."
+    tip: "Avvicinarti al soggetto riduce la profondità di campo e sfoca di più lo sfondo.",
+    deep: "A differenza di muovere solo lo slider «Soggetto» (che cambia la posizione del soggetto rispetto agli alberi), «Sposta» simula i tuoi piedi che camminano. È il modo più diretto per capire che lo zoom non altera la prospettiva: è solo spostarsi fisicamente avanti o indietro che cambia le proporzioni relative tra soggetto in primo piano e alberi sullo sfondo."
   },
   luce: {
     title: "Luce & Profilo immagine",
-    body: "Cambia l’ora o il luogo (sole, tramonto, interni, notte) e il calore della luce in Kelvin. Il profilo Log è più piatto e morbido del profilo Standard.",
-    tip: "Provare la stessa scena al sole e al tramonto aiuta a capire come cambia il triangolo della luce."
+    body: "Cambia l’ora o il luogo (sole, tramonto, interni, notte) e il contrasto base dell’immagine (Standard o Log).",
+    tip: "Provare la stessa scena al sole e al tramonto mostra subito come cambiano tempo, ISO ed esposimetro.",
+    deep: "Ogni condizione reale ha una quantità di luce tipica (misurata in EV: sole pieno ≈ EV 15, cielo nuvoloso ≈ EV 12, interni ≈ EV 7–8, strada di notte ≈ EV 3–4). Il profilo Standard (Rec.709) applica subito contrasto e saturazione pronti all’uso. Il profilo Log comprime contrasto e colori in una curva «piatta» per conservare più dettagli nelle alte luci e nelle ombre, pronta per essere corretta in montaggio o post-produzione."
+  },
+  calore: {
+    title: "Calore luce (Kelvin)",
+    body: "Imposta il colore reale della sorgente luminosa: basso (~2500–3200 K) = calda/arancione; medio (~5500 K) = luce di giorno neutra; alto (~8000–10000 K) = fredda/blu.",
+    tip: "Per vedere il cambio di tinta sulla scena e sul cartellino colori, metti «WB Auto» su NO.",
+    deep: "La temperatura di colore si misura in gradi Kelvin (K) ed è una scala fisica controintuitiva: i numeri bassi indicano luci visivamente «calde» (candela ~2000 K, lampadina al tungsteno ~3200 K), mentre i numeri alti indicano luci «fredde» (cielo nuvoloso ~6500–7500 K, ombra blu ~8500–10000 K). Se WB Auto è attivo (SÌ), la fotocamera compensa e annulla gran parte della tinta; disattivandolo (NO) osservi il colore reale che colpisce il sensore."
   },
   wb: {
-    title: "Bilanciamento del bianco (WB)",
-    body: "Corregge le dominanti gialle (lampadine) o blu (ombra/nuvoloso) per mantenere i bianchi neutri.",
-    tip: "In caso di dubbio lascia «Auto», oppure imposta manualmente i Kelvin per un look più caldo o freddo."
+    title: "Bilanciamento del bianco (WB Auto)",
+    body: "SÌ: la fotocamera si autoregola sui Kelvin della luce, annulla la dominante e riporta bianchi e colori neutri. NO: la camera resta fissa su 5500 K e lascia vedere la vera tinta calda o fredda della luce.",
+    tip: "Guarda il cartellino «Bianco & Colori» nel mirino mentre alterni SÌ e NO con luce a 2800 K o 9000 K.",
+    deep: "L’occhio umano si adatta da solo al colore della luce: un foglio bianco ci sembra bianco sia sotto una lampadina gialla sia all’ombra blu. Il sensore della fotocamera invece registra fedelmente il colore della sorgente. Quando WB Auto è su SÌ, il processore calcola quanta dominante rossa o blu è presente e applica la correzione opposta sui canali R, G e B per neutralizzare il bianco (in alcune fotocamere reali al tramonto si lascia volutamente una lieve scia calda per non spegnere l’atmosfera). Quando WB Auto è su NO, vedi l’effetto puro del calore della luce rispetto al riferimento neutro di giorno (5500 K)."
   },
   filtri: {
     title: "Filtri ottici (ND, CPL, UV)",
-    body: "ND riduce la luce senza cambiare colori (come occhiali da sole per l’obiettivo). CPL taglia i riflessi e scurisce il cielo. UV attenua una leggera foschia blu.",
-    tip: "Usa un ND quando vuoi aprire f/1.4 o usare tempi lenti anche in pieno sole."
+    body: "ND riduce la luce senza cambiare colori (occhiali da sole per l’obiettivo). CPL taglia i riflessi e scurisce il cielo. UV attenua una leggera foschia blu.",
+    tip: "Usa un ND quando vuoi aprire f/1.4 o usare tempi lenti anche in pieno sole.",
+    deep: "I filtri ND (Neutral Density) sottraggono stop di luce (da −1 fino a −10 stop con un ND1000) permettendo tempi molto lunghi di giorno o diaframmi aperti anche in spiaggia. Il polarizzatore circolare (CPL) seleziona le onde luminose per eliminare i riflessi non metallici (vetri, acqua) e rendere il cielo più blu, assorbendo circa 1,5 stop di luce. Il filtro UV oggi serve soprattutto come protezione fisica della lente frontale e per ridurre leggermente la dominante azzurrina della foschia lontana."
   }
 };
 
@@ -2337,10 +2495,14 @@ function openProHelp(key: string): void {
   const title = document.getElementById("proHelpTitle");
   const body = document.getElementById("proHelpBody");
   const tip = document.getElementById("proHelpTip");
+  const deepDetails = document.getElementById("proHelpDeepDetails") as HTMLDetailsElement | null;
+  const deepBody = document.getElementById("proHelpDeepBody");
   if (!item || !modal || !title || !body || !tip) return;
   title.textContent = item.title;
   body.textContent = item.body;
   tip.textContent = `Consiglio: ${item.tip}`;
+  if (deepBody) deepBody.textContent = item.deep;
+  if (deepDetails) deepDetails.open = false;
   modal.classList.add("open");
 }
 
